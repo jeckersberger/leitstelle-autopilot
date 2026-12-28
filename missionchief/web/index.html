@@ -407,7 +407,12 @@ async function updateAction(button, busy, body){
   try { renderUpdate(await post("/api/update", body)); problem(""); } catch (e) { problem(e.message); }
   button.disabled = false; button.textContent = label;
 }
-$("updateCheck").onclick = () => updateAction($("updateCheck"), "Suche läuft …", {action:"check"});
+$("updateCheck").onclick = async () => {
+  await updateAction($("updateCheck"), "Suche läuft …", {action:"check"});
+  if ($("update").hidden) return;  // the footer next to the button says "Aktuell"
+  $("update").scrollIntoView({block:"center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+  if (!$("updateInstall").hidden) $("updateInstall").focus({preventScroll:true});
+};
 $("updateInstall").onclick = () => updateAction($("updateInstall"), "Wird installiert …", {action:"install", target:update.target});
 
 function closeWindow(){ const app = window.pywebview?.api; if (app?.close) app.close(); else window.close(); }
