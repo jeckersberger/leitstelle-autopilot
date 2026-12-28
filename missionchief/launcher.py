@@ -175,13 +175,35 @@ def run_bot():
     """The bot process of the installed application (started by start_bot)."""
     if sys.stdout is None:  # an .exe without console may get no output streams
         sys.stdout = sys.stderr = open(LOG_FILE, "a", encoding="utf-8", buffering=1)
+    else:  # the .exe ignores PYTHONIOENCODING and PYTHONUNBUFFERED
+        for stream in (sys.stdout, sys.stderr):
+            stream.reconfigure(encoding="utf-8", errors="replace", line_buffering=True)
     import main as bot
     bot.run()
+
+
+def self_test():
+    """Used by installer/build.py: does the built application really start Chrome? The reason goes to the log."""
+    import traceback
+    try:
+        import main as bot
+        bot.chrome_options.add_argument("--headless=new")
+        browser = bot.new_browser()
+        try:
+            browser.get("data:text/html,<title>bereit</title>")
+            return 0 if browser.title == "bereit" else 1
+        finally:
+            browser.quit()
+    except Exception:
+        LOG_FILE.write_text(traceback.format_exc(), encoding="utf-8")
+        return 1
 
 
 def main(arguments):
     if "--bot" in arguments:
         return run_bot()
+    if "--selbsttest" in arguments:
+        sys.exit(self_test())
     try:
         if "--verknuepfung" in arguments:
             print(create_shortcut())

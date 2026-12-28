@@ -53,6 +53,13 @@ class LaunchTest(unittest.TestCase):
             launcher.main([])
         show.assert_called_once_with("kaputt")
 
+    def test_self_test_reports_a_browser_that_does_not_start(self):
+        bot = mock.Mock(new_browser=mock.Mock(side_effect=ModuleNotFoundError("selenium.webdriver.chrome.webdriver")))
+        with mock.patch.dict("sys.modules", main=bot), self.assertRaises(SystemExit) as end:
+            launcher.main(["--selbsttest"])
+        self.assertEqual(end.exception.code, 1)
+        self.assertIn("chrome.webdriver", self.log.read_text(encoding="utf-8"))
+
     def test_icon_exists(self):
         self.assertTrue(launcher.ICON_FILE.exists() and launcher.APP_FILE.exists())
 
