@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leitstelle · Autopilot</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b1016; --panel:#121922; --raised:#1a232e; --line:#25303d;
+  --ink:#eef3f7; --ink2:#a9b6c3; --ink3:#8291a0;
+  --vest:#dcf045; --vest-ink:#171b02;
+  --red:#ff5a4f; --yellow:#ffc22e; --green:#3ecf8e; --blue:#58aaff;
+  --display:"Barlow Condensed","Bahnschrift",sans-serif; --sans:"Barlow","Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 var(--sans);font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--vest);outline-offset:3px;border-radius:4px}
+
+/* the warning stripes of a German emergency vehicle; they move while the bot works */
+.stripes{height:10px;background:repeating-linear-gradient(-45deg,var(--sa) 0 20px,var(--sb) 20px 40px);background-size:56.57px 100%;
+  --sa:#333f4c;--sb:#1b242e}
+.running .stripes{--sa:#e5352b;--sb:var(--vest);animation:drive 2.4s linear infinite}
+.paused .stripes{--sa:var(--yellow);--sb:#2a2410}
+@keyframes drive{to{background-position-x:56.57px}}
+
+.wrap{max-width:1400px;margin:0 auto;padding:0 28px 32px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:16px 36px;padding:20px 0}
+h1{font:700 26px/1 var(--display)}
+.state{color:var(--ink2);font-size:15px;margin-top:5px}
+.state b{font-weight:600;color:var(--ink3)}
+.running .state b{color:var(--blue)}.paused .state b{color:var(--yellow)}.stopped .state b{color:var(--red)}
+.switches{display:flex;flex-wrap:wrap;gap:10px 24px;margin-left:auto}
+.switch{display:flex;align-items:center;gap:10px;color:var(--ink2);min-height:32px}
+.knob{width:42px;height:24px;border-radius:12px;background:#33404e;position:relative;transition:background .2s;flex:none}
+.knob::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--ink);transition:transform .2s}
+.switch[aria-checked="true"]{color:var(--ink)}
+.switch[aria-checked="true"] .knob{background:var(--vest)}
+.switch[aria-checked="true"] .knob::after{transform:translateX(18px);background:var(--vest-ink)}
+.switch[disabled]{opacity:.45;cursor:not-allowed}
+
+.notice{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:14px 20px;margin-bottom:20px;border-radius:8px;background:var(--vest);color:var(--vest-ink)}
+.notice.bad{background:#4a1a18;color:#ffe3e0}
+.notice div{flex:1 1 320px}
+.notice strong{font:700 20px/1.2 var(--display)}
+.notice ul{margin:6px 0 0 18px;font-size:15px}
+.btn{padding:9px 18px;border-radius:6px;font-weight:600;background:var(--vest-ink);color:var(--vest)}
+.btn[disabled]{opacity:.5;cursor:default}
+
+/* what is going on right now */
+.lage{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);background:var(--panel);border-radius:10px;overflow:hidden}
+.now{padding:26px 28px;display:flex;flex-direction:column}
+.now p{font:600 32px/1.15 var(--display);max-width:22ch;text-wrap:balance;margin-bottom:auto}
+.lights{display:flex;gap:32px;margin:26px 0 14px}
+.lights b{display:block;font:700 64px/.9 var(--display)}
+.lights span{color:var(--ink2);font-size:15px;display:block;margin-top:8px}
+.bar3{display:flex;height:8px;gap:3px}
+.bar3 i{border-radius:2px;transition:flex-grow .6s;min-width:0}
+.waiting{background:var(--raised);padding:24px 28px;min-width:0}
+h2{font:600 21px/1.2 var(--display);margin-bottom:12px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+h2 small{font:400 14px var(--sans);color:var(--ink3)}
+.job{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:9px 0;border-top:1px solid #2c3846;color:inherit;text-decoration:none}
+.job:first-child{border-top:0}
+.job strong{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.job:hover strong{text-decoration:underline}
+.job time{color:var(--ink3);font-size:14px}
+.job em{font-style:normal;grid-column:1/-1;color:#ff9d95;font-size:15px}
+
+/* figures of the last 24 hours */
+.figures{display:flex;flex-wrap:wrap;margin:24px 0;gap:18px 0}
+.fig{flex:1 1 170px;padding:0 24px;border-left:1px solid var(--line)}
+.fig:first-child{padding-left:0;border:0}
+.fig b{display:block;font:600 34px/1.1 var(--display)}
+.fig span{color:var(--ink2);font-size:15px;display:block}
+.fig small{color:var(--ink3);font-size:14px}
+.up{color:var(--green)!important}.down{color:#ff9d95!important}
+
+main{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:20px;align-items:start}
+.left{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+section{background:var(--panel);border-radius:10px;padding:20px 24px;min-width:0}
+.wide{grid-column:1/-1}
+.empty{color:var(--ink3)}
+.bars{display:flex;align-items:flex-end;gap:3px;height:104px;position:relative;border-bottom:1px solid #3a4755}
+.bars button{flex:1;height:100%;display:flex;align-items:flex-end;cursor:default}
+.bars i{display:block;width:100%;background:var(--blue);border-radius:3px 3px 0 0}
+.bars button:hover i,.bars button:focus i{background:#a9d3ff}
+.axis{display:flex;justify-content:space-between;color:var(--ink3);font-size:14px;margin-top:6px}
+.tip{position:absolute;top:-34px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:3px 9px;border-radius:4px;font-size:14px;white-space:nowrap;pointer-events:none}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:8px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item span:last-child{color:var(--ink2);white-space:nowrap}
+.more{color:var(--vest);padding:8px 0 0;font-weight:500}
+.need{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;padding:7px 0}
+.need span:nth-child(2){color:var(--ink2)}
+.need i{grid-column:1/-1;height:6px;border-radius:3px;background:var(--raised)}
+.need i b{display:block;height:100%;border-radius:3px;background:var(--yellow)}
+.foot{color:var(--ink3);font-size:14px;margin-top:10px}
+
+/* map of the main area; the light street map is turned dark */
+.map{position:relative;height:420px;border-radius:8px;overflow:hidden;background:var(--raised);margin:12px 0 0}
+.map .tiles{position:absolute;inset:0;filter:invert(1) hue-rotate(180deg) brightness(.8) contrast(.9) saturate(.5)}
+.map img{position:absolute;max-width:none}.map svg{position:absolute;inset:0;overflow:visible}.map .layer{position:absolute;inset:0}
+.map{cursor:grab;touch-action:none;user-select:none}.map:active{cursor:grabbing}.map img{pointer-events:none}.map:focus-visible{outline:2px solid var(--vest);outline-offset:2px}
+.zoom{position:absolute;left:12px;top:12px;display:flex;gap:6px}.zoom button{min-width:38px;height:38px;padding:0 12px;border-radius:6px;background:#0b1016e6;font-weight:600;font-size:17px}.zoom button:hover{background:#25303d}
+.map .core{fill:var(--vest);opacity:.34}.map .zone{fill:var(--blue);opacity:.2}
+.map .edge-core,.map .edge-zone,.map .edge-next{fill:none;stroke:var(--vest);stroke-width:2.5}.map .edge-zone{stroke:var(--blue)}.map .edge-next{stroke:var(--ink);stroke-width:2;stroke-dasharray:7 7;opacity:.75}
+.map .zone.new{fill:var(--yellow);opacity:.34}.map .edge-new,.map .edge-old{fill:none;stroke:var(--yellow);stroke-width:2.5}.map .edge-old{stroke:var(--blue);stroke-width:1.5}.map .t-new{fill:var(--yellow)}
+.newstrip{margin:12px 0 0;padding:10px 14px;border-radius:6px;background:#3a2f0c;color:#ffe2a0}
+.map .own{fill:var(--ink);stroke:var(--bg)}.map .open{fill:var(--green);stroke:var(--bg);stroke-width:2}
+.map text{font:600 16px var(--sans);text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;fill:var(--ink)}.map .t-core{fill:var(--vest)}.map .t-zone{fill:#a9d3ff}
+.map a{position:absolute;right:0;bottom:0;padding:2px 8px;background:#0b1016cc;color:var(--ink2);font-size:12px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 20px;color:var(--ink2);font-size:15px;margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px}.legend .area{border-radius:3px;border:2px solid}
+.zonebar{height:10px;border-radius:5px;background:var(--raised);margin:12px 0 6px}.zonebar i{display:block;height:100%;border-radius:5px;background:var(--green);transition:width .4s}
+.belt{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:10px}
+.belt input{flex:1 1 220px;height:32px;accent-color:var(--vest);cursor:pointer}.belt input:focus-visible{outline:2px solid var(--vest);outline-offset:2px;border-radius:4px}
+.belt b{font:600 24px/1 var(--display);min-width:60px;text-align:right}
+
+.feed{position:sticky;top:16px;display:flex;flex-direction:column;max-height:calc(100vh - 32px)}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin:0 -8px 8px}
+.chips button{padding:5px 10px;border-radius:6px;color:var(--ink2);font-size:15px}
+.chips button[aria-pressed="true"]{background:var(--raised);color:var(--ink);font-weight:600}
+.list{overflow-y:auto;margin-right:-14px;padding-right:14px;scrollbar-color:#33404e transparent}
+.ev{display:grid;grid-template-columns:46px 10px minmax(0,1fr);gap:10px;padding:8px 0;font-size:15px;overflow-wrap:anywhere}
+.ev time{color:var(--ink3)}
+.ev i{width:9px;height:9px;border-radius:50%;margin-top:7px;background:var(--c,#5b6a79)}
+.ev b{font-weight:600;color:var(--vest)}
+.ev.fresh{animation:fresh 2s}
+@keyframes fresh{from{background:#dcf04526}}
+.link{color:var(--ink2);text-decoration:underline;text-underline-offset:3px}
+
+/* login page: a full screen with the beacon of an emergency vehicle that turns while the game is asked */
+dialog{border:0;color:inherit;margin:auto;background:none;width:min(900px,100vw - 32px);max-height:100vh}
+dialog::backdrop{background:var(--bg)}
+.login{display:grid;grid-template-columns:5fr 6fr;background:var(--panel);border-radius:14px;overflow:hidden}
+.hello{position:relative;overflow:hidden;background:#0d2342;padding:36px;display:flex;flex-direction:column;justify-content:flex-end;min-height:480px}
+.beam{position:absolute;left:50%;top:34%;width:1100px;height:1100px;margin:-550px;background:conic-gradient(from 60deg,transparent 0 6%,#58aaff66 13%,transparent 20% 56%,#58aaff66 63%,transparent 70%);animation:turn 9s linear infinite}
+.checking .beam{animation-duration:1.3s}.refused .beam{filter:hue-rotate(150deg) saturate(1.4);animation:none}
+@keyframes turn{to{transform:rotate(1turn)}}
+.lamp{position:absolute;left:50%;top:34%;width:92px;height:104px;margin:-60px -46px;border-radius:46px 46px 8px 8px;background:radial-gradient(circle at 50% 55%,#f2f8ff,#58aaff 45%,#1c62b8);box-shadow:0 0 70px 12px #58aaff80}
+.lamp::after{content:"";position:absolute;left:-14px;right:-14px;bottom:-18px;height:18px;border-radius:4px;background:#cfd8e1}
+.refused .lamp{background:radial-gradient(circle at 50% 55%,#fff1ef,var(--red) 45%,#a3231a);box-shadow:0 0 70px 12px #ff5a4f80}
+.hello h2{position:relative;font:700 44px/1 var(--display);margin:0 0 10px;display:block}
+.hello p{position:relative;color:#c8d9ec;max-width:32ch}
+.login form{padding:40px 36px;display:flex;flex-direction:column;gap:18px;justify-content:center}
+.field label{display:block;font-weight:500;margin-bottom:6px}
+.field div{position:relative}
+.field input{width:100%;height:50px;padding:0 14px;border-radius:8px;border:1px solid #435263;background:var(--bg);color:var(--ink);font:400 17px var(--sans)}
+.field input:focus{outline:2px solid var(--vest);outline-offset:1px;border-color:transparent}
+.field #loginPass{padding-right:96px}
+.field button{position:absolute;right:4px;top:4px;height:42px;padding:0 12px;color:var(--ink2);border-radius:6px}
+.login .go{height:52px;border-radius:8px;background:var(--vest);color:var(--vest-ink);font:700 21px var(--display)}
+.login .go:hover{background:#e8f96b}.login .go[disabled]{opacity:.6;cursor:default}
+#loginError{color:#ffaca5;font-weight:500}
+.login small{color:var(--ink3);font-size:14px}
+footer{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--ink3);font-size:14px;margin-top:24px}
+
+@media (max-width:1100px){main{grid-template-columns:minmax(0,1fr)}.feed{position:static;max-height:600px}}
+@media (max-width:760px){
+  .wrap{padding:0 16px 24px}.switches{margin-left:0}.lage,.left{grid-template-columns:minmax(0,1fr)}
+  .login{grid-template-columns:minmax(0,1fr)}.hello{min-height:250px;padding:20px 24px}.hello h2{font-size:36px}.lamp,.beam{top:32%}.lamp{scale:.7}.login form{padding:24px}
+  .now,.waiting{padding:20px}.now p{font-size:28px}.lights{gap:24px}.lights b{font-size:54px}section{padding:18px}
+  .figures{display:grid;grid-template-columns:1fr 1fr;gap:18px 16px}.fig{padding:0;border:0}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="stopped">
+<div class="stripes" aria-hidden="true"></div>
+<div class="wrap">
+  <header>
+    <div><h1>Leitstelle Autopilot</h1><div class="state"><b id="state">Verbinde …</b> <span id="meta"></span></div></div>
+    <div class="switches">
+      <button class="switch" id="swPause" role="switch" aria-checked="false" disabled><span class="knob"></span>Pause</button>
+      <button class="switch" id="swDry" role="switch" aria-checked="false" disabled title="Der Bot schreibt nur auf, was er bauen und kaufen würde."><span class="knob"></span>Ausbau nur planen</button>
+      <button class="switch" id="swShare" role="switch" aria-checked="false" disabled title="Gibt alle deine Einsätze im Verband frei. Bereits geteilte bleiben geteilt, wenn du ausschaltest."><span class="knob"></span>Im Verband teilen</button>
+      <button class="switch" id="swHelp" role="switch" aria-checked="false" disabled title="Hilft bei Einsätzen anderer Verbandsmitglieder: immer mit bis zu 10 % deiner Fahrzeuge, mit mehr, wenn du sie gerade nicht brauchst."><span class="knob"></span>Verbandseinsätze</button>
+    </div>
+  </header>
+
+  <div class="notice" id="update" role="status" hidden>
+    <div><strong id="updateTitle"></strong><ul id="updateChanges"></ul><p id="updateNote"></p></div>
+    <button class="btn" id="updateInstall">Update installieren</button>
+  </div>
+  <div class="notice bad" id="problem" role="alert" hidden><div id="problemText"></div></div>
+
+  <div class="lage">
+    <div class="now">
+      <p id="headline">Lagebild wird geladen …</p>
+      <div class="lights">
+        <div style="color:var(--red)"><b id="nRed">–</b><span>brauchen Fahrzeuge</span></div>
+        <div style="color:var(--yellow)"><b id="nYellow">–</b><span>auf Anfahrt</span></div>
+        <div style="color:var(--green)"><b id="nGreen">–</b><span>in Arbeit</span></div>
+        <div id="allyBox" style="color:var(--blue)" hidden><b id="nAlly">–</b><span>vom Verband</span></div>
+      </div>
+      <div class="bar3" aria-hidden="true"><i id="barRed" style="background:var(--red)"></i><i id="barYellow" style="background:var(--yellow)"></i><i id="barGreen" style="background:var(--green)"></i></div>
+    </div>
+    <div class="waiting"><h2>Darauf warten rote Einsätze</h2><div id="waiting"></div></div>
+  </div>
+
+  <div class="figures">
+    <div class="fig"><b id="credits">–</b><span>Credits</span><small id="creditsDelta"></small></div>
+    <div class="fig"><b id="fAlarms">–</b><span>Alarmierungen in 24 h</span><small id="fVehicles"></small></div>
+    <div class="fig"><b id="fRadio">–</b><span>Sprechwünsche in 24 h</span><small id="fDone"></small></div>
+    <div class="fig"><b id="fSpent">–</b><span>investiert in 24 h</span><small id="fBuilt"></small></div>
+    <div class="fig"><b id="fErrors">–</b><span>Fehler in 24 h</span><small id="fErrorNote"></small></div>
+  </div>
+
+  <main>
+    <div class="left">
+      <section class="wide"><h2>Alarmierungen pro Stunde</h2><div class="bars" id="bars"></div><div class="axis"><span>vor 24 h</span><span>jetzt</span></div></section>
+      <section class="wide"><h2>Gebaut, gekauft, ausgebildet <small>letzte 24 Stunden</small></h2><div id="built"></div><button class="more" id="builtMore" hidden></button></section>
+      <section class="wide"><h2>Wo der Bot baut</h2><p id="mapText"></p>
+        <div id="zoneBox" hidden><div class="zonebar"><i id="zoneFill"></i></div><p class="foot" id="zoneCount" style="margin:0"></p></div>
+        <p class="newstrip" id="zoneNew" hidden></p>
+        <div class="map" id="map" tabindex="0" aria-label="Karte, mit Pfeiltasten verschieben, mit Plus und Minus zoomen" hidden><div class="layer"><div class="tiles"></div></div>
+          <div class="zoom"><button id="mapIn" aria-label="Näher heran" title="Näher heran">+</button><button id="mapOut" aria-label="Weiter weg" title="Weiter weg">−</button><button id="mapReset" title="Wieder das ganze Baugebiet zeigen" hidden>Alles zeigen</button></div><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap-Mitwirkende</a></div>
+        <div class="legend" id="mapLegend" hidden><span><i class="area" style="color:var(--vest);background:#dcf04557"></i>Kern: hier stehen deine Wachen dicht</span><span><i class="area" style="color:var(--blue);background:#58aaff33"></i>Randzone: hier wird gebaut</span><span><i style="background:var(--green)"></i>wird noch gebaut</span><span><i style="background:var(--ink)"></i>dein Gebäude</span></div>
+        <div class="belt"><label for="belt">Breite der Randzone</label><input type="range" id="belt" min="2" max="30" step="1" value="8" aria-describedby="beltNote"><b id="beltText">8 km</b></div>
+        <p class="foot" id="beltNote"></p></section>
+      <section><h2>Fahrzeuge, die öfter fehlen</h2><div id="short"></div></section>
+      <section><h2>Ausbildungsbedarf</h2><div id="train"></div><div class="foot" id="trainFoot"></div></section>
+    </div>
+    <section class="feed"><h2>Was der Bot tut</h2><div class="chips" id="chips"></div><div class="list" id="feed" tabindex="0" aria-label="Protokoll"></div></section>
+  </main>
+  <footer><span id="version"></span><button class="link" id="updateCheck">Nach Updates suchen</button><span id="accountName"></span><button class="link" id="accountChange" hidden>Konto wechseln</button><button class="link" id="stopBot" hidden>Bot beenden</button></footer>
+</div>
+
+<dialog id="login" aria-labelledby="loginTitle">
+  <div class="login" id="loginBox">
+    <div class="hello"><div class="beam" aria-hidden="true"></div><div class="lamp" aria-hidden="true"></div>
+      <h2 id="loginTitle">Anmelden</h2><p id="loginText"></p></div>
+    <form id="loginForm">
+      <div class="field"><label for="loginMail">E-Mail</label><div><input id="loginMail" name="username" type="text" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="200" required></div></div>
+      <div class="field"><label for="loginPass">Passwort</label><div><input id="loginPass" name="password" type="password" autocomplete="current-password" maxlength="200" required><button type="button" id="loginShow" aria-controls="loginPass">Anzeigen</button></div></div>
+      <p id="loginError" role="alert" hidden></p>
+      <button class="go" id="loginGo">Anmelden</button>
+      <button type="button" class="link" id="loginCancel">Abbrechen</button>
+      <small>Die Zugangsdaten bleiben auf diesem PC. Sie stehen dort in der Datei config/config.ini und gehen nur an leitstellenspiel.de.</small>
+    </form>
+  </div>
+</dialog>
+
+<script>
+
+const $ = id => document.getElementById(id);
+const fmt = n => (n ?? 0).toLocaleString("de-DE");
+const FILTERS = {Alles:null, Alarme:["alarm","recall"], Funk:["sprechwunsch"], Ausbau:["zone","training","classroom","school","station","extension","hire","purchase","plan"],
+  Belohnungen:["reward","event_item"], Fehler:["error"]};
+const COLOR = {alarm:"var(--red)", recall:"var(--red)", sprechwunsch:"var(--blue)", share:"var(--blue)", reward:"var(--yellow)", event_item:"var(--yellow)", error:"#ff2d1f",
+  training:"var(--green)", classroom:"var(--green)", school:"var(--green)", station:"var(--green)", extension:"var(--green)", hire:"var(--green)", purchase:"var(--green)", zone:"var(--yellow)"};
+const BUILT = {station:["Wache","Wachen"], extension:["Ausbau","Ausbauten"], purchase:["Fahrzeug","Fahrzeuge"], school:["Schule","Schulen"], classroom:["Klassenraum","Klassenräume"],
+  training:["Lehrgang","Lehrgänge"], hire:["Personalwerbung","Personalwerbungen"]};
+const TRAINING = {notarzt:"Notarzt", lna:"Leitender Notarzt", orgl:"OrgL", gw_hoehenrettung:"Höhenrettung", fwk:"Feuerwehrkran",
+  elw2:"ELW 2", gw_gefahrgut:"Gefahrgut", gw_messtechnik:"Messtechnik", gw_wasserrettung:"Wasserrettung", wildfire:"Waldbrand",
+  intensive_care:"Intensivpflege", police_einsatzleiter:"Einsatzleiter Polizei", search_and_rescue:"Rettungshunde", highway_police:"Autobahnpolizei"};
+const GAME = "https://www.leitstellenspiel.de/missions/";
+// opened as a file (app preview): talk to the local dashboard server directly
+const BASE = /^https?:$/.test(location.protocol) ? "" : "http://127.0.0.1:8765";
+let filter = "Alles", feedCache = [], feedKey = "", lastTop = 0, showAllBuilt = false, summary = null, update = {}, installing = false, startedBefore = null;
+
+function el(tag, cls, text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
+function dur(s){ s=Math.max(0,Math.round(s)); const h=Math.floor(s/3600), m=Math.floor(s%3600/60); return h>=48?`${Math.floor(h/24)} Tagen`:h?`${h} h ${m} min`:m?`${m} min`:`${s} s`; }
+const clock = ts => new Date(ts*1000).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+const course = key => TRAINING[key] || key.replaceAll("_"," ");
+const tidy = msg => msg.replace(/^\[Probelauf\] /,"").replace(/ \(\)/g,"").replace(/^Lehrgang (\w+) gestartet/,(_,k)=>`Lehrgang ${course(k)} gestartet`).replace("1 Personen","1 Person").replace("1 Raum/Räume","1 Raum").replace("Raum/Räume","Räume");
+function need(label, n){ const unit = label.match(/^(.*) \((l|l\/min)\)$/); return unit ? `${fmt(n)} ${unit[2]} ${unit[1]}` : `${fmt(n)}× ${label}`; }
+async function get(path){ const r = await fetch(BASE+path,{cache:"no-store"}); if(!r.ok) throw new Error(r.status); return r.json(); }
+async function post(path, body){
+  if (BASE) throw new Error("Das geht nur im Dashboard des laufenden Bots: http://127.0.0.1:8765");
+  let r; try { r = await fetch(path,{method:"POST",headers:{"Content-Type":"application/json","X-Bot-Control":"1"},body:JSON.stringify(body)}); }
+  catch { throw new Error("Der Bot ist nicht erreichbar."); }
+  if (!r.ok) throw new Error(await r.text()); return r.json();
+}
+function problem(text){ $("problemText").textContent = text; $("problem").hidden = !text; }
+
+function botMode(s){
+  if (!s.updated || s.status === "stopped") return "stopped";
+  if (Date.now()/1000 - s.updated > 120) return "stale";
+  return s.status === "paused" ? "paused" : "running";
+}
+function renderState(s){
+  stopping = stopping || !!s.stopping;
+  renderLogin(s.login || {state:"ok"}, s);
+  const mode = botMode(s), now = Date.now()/1000, off = mode === "stopped" || mode === "stale";
+  document.body.className = mode === "stale" ? "stopped" : mode;
+  $("state").textContent = {running: s.status === "restarting" ? "Meldet sich neu an" : "Aktiv", paused:"Pausiert", stopped:"Gestoppt", stale:"Keine Rückmeldung"}[mode];
+  $("meta").textContent = off ? (s.updated ? `zuletzt aktiv vor ${dur(now - s.updated)}` : "") : `seit ${dur(now - (s.started || now))}`;
+  setSwitch("swPause", mode === "paused", off); setSwitch("swShare", !!s.share_alliance, off); setSwitch("swHelp", !!s.help_alliance, off); setSwitch("swDry", !!s.dry_run, off || !s.upgrade_bot);
+  if ((installing || stopping) && startedBefore && s.started > startedBefore) location.reload();
+  if (!installing && !stopping) startedBefore = s.started;
+
+  const m = s.missions || {}, red = m.red || 0;
+  for (const [id, key] of [["Red","red"],["Yellow","yellow"],["Green","green"]]) { $("n"+id).textContent = m[key] || 0; $("bar"+id).style.flexGrow = m[key] || 0; }
+  $("nAlly").textContent = s.alliance_missions || 0; $("allyBox").hidden = !s.alliance_missions;
+  $("headline").textContent = off ? "Der Bot läuft gerade nicht." : stopping ? "Der Bot beendet noch den laufenden Durchlauf …" : mode === "paused" ? "Pause: Der Bot alarmiert nichts." :
+    !s.missions_total ? "Keine Einsätze offen." : !red ? "Alle Einsätze sind versorgt." :
+    `${red} von ${s.missions_total} Einsätzen ${red === 1 ? "wartet" : "warten"} auf Fahrzeuge.`;
+  renderWaiting(s, red, now); window.showBelt?.(s.belt_km);
+
+  $("credits").textContent = s.credits != null ? fmt(s.credits) : "–";
+  const delta = s.credits != null && s.credits_start != null ? s.credits - s.credits_start : null;
+  $("creditsDelta").textContent = delta == null ? "" : `${delta >= 0 ? "+" : "−"}${fmt(Math.abs(delta))} seit Start`;
+  $("creditsDelta").className = delta > 0 ? "up" : delta < 0 ? "down" : "";
+  $("fDone").textContent = `${fmt(s.missions_finished)} Einsätze fertig seit Start`;
+  renderShortages(s.shortages_now || {}, s.shortages_demand || s.shortages_peak || {});
+  renderTraining(s.training_demand, s);
+}
+function renderWaiting(s, red, now){
+  const box = $("waiting"), jobs = s.waiting || []; box.replaceChildren();
+  if (!red) return box.append(el("p","empty","Nichts, alles ist alarmiert."));
+  for (const j of jobs.slice(0,6)) {
+    const row = el("a","job"), missing = Object.entries(j.missing || {}); row.href = GAME + j.id; row.target = "_blank"; row.rel = "noopener";
+    row.append(el("strong",null,j.name), el("time",null, j.since ? `seit ${dur(now - j.since)}` : ""),
+      el("em",null, missing.length ? "Es fehlt: " + missing.map(([l,n]) => need(l,n)).join(", ") : "Wird als Nächstes geprüft"));
+    box.append(row);
+  }
+  if (red > 6 && jobs.length) box.append(el("p","foot",`und ${red - 6} weitere`));
+  if (!jobs.length) box.append(el("p","empty","Es fehlt: " + (Object.entries(s.shortages_now || {}).map(([l,n]) => need(l,n)).join(", ") || "wird geprüft")));
+}
+function setSwitch(id, on, disabled){ const b = $(id); b.setAttribute("aria-checked", String(on)); b.disabled = disabled; }
+function wire(id, key){ $(id).onclick = async () => {
+  const next = $(id).getAttribute("aria-checked") !== "true"; setSwitch(id, next, true);
+  try { await post("/api/control", {[key]: next}); problem(""); } catch (e) { problem(e.message); }
+  setTimeout(tick, 400); }; }
+wire("swPause","paused"); wire("swDry","dry_run"); wire("swShare","share_alliance"); wire("swHelp","alliance_missions");
+
+function renderShortages(now, demand){
+  const box = $("short"), labels = Object.keys(demand).sort((a,b) => demand[b]-demand[a]).slice(0,6), max = Math.max(...labels.map(l => demand[l])); box.replaceChildren();
+  if (!labels.length) box.append(el("p","empty","Zurzeit fehlt nichts regelmäßig."));
+  for (const l of labels) {
+    const row = el("div","need"), bar = el("i"), fill = el("b"); fill.style.width = demand[l]/max*100 + "%"; bar.append(fill);
+    row.append(el("span",null,l), el("span",null,`${demand[l]} zu wenig` + (now[l] ? `, jetzt ${now[l]}` : "")), bar); box.append(row);
+  }
+}
+function renderTraining(demand, s){
+  const box = $("train"), keys = Object.keys(demand || {}).sort((a,b) => demand[b]-demand[a]).slice(0,6); box.replaceChildren();
+  if (!keys.length) box.append(el("p","empty", demand ? "Niemand muss ausgebildet werden." : "Die Auswertung läuft alle 30 Minuten."));
+  for (const k of keys) { const row = el("div","item"); row.append(el("span",null,course(k)), el("span",null, demand[k] === 1 ? "1 Person" : `${demand[k]} Personen`)); box.append(row); }
+  $("trainFoot").textContent = s.schools != null ? `${s.trainings_pending || 0} Lehrgänge laufen in ${s.schools} Schulen` : "";
+}
+
+function renderSummary(sum){
+  summary = sum; const c = sum.counts, bars = $("bars"), data = sum.alarms_per_hour, max = Math.max(1, ...data);
+  $("fAlarms").textContent = fmt(c.alarm); $("fVehicles").textContent = `mindestens ${fmt(sum.vehicles_sent)} Fahrzeuge`;
+  $("fRadio").textContent = fmt(c.sprechwunsch); $("fErrors").textContent = fmt(c.error);
+  $("fErrorNote").textContent = c.error ? "Details im Protokoll unter Fehler" : "Alles läuft rund"; $("fErrors").className = c.error ? "down" : "";
+  $("fSpent").textContent = fmt(sum.spent); $("fBuilt").textContent = `${fmt(c.station)} neue Wachen, ${fmt(c.purchase)} Fahrzeuge`;
+  const tip = el("div","tip"); tip.hidden = true; bars.replaceChildren(tip);
+  data.forEach((v, i) => {
+    const text = `ab ${clock(sum.since + i*3600)} Uhr: ${v}`, b = el("button"), f = el("i"); f.style.height = v/max*100 + "%"; b.append(f); b.setAttribute("aria-label", text);
+    b.onmouseenter = b.onfocus = () => { tip.textContent = text; tip.hidden = false; tip.style.left = Math.min(bars.clientWidth-60, Math.max(60, b.offsetLeft + b.offsetWidth/2)) + "px"; };
+    b.onmouseleave = b.onblur = () => tip.hidden = true; bars.append(b);
+  });
+  renderBuilt();
+}
+function renderBuilt(){
+  const all = summary?.built || [], c = summary?.counts || {}, box = $("built"), big = all.filter(b => b.kind !== "training" && b.kind !== "hire"); box.replaceChildren();
+  const kinds = Object.keys(BUILT).filter(k => c[k]).map(k => `${fmt(c[k])} ${BUILT[k][c[k] === 1 ? 0 : 1]}`);
+  if (!kinds.length) box.append(el("p","empty","In den letzten 24 Stunden nichts."));
+  else { const p = el("p",null,kinds.join(", ")); p.style.cssText = "color:var(--ink2);margin-bottom:8px"; box.append(p); }
+  for (const b of showAllBuilt ? all : (big.length ? big : all).slice(0,5)) { const row = el("div","item"); row.style.borderTop = "1px solid var(--line)";
+    row.append(el("span",null,tidy(b.msg)), el("span",null, b.cost ? `${fmt(b.cost)} Credits` : clock(b.ts))); box.append(row); }
+  $("builtMore").hidden = all.length <= 5; $("builtMore").textContent = showAllBuilt ? "Weniger zeigen" : "Alle zeigen";
+}
+$("builtMore").onclick = () => { showAllBuilt = !showAllBuilt; renderBuilt(); };
+
+function renderChips(){
+  $("chips").replaceChildren(...Object.keys(FILTERS).map(name => { const b = el("button",null,name); b.setAttribute("aria-pressed", String(name === filter));
+    b.onclick = () => { filter = name; renderChips(); renderFeed(); }; return b; }));
+}
+// the same message within ten minutes becomes one line with a counter
+function grouped(entries){
+  const open = new Map(), groups = [];
+  for (const e of entries) { const key = e.kind + e.msg, g = open.get(key);
+    if (g && g.ts - e.ts < 600) g.n++; else { const fresh = {...e, n:1}; open.set(key, fresh); groups.push(fresh); } }
+  return groups;
+}
+function renderFeed(){
+  const key = filter + (feedCache[0]?.ts || 0); if (key === feedKey) return; feedKey = key;
+  const kinds = FILTERS[filter], box = $("feed"), shown = grouped(feedCache.filter(e => !kinds || kinds.includes(e.kind))).slice(0,120); box.replaceChildren();
+  if (!shown.length) box.append(el("p","empty","Dazu gibt es noch keine Einträge."));
+  for (const e of shown) {
+    const row = el("div","ev" + (lastTop && e.ts > lastTop ? " fresh" : "")), t = el("time",null,clock(e.ts)), dot = el("i"), text = el("span",null,(e.kind === "plan" ? "Geplant: " : "") + tidy(e.msg));
+    t.title = new Date(e.ts*1000).toLocaleString("de-DE"); if (COLOR[e.kind]) dot.style.setProperty("--c", COLOR[e.kind]);
+    if (e.n > 1) text.append(" ", el("b",null,`${e.n}×`)); row.append(t, dot, text); box.append(row);
+  }
+  lastTop = feedCache[0]?.ts || 0;
+}
+
+function renderUpdate(u){
+  update = u; $("version").textContent = [u.version && `Version ${u.version}`, u.error ? `Update-Prüfung fehlgeschlagen: ${u.error}` : u.checked ? `${u.available ? "Update verfügbar" : "Aktuell"}, geprüft um ${clock(u.checked)} Uhr` : ""].filter(Boolean).join(" · ");
+  if (u.restarting) installing = true;
+  document.title = (u.available ? "(1) " : "") + "Leitstelle · Autopilot";
+  $("update").hidden = !u.available && !installing;
+  $("updateTitle").textContent = installing ? "Update wird eingespielt, der Bot startet neu …" : (u.new_version && u.new_version !== u.version ? `Version ${u.new_version} ist da` : "Update verfügbar") + (u.count ? `: ${u.count} ${u.count === 1 ? "Änderung" : "Änderungen"}` : "");
+  $("updateChanges").replaceChildren(...(installing ? [] : u.changes.slice(0,5).map(c => el("li",null,c))));
+  $("updateNote").textContent = installing ? "Der laufende Durchlauf wird noch beendet. Die Seite lädt sich danach selbst neu." : u.blocked ? `${u.blocked}. Deshalb wird nichts überschrieben, bitte von Hand aktualisieren.` : "";
+  $("updateInstall").hidden = installing || !!u.blocked;
+}
+async function updateAction(button, busy, body){
+  const label = button.textContent; button.disabled = true; button.textContent = busy;
+  try { renderUpdate(await post("/api/update", body)); problem(""); } catch (e) { problem(e.message); }
+  button.disabled = false; button.textContent = label;
+}
+$("updateCheck").onclick = () => updateAction($("updateCheck"), "Suche läuft …", {action:"check"});
+$("updateInstall").onclick = () => updateAction($("updateInstall"), "Wird installiert …", {action:"install", target:update.target});
+
+function closeWindow(){ const app = window.pywebview?.api; if (app?.close) app.close(); else window.close(); }
+// stopping also closes the window; a normal browser tab may refuse, then the page says what happens
+let stopping = false, stopArmed = 0;
+$("stopBot").onclick = async () => {
+  if (Date.now() - stopArmed > 5000) { stopArmed = Date.now(); $("stopBot").textContent = "Wirklich beenden?"; setTimeout(() => $("stopBot").textContent = "Bot beenden", 5000); return; }
+  try { await post("/api/stop", {}); stopping = true; closeWindow(); tick(); } catch (e) { problem(e.message); }
+};
+let loginState = "ok";
+function renderLogin(l, s){
+  const box = $("login"), before = loginState, off = !s.updated || s.status === "stopped"; loginState = l.state;
+  const busy = l.state === "checking", must = l.state === "needed" && !off;
+  $("accountName").textContent = l.account && l.state === "ok" ? `Angemeldet als ${l.account}` : ""; $("accountChange").hidden = off; $("stopBot").hidden = off || stopping;
+  if ((must || busy) && !box.open) openLogin();
+  if (!box.open) return;
+  if (l.state === "ok" && before === "checking" && !l.error) { $("loginForm").reset(); box.close(); return; }
+  if (before === "checking" && l.error) { $("loginPass").value = ""; $("loginPass").focus(); }
+  if (busy || l.error) loginError(busy ? "" : l.error);
+  $("loginBox").classList.toggle("checking", busy);
+  $("loginGo").disabled = busy; $("loginGo").textContent = busy ? "Anmeldung läuft …" : "Anmelden"; $("loginCancel").hidden = must || busy;
+  $("loginText").textContent = busy ? "Der Bot meldet sich gerade im Spiel an. Das dauert einige Sekunden." : must ? "Mit deinem Konto von leitstellenspiel.de. Danach legt der Bot sofort los."
+    : "Der Bot wechselt zu einem anderen Konto. Das bisherige bleibt, bis die neue Anmeldung geklappt hat.";
+}
+function loginError(text){ $("loginError").textContent = text; $("loginError").hidden = !text; $("loginBox").classList.toggle("refused", !!text); }
+function openLogin(){ loginError(""); $("loginTitle").textContent = loginState === "ok" ? "Konto wechseln" : "Anmelden"; $("login").showModal(); $("loginMail").focus(); }
+$("accountChange").onclick = () => { openLogin(); tick(); };
+$("loginCancel").onclick = () => { $("loginForm").reset(); $("login").close(); };
+$("login").oncancel = e => { if ($("loginCancel").hidden) e.preventDefault(); };
+$("loginShow").onclick = () => { const show = $("loginPass").type === "password"; $("loginPass").type = show ? "text" : "password"; $("loginShow").textContent = show ? "Verbergen" : "Anzeigen"; };
+$("loginForm").onsubmit = async e => { e.preventDefault(); $("loginGo").disabled = true; loginError("");
+  try { await post("/api/login", {email:$("loginMail").value, password:$("loginPass").value}); loginState = "checking"; await tick(); }
+  catch (err) { loginError(err.message); $("loginGo").disabled = false; } };
+
+async function tick(){
+  try { renderState(await get("/api/state")); }
+  catch { document.body.className = "stopped"; $("state").textContent = "Nicht erreichbar"; $("meta").textContent = "";
+    ["accountChange","stopBot"].forEach(id => $(id).hidden = true); ["swPause","swDry","swShare","swHelp"].forEach(id => $(id).disabled = true);
+    $("headline").textContent = installing ? "Der Bot startet neu …" : stopping ? "Der Bot ist beendet. Du kannst das Fenster schließen." : "Der Bot läuft nicht. Starte ihn über das Symbol „Leitstelle Autopilot“."; }
+  try { feedCache = await get("/api/activity?limit=600"); renderFeed(); } catch {}
+}
+async function tickSlow(){
+  try { renderSummary(await get("/api/summary?hours=24")); } catch {}
+  try { renderUpdate(await get("/api/update")); } catch {}
+  window.loadArea?.();
+}
+renderChips(); tick(); tickSlow(); setTimeout(tickSlow, 5000);
+setInterval(tick, 3000); setInterval(tickSlow, 30000);
+</script>
+<script src="map.js"></script>
+</body>
+</html>

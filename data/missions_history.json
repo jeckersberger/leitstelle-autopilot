@@ -1,0 +1,4743 @@
+{
+    "BRENNENDER BUS": {
+        "Löschfahrzeuge (LF)": 4,
+        "Löschfahrzeuge": 6,
+        "ELW 1": 2,
+        "ELW 2": 1,
+        "Rüstwagen": 2,
+        "Funkstreifenwagen": 5,
+        "150": 150
+    },
+    "VERLETZTE PERSON AUF HOCHSPANNUNGSMAST": {
+        "ELW 1": 1,
+        "GW-Höhenrettung": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 1,
+        "Löschfahrzeuge": 2
+    },
+    "PERSON DURCH HUBMASCHINE EINGEKLEMMT": {
+        "ELW 1": 1,
+        "Löschfahrzeuge (LF)": 2,
+        "Rüstwagen oder HLF": 1
+    },
+    "VERKEHRSUNFALL MIT ZUG": {
+        "Rüstwagen oder HLF": 1,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "Löschfahrzeug (LF)": 1
+    },
+    "ZWISCHENFALL BEIM KARNEVALSUMZUG": {
+        "Funkstreifenwagen oder Polizeimotorräder": 4
+    },
+    "RAUCH IN KABINE": {
+        "Rettungstreppe": 1,
+        "Flugfeldlöschfahrzeug": 1,
+        "Löschfahrzeuge (LF)": 2
+    },
+    "GEISTERFAHRER": {
+        "FuStW": 4,
+        "Rüstwagen oder HLF": 1,
+        "Funkstreifenwagen": 4
+    },
+    "PKW IM GLEISBETT": {
+        "Löschfahrzeuge (LF)": 2,
+        "Rüstwagen oder HLF": 1,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1,
+        "Löschfahrzeuge": 3,
+        "Rüstwagen": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 1
+    },
+    "KÜCHENBRAND": {
+        "Funkstreifenwagen oder Polizeimotorrad": 1,
+        "Löschfahrzeug (LF)": 1
+    },
+    "BRENNENDER BAUM": {
+        "Drehleiter (DLK 23)": 1,
+        "Löschfahrzeuge": 1
+    },
+    "VERBRECHER VERSTECKT SICH BEI MASKENBALL": {
+        "Funkstreifenwagen oder Polizeimotorräder": 2
+    },
+    "PARKENDES AUTO GERAMMT": {
+        "Funkstreifenwagen oder Polizeimotorräder": 1
+    },
+    "KRANKENTRANSPORT": {
+        "KTW": 1
+    },
+    "RUHESTÖRUNG": {
+        "FuStW": 1,
+        "Funkstreifenwagen": 1
+    },
+    "AUTOGASAUSTRITT AM PKW": {
+        "Rüstwagen oder HLF": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "Löschfahrzeug (LF)": 1,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "FLUGZEUGBRAND": {
+        "Löschfahrzeuge (LF)": 9,
+        "Rüstwagen oder HLF": 3,
+        "ELW 1": 2,
+        "ELW 2": 1,
+        "Rettungstreppe": 1,
+        "Flugfeldlöschfahrzeuge": 4
+    },
+    "HUNDEANGRIFF": {
+        "Funkstreifenwagen oder Polizeimotorräder": 2
+    },
+    "[VERBAND] GROSSFEUER IN EINKAUFSZENTRUM": {
+        "Löschfahrzeuge (LF)": 22,
+        "Drehleitern (DLK 23)": 4,
+        "Rüstwagen oder HLF": 2,
+        "GW-Atemschutz": 1,
+        "ELW 1": 4,
+        "ELW 2": 1,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 2,
+        "GW-Messtechnik": 1,
+        "MzGW (FGr N)": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 8
+    },
+    "[VERBAND] BRAND IN SCHULE": {
+        "Löschfahrzeuge (LF)": 6,
+        "Drehleiter (DLK 23)": 1,
+        "ELW 1": 1,
+        "ELW 2": 1,
+        "MzGW (FGr N)": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 6
+    },
+    "[VERBAND] UNBEKANNTE SUBSTANZ": {
+        "Löschfahrzeuge (LF)": 11,
+        "Rüstwagen oder HLF": 2,
+        "GW-Atemschutz": 1,
+        "ELW 1": 2,
+        "ELW 2": 1,
+        "GW-Messtechnik": 2,
+        "GW-Gefahrgut": 1,
+        "Dekon-P": 1,
+        "FuStW": 3
+    },
+    "[VERBAND] VERKEHRSUNFALL (PERSONEN EINGEKLEMMT)": {
+        "Löschfahrzeuge (LF)": 2,
+        "Rüstwagen oder HLF": 2,
+        "ELW 1": 1
+    },
+    "BÜROBRAND (GROSS)": {
+        "Löschfahrzeuge (LF)": 9,
+        "Drehleitern (DLK 23)": 2,
+        "GW-Atemschutz": 1,
+        "ELW 1": 3,
+        "ELW 2": 1,
+        "FuStW": 3,
+        "Drehleiter (DLK 23)": 1,
+        "Löschfahrzeug (LF)": 1,
+        "Rüstwagen oder HLF": 2,
+        "Betreuungs- und Verpflegungsausstattung": 1
+    },
+    "PERSON IN BAUMASCHINE EINGEKLEMMT": {
+        "Rüstwagen oder HLF": 1,
+        "ELW 1": 1,
+        "Löschfahrzeug (LF)": 1
+    },
+    "GESTOHLENER MASKENBALL-PREIS": {
+        "Funkstreifenwagen oder Polizeimotorräder": 5
+    },
+    "GROSSER FELDBRAND TRAKTORBRAND": {
+        "ELW 1": 1,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "BÜROBRAND (GROSS) (BRANDMELDEANLAGE)": {
+        "Löschfahrzeuge (LF)": 9,
+        "Drehleitern (DLK 23)": 2,
+        "GW-Atemschutz": 1,
+        "ELW 1": 3,
+        "ELW 2": 1,
+        "FuStW": 3,
+        "RTW": 1,
+        "Drehleiter (DLK 23)": 1,
+        "NEF": 1
+    },
+    "BRAND AUF MOTIVWAGEN": {
+        "Löschfahrzeuge (LF)": 2,
+        "ELW 1": 1,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "KLEINBRAND IN KIRCHE": {
+        "Drehleiter (DLK 23)": 1,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "FASSADENTEILE DROHEN ZU FALLEN": {
+        "Drehleiter (DLK 23)": 1,
+        "ELW 1": 1,
+        "GW-Höhenrettung": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1,
+        "Löschfahrzeug (LF)": 1
+    },
+    "MOTORRAD-BRAND": {
+        "Löschfahrzeuge": 1,
+        "FuStW": 1
+    },
+    "VERKEHRSUNFALL GEISTERFAHRER": {
+        "Rüstwagen oder HLF": 1,
+        "FuStW": 2,
+        "RTW": 1
+    },
+    "FASSADENBRAND": {
+        "Löschfahrzeuge (LF)": 11,
+        "Drehleitern (DLK 23)": 3,
+        "Rüstwagen oder HLF": 1,
+        "GW-Atemschutz": 1,
+        "ELW 1": 3,
+        "ELW 2": 1,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 1,
+        "GW-Messtechnik": 1,
+        "FuStW": 4,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1
+    },
+    "GROSSER FELDBRAND": {
+        "ELW 1": 1,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1,
+        "Löschfahrzeug (LF)": 1
+    },
+    "BRAND IN MEHRFAMILIENHAUS FASSADENBRAND": {
+        "Löschfahrzeuge (LF)": 8,
+        "Drehleitern (DLK 23)": 3,
+        "Rüstwagen oder HLF": 1,
+        "GW-Messtechnik": 1,
+        "Betreuungs- und Verpflegungsausstattung": 1
+    },
+    "PERSON IN SCHACHT": {
+        "Drehleiter (DLK 23)": 1,
+        "Rüstwagen oder HLF": 1,
+        "ELW 1": 1,
+        "RTW": 1,
+        "GW-Höhenrettung": 1
+    },
+    "PERSON HINTER TÜR": {
+        "Funkstreifenwagen oder Polizeimotorrad": 1,
+        "RTW": 1,
+        "Löschfahrzeug (LF)": 1
+    },
+    "FEUER IM LAGERRAUM": {
+        "Drehleiter (DLK 23)": 1,
+        "ELW 1": 1,
+        "GW-Messtechnik": 1
+    },
+    "RANDALIERENDE PERSON RUHESTÖRUNG": {
+        "FuStW": 2
+    },
+    "GROSSFEUER IN BANK": {
+        "Löschfahrzeuge (LF)": 9,
+        "Drehleitern (DLK 23)": 3,
+        "Rüstwagen oder HLF": 2,
+        "ELW 1": 3,
+        "ELW 2": 1,
+        "GW-Messtechnik": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 5,
+        "Betreuungs- und Verpflegungsausstattung": 1
+    },
+    "BRAND IN WERKSTATT": {
+        "Löschfahrzeuge (LF)": 3,
+        "Drehleiter (DLK 23)": 1,
+        "ELW 1": 1,
+        "RTW": 1,
+        "Löschfahrzeug (LF)": 1
+    },
+    "FEUER IN SCHNELLRESTAURANT": {
+        "Löschfahrzeuge (LF)": 2,
+        "Löschfahrzeug (LF)": 1
+    },
+    "UNBEFUGTES BETRETEN EINER GLEISANLAGE": {
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "Polizeihubschrauber": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1,
+        "Gefangenentransport": 1
+    },
+    "SICHERHEITSWACHE BEI PRUNKSITZUNG": {
+        "Löschfahrzeuge (LF)": 4,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2
+    },
+    "SCHWERTRANSPORT": {
+        "Funkstreifenwagen oder Polizeimotorräder": 4
+    },
+    "GASAUSTRITT AUS KANALISATION GASGERUCH": {
+        "Löschfahrzeuge (LF)": 2,
+        "Rüstwagen oder HLF": 1,
+        "GW-Atemschutz": 1,
+        "ELW 1": 1,
+        "GW-Messtechnik": 1,
+        "GW-Gefahrgut": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "RTW": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "DEHYDRIERTE PERSON": {
+        "RTW": 1
+    },
+    "TOR GEFALLEN": {
+        "Minimum Feuerwehrleute": 1
+    },
+    "WOHNHAUSBRAND": {
+        "Löschfahrzeuge": 6,
+        "Drehleitern": 2,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 4,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1,
+        "RTW": 1,
+        "NEF": 1,
+        "Betreuungs- und Verpflegungsausstattung": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1,
+        "GW-Atemschutz": 1
+    },
+    "SCHÄDELVERLETZUNG": {
+        "NEF": 1,
+        "RTW": 1
+    },
+    "FLITZER AUF DEM SPIELFELD": {
+        "Funkstreifenwagen oder Polizeimotorräder": 1
+    },
+    "ERDRUTSCH": {
+        "Rettungshundestaffeln": 1,
+        "GKW": 1,
+        "MTW-TZ": 1,
+        "R": 1,
+        "K 9": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "MzGW SB": 1,
+        "Radlader (BRmG R)": 1,
+        "LKW Kipper (LKW K 9)": 1,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1,
+        "Gerätekraftwagen (GKW)": 1,
+        "THW-Einsatzleitung (MTW-TZ)": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "GROSSBRAND IM STADION": {
+        "Löschfahrzeuge": 15,
+        "Drehleitern": 2,
+        "ELW 1": 4,
+        "ELW 2": 1,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 4,
+        "GW-A": 2,
+        "Funkstreifenwagen": 12,
+        "Lüfter": 1,
+        "RTW": 1,
+        "Löschfahrzeuge (LF)": 9,
+        "GW-Atemschutz": 2,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 4,
+        "FuStW": 12
+    },
+    "SCHULSCHWÄNZER": {
+        "Funkstreifenwagen": 1
+    },
+    "ZWANGSEINWEISUNG": {
+        "Funkstreifenwagen oder Polizeimotorräder": 2
+    },
+    "VERBRENNUNG": {
+        "RTW": 1,
+        "NEF": 0
+    },
+    "BRENNENDER LKW": {
+        "Löschfahrzeuge": 2,
+        "FuStW": 1,
+        "ELW 1": 1
+    },
+    "VERSCHÜTTETE PERSON": {
+        "Rettungshundestaffeln": 1,
+        "Löschfahrzeuge": 2,
+        "Rüstwagen": 1,
+        "GKW": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 1
+    },
+    "BRENNENDES GEBÜSCH": {
+        "Löschfahrzeuge": 1
+    },
+    "GRILLBRAND": {
+        "Löschfahrzeuge": 1
+    },
+    "BRAND IN BETREUUNGSEINRICHTUNG": {
+        "Löschfahrzeuge": 10,
+        "GW-A": 1,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 1,
+        "ELW 2": 1,
+        "ELW 1": 2,
+        "Drehleitern": 4,
+        "Funkstreifenwagen oder Polizeimotorräder": 4,
+        "Löschfahrzeuge (LF)": 8,
+        "Drehleitern (DLK 23)": 3,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 1,
+        "Betreuungs- und Verpflegungsausstattung": 1
+    },
+    "WOHNWAGENBRAND": {
+        "Löschfahrzeuge": 2
+    },
+    "VERSCHMUTZTE FAHRBAHN": {
+        "Löschfahrzeuge oder Rüstwagen": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 1,
+        "Löschfahrzeuge": 1
+    },
+    "FUSSBALL AUFPUMPEN": {
+        "Minimum Feuerwehrleute": 2
+    },
+    "GROSSER WALDBRAND": {
+        "10500": 10500,
+        "Minimum Feuerwehrleute": 32,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 1,
+        "ELW 1": 1,
+        "Außenlastbehälter (allgemein)": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 1,
+        "Löschfahrzeuge": 1
+    },
+    "VERKEHRSUNFALL (PERSONEN EINGEKLEMMT)": {
+        "Löschfahrzeuge": 3,
+        "Rüstwagen": 2,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 4,
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "VERKEHRSUNFALL VERSCHMUTZTE FAHRBAHN": {
+        "Funkstreifenwagen": 1,
+        "Rüstwagen": 1
+    },
+    "BRENNENDE HECKE MOTORRAD-BRAND": {
+        "Löschfahrzeuge": 1
+    },
+    "KLEINE ÖLSPUR": {
+        "Löschfahrzeuge, Rüstwagen oder Gerätewagen Öl": 1,
+        "Löschfahrzeuge (LF)": 5,
+        "ELW 1": 1,
+        "GW-Öl": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2
+    },
+    "PFERD IN JAUCHEGRUBE": {
+        "Löschfahrzeuge": 1,
+        "Rüstwagen": 1,
+        "Drehleitern": 1
+    },
+    "STROHBALLENSTAPELBRAND": {
+        "Löschfahrzeuge": 1,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 2,
+        "Drehleitern": 1,
+        "ELW 1": 2,
+        "GW-A": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "GKW": 1,
+        "R": 1,
+        "MzGW (FGr N)": 1,
+        "K 9": 1,
+        "MTW-TZ": 1,
+        "45000": 45000,
+        "Minimum Feuerwehrleute": 56,
+        "GW-Atemschutz": 1,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 1,
+        "Betreuungs- und Verpflegungsausstattung": 1
+    },
+    "KLEINER FELDBRAND (VERURSACHT DURCH \"STROHBALLENSTAPELBRAND\")": {
+        "2000": 2000,
+        "Minimum Feuerwehrleute": 5,
+        "Löschfahrzeuge": 1
+    },
+    "BRENNENDES GEBÜSCH (VERURSACHT DURCH \"STROHBALLENSTAPELBRAND\")": {
+        "Löschfahrzeuge": 1
+    },
+    "BRAND AUF RECYCLINGHOF": {
+        "ELW 1": 2,
+        "Löschfahrzeuge": 5,
+        "Drehleitern": 2,
+        "GW-A": 1,
+        "GW-Mess": 1,
+        "GW-Gefahrgut": 1,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 1,
+        "Dekon-P": 1,
+        "Funkstreifenwagen": 4,
+        "GKW": 1,
+        "K 9": 1,
+        "R": 1,
+        "2000": 2000,
+        "RTW": 1,
+        "Löschfahrzeuge (LF)": 5,
+        "GW-Atemschutz": 1,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 1,
+        "GW-Messtechnik": 1,
+        "FuStW": 4
+    },
+    "AUSGEDEHNTE ÖLSPUR KLEINE ÖLSPUR": {
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "Löschfahrzeuge": 6,
+        "GW-Öl": 1,
+        "ELW 1": 1,
+        "Löschfahrzeug (LF)": 1
+    },
+    "KURZSCHLUSS AN FREILEITUNGSMAST": {
+        "Löschfahrzeuge": 2,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2
+    },
+    "FLÄCHENBRAND (VERURSACHT DURCH \"KURZSCHLUSS AN FREILEITUNGSMAST\")": {
+        "8000": 8000,
+        "Minimum Feuerwehrleute": 29,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "Löschfahrzeuge": 1
+    },
+    "BRAND BEI HOLZVERARBEITER": {
+        "Löschfahrzeuge": 14,
+        "Drehleitern": 3,
+        "ELW 1": 2,
+        "GW-A": 1,
+        "Rüstwagen": 2,
+        "Funkstreifenwagen oder Polizeimotorräder": 4,
+        "GKW": 1,
+        "K 9": 1,
+        "R": 1,
+        "MzGW (FGr N)": 1,
+        "MTW-TZ": 1,
+        "Minimum Feuerwehrleute": 120,
+        "5700": 5700
+    },
+    "FREMDKÖRPER IN ATEMWEG": {},
+    "BRAND IN SCHULE": {
+        "Löschfahrzeuge": 15,
+        "ELW 1": 2,
+        "ELW 2": 1,
+        "Drehleitern": 2,
+        "Funkstreifenwagen oder Polizeimotorräder": 6,
+        "Rüstwagen": 1,
+        "MTW-TZ": 1,
+        "GKW": 1,
+        "MzGW (FGr N)": 1,
+        "Lüfter": 1
+    },
+    "PERSON UNTER BAUM EINGEKLEMMT": {
+        "Funkstreifenwagen": 1,
+        "Löschfahrzeuge": 1
+    },
+    "ÄSTE AUF FAHRBAHN": {
+        "Minimum Feuerwehrleute": 4
+    },
+    "PRELLUNG NACH LATTENPRALLER": {},
+    "BRENNENDER ABFALLCONTAINER": {
+        "Löschfahrzeuge": 1,
+        "FuStW": 1
+    },
+    "BAUM AUF ZUG": {
+        "Löschfahrzeuge": 5,
+        "Rüstwagen": 2,
+        "Drehleitern": 1,
+        "ELW 1": 2,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "ELW 2": 1,
+        "GW-Öl": 1,
+        "FwK": 1
+    },
+    "BAUM AUF GLEISEN (VERURSACHT DURCH \"BAUM AUF ZUG\")": {
+        "Funkstreifenwagen oder Polizeimotorräder": 1,
+        "Löschfahrzeuge": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "FETTBRAND IN POMMESBUDE (BRANDMELDEANLAGE)": {
+        "Löschfahrzeuge": 1
+    },
+    "SCHWERPUNKTEINSATZ TAGESWOHNUNGSEINBRÜCHE": {
+        "GruKw": 3,
+        "leBefKw": 1
+    },
+    "KREISLAUFKOLLAPS": {},
+    "HOHES FIEBER": {},
+    "LKW AUFFAHRUNFALL": {
+        "Löschfahrzeuge": 3,
+        "ELW 1": 1,
+        "Rüstwagen": 1,
+        "Funkstreifenwagen": 2,
+        "GW-Öl": 1,
+        "GW-Gefahrgut": 1,
+        "FuStW": 2,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1
+    },
+    "BRENNENDE BAUMASCHINE": {
+        "Rüstwagen": 1,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "4000": 4000,
+        "Löschfahrzeuge": 1
+    },
+    "AKUTER HARNSTAU": {},
+    "BEGINNENDE GEBURT": {},
+    "GASAUSTRITT AUS KANALISATION": {
+        "Löschfahrzeuge": 2,
+        "ELW 1": 1,
+        "Rüstwagen": 1,
+        "GW-A": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "GW-Messtechnik": 1,
+        "GW-Gefahrgut": 1,
+        "GW-Höhenrettung": 1,
+        "GW-Atemschutz": 1
+    },
+    "DROGENLABOR GEFUNDEN": {
+        "Löschfahrzeuge": 1,
+        "ELW 1": 1,
+        "GW-Gefahrgut": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 4,
+        "GruKw": 3,
+        "leBefKw": 1,
+        "Zivilstreifenwagen": 2,
+        "Gefangenentransport": 1
+    },
+    "BRENNENDES KLEINFLUGZEUG": {
+        "Löschfahrzeuge": 8,
+        "ELW 1": 2,
+        "ELW 2": 1,
+        "Rüstwagen": 1,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 1,
+        "200": 200,
+        "Funkstreifenwagen": 3,
+        "Drehleiter (DLK 23)": 1
+    },
+    "HILFLOSE PERSON": {
+        "Funkstreifenwagen": 1,
+        "Gefangenentransport": 1
+    },
+    "WESPENANGRIFF": {},
+    "AUSLAUFENDE BETRIEBSSTOFFE": {
+        "Löschfahrzeuge oder Rüstwagen": 1
+    },
+    "HELIKOPTER IN BAUM": {
+        "Löschfahrzeuge": 6,
+        "Drehleitern": 1,
+        "ELW 1": 2,
+        "ELW 2": 1,
+        "Rüstwagen": 2,
+        "GW-Öl": 1,
+        "Funkstreifenwagen": 3,
+        "Feuerwehrkräne (FwK)": 1,
+        "Löschfahrzeuge (LF)": 4,
+        "Drehleiter (DLK 23)": 1,
+        "FwK": 1,
+        "FuStW": 2,
+        "GW-Höhenrettung": 1
+    },
+    "PERSONENKONTROLLE": {
+        "Funkstreifenwagen": 1,
+        "Gefangenentransport": 1
+    },
+    "UNKLARE RAUCHENTWICKLUNG": {
+        "Löschfahrzeuge": 1
+    },
+    "TRUNKENHEITSFAHRT": {
+        "Funkstreifenwagen": 1
+    },
+    "GÜLLE AUSGELAUFEN": {
+        "Löschfahrzeuge": 2,
+        "Rüstwagen": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "ENTSCHÄRFUNG VON WELTKRIEGSBOMBE": {
+        "Funkstreifenwagen oder Polizeimotorräder": 5,
+        "Löschfahrzeuge": 10,
+        "ELW 1": 1,
+        "ELW 2": 1,
+        "NEA50": 1,
+        "Löschfahrzeuge (LF)": 10,
+        "LauKw": 1
+    },
+    "EINBRUCH IN KELLER": {
+        "Funkstreifenwagen oder Zivilstreifenwagen oder Polizeimotorrad": 1
+    },
+    "JÄGER STÜRZT VON HOCHSITZ": {
+        "Funkstreifenwagen": 1
+    },
+    "BRANDSICHERHEITSWACHE BEI FEUERWERK": {
+        "Minimum Feuerwehrleute": 9,
+        "Löschfahrzeuge": 2,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "RTW": 1,
+        "Löschfahrzeuge (LF)": 2,
+        "RTW oder KTW oder KTW-B": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "HERZRHYTHMUSSTÖRUNGEN": {},
+    "BRENNENDES REETDACHHAUS": {
+        "Löschfahrzeuge": 5,
+        "Drehleitern": 1,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1,
+        "GW-Atemschutz": 1
+    },
+    "BRENNENDE TELEFONZELLE": {
+        "Löschfahrzeuge": 1
+    },
+    "VERDÄCHTIGES FAHRZEUG": {
+        "Funkstreifenwagen": 1,
+        "Gefangenentransport": 1
+    },
+    "BAUM AUF DACH": {
+        "Löschfahrzeuge": 1,
+        "Drehleiter (DLK 23)": 1,
+        "FwK": 1
+    },
+    "VERKEHRSÜBERWACHUNG": {
+        "Funkstreifenwagen oder Polizeimotorräder": 2
+    },
+    "LKW DROHT UMZUSTÜRZEN": {
+        "Löschfahrzeuge": 2,
+        "Rüstwagen": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 1
+    },
+    "UNFALL IN GETREIDESILO": {
+        "Löschfahrzeuge": 3,
+        "Rüstwagen": 2,
+        "ELW 1": 1,
+        "Drehleitern": 1,
+        "GW-Höhenrettung": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2
+    },
+    "UNBEKANNTE SUBSTANZ": {
+        "Löschfahrzeuge": 12,
+        "ELW 1": 2,
+        "ELW 2": 1,
+        "Dekon-P": 1,
+        "GW-A": 1,
+        "GW-Mess": 2,
+        "GW-Gefahrgut": 1,
+        "Rüstwagen": 2,
+        "Funkstreifenwagen": 4,
+        "GW-Messtechnik": 2,
+        "FuStW": 2
+    },
+    "TAXI - STILLER ALARM": {
+        "Funkstreifenwagen": 2,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1
+    },
+    "LKW IN HAUSWAND": {
+        "GKW": 1,
+        "MTW-TZ": 1,
+        "MzGW (FGr N)": 1,
+        "Feuerwehrkräne (FwK)": 1,
+        "Drehleitern": 1,
+        "Löschfahrzeuge": 2,
+        "ELW 1": 1
+    },
+    "GEBÄUDESPRENGUNG": {
+        "leBefKw": 1,
+        "GruKw": 3,
+        "Löschfahrzeuge": 2,
+        "Drehleitern": 1,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 3,
+        "RTW": 1,
+        "GKW": 1,
+        "MzGW (FGr N)": 1,
+        "MTW-TZ": 1,
+        "NEA50": 1,
+        "Löschfahrzeuge (LF)": 2,
+        "Drehleiter (DLK 23)": 1,
+        "Gerätekraftwagen (GKW)": 1,
+        "THW-Einsatzleitung (MTW-TZ)": 1,
+        "LauKw": 1
+    },
+    "REITUNFALL MIT PKW": {
+        "Funkstreifenwagen": 1
+    },
+    "SACHBESCHÄDIGUNG": {
+        "Funkstreifenwagen oder Zivilstreifenwagen": 1
+    },
+    "HOCHHAUSBRAND MIT EVAKUIERUNG": {
+        "Löschfahrzeuge": 14,
+        "Rüstwagen": 1,
+        "ELW 1": 3,
+        "ELW 2": 1,
+        "GW-Mess": 1,
+        "GW-A": 2,
+        "Drehleitern": 3,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 1,
+        "Funkstreifenwagen": 8,
+        "Lüfter": 1,
+        "FuStW": 5,
+        "Betreuungs- und Verpflegungsausstattung": 1,
+        "Betreuungs- und Verpflegungsausstattungen": 2
+    },
+    "METALLDIEBSTAHL": {
+        "Funkstreifenwagen oder Zivilstreifenwagen": 1
+    },
+    "BESCHÄDIGTE RADARFALLE": {
+        "Funkstreifenwagen oder Zivilstreifenwagen oder Polizeimotorrad": 1,
+        "Gefangenentransport": 1
+    },
+    "STROHBALLEN QUALMEN IN SCHEUNE": {
+        "Löschfahrzeuge": 5,
+        "ELW 1": 1,
+        "Drehleitern": 1,
+        "GW-A": 1
+    },
+    "ENTFLOHENER GEFANGENER": {
+        "Funkstreifenwagen": 10,
+        "Polizeihubschrauber": 1,
+        "DHuFüKW": 1,
+        "Gefangenentransport": 1
+    },
+    "WASSEREINBRUCH GROSSBAUSTELLE": {
+        "Löschfahrzeuge": 4,
+        "Drehleitern": 1,
+        "ELW 1": 1,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 1,
+        "GW-Höhenrettung": 1,
+        "Schmutzwasserpumpen": 1,
+        "GKW": 2,
+        "MTW-TZ": 1,
+        "MzGW (FGr N)": 1,
+        "Drucklufterzeugung": 1,
+        "K 9": 1,
+        "R": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "Pumpenleistung": 25000,
+        "GW-Öl": 1,
+        "Gerätekraftwagen (GKW)": 2,
+        "THW-Einsatzleitung (MTW-TZ)": 1,
+        "Radlader (BRmG R)": 1,
+        "LKW Kipper (LKW K 9)": 1,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1,
+        "Schmutzwasserpumpe": 1
+    },
+    "WIRBELSÄULENVERLETZUNG": {},
+    "BEWUSSTLOSER KRANFÜHRER": {
+        "GW-Höhenrettung": 1,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 1,
+        "Löschfahrzeuge": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "VERLETZTE PERSON AUF DACH": {
+        "Löschfahrzeuge": 1,
+        "Drehleitern": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1,
+        "ELW 1": 1,
+        "GW-Höhenrettung": 1,
+        "Rüstwagen oder HLF": 1
+    },
+    "HAUTREAKTION NACH KONTAKT MIT GIFTIGER PFLANZE": {
+        "GW-Bergrettung": 1,
+        "ATV": 1
+    },
+    "BRENNENDE WEIHNACHTSDEKORATION": {
+        "Drehleitern": 1,
+        "ELW 1": 1,
+        "Löschfahrzeuge": 2
+    },
+    "CANNABISPLANTAGE ENTDECKT": {
+        "Polizeihubschrauber": 1,
+        "GruKw": 3,
+        "leBefKw": 1,
+        "Funkstreifenwagen": 4,
+        "Gefangenentransport": 1,
+        "FuStW": 2
+    },
+    "VERLETZTE PERSON AUF BAUGERÜST": {
+        "ELW 1": 1,
+        "GW-Höhenrettung": 1,
+        "Löschfahrzeuge": 1,
+        "Drehleiter (DLK 23)": 1
+    },
+    "SACHBESCHÄDIGUNG AN PKW": {
+        "Funkstreifenwagen oder Zivilstreifenwagen oder Polizeimotorrad": 1
+    },
+    "VERKEHRSBEHINDERUNG": {
+        "Funkstreifenwagen oder Polizeimotorräder": 1
+    },
+    "LKW AUF PKW GESTÜRZT": {
+        "Löschfahrzeuge": 5,
+        "Rüstwagen": 3,
+        "ELW 1": 1,
+        "GW-Öl": 1,
+        "Feuerwehrkräne (FwK)": 1,
+        "GKW": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 4,
+        "FwK": 1
+    },
+    "TIEFGARAGENBRAND (BRANDMELDEANLAGE)": {
+        "Löschfahrzeuge": 6,
+        "Drehleitern": 2,
+        "GW-A": 2,
+        "GW-Mess": 1,
+        "GW-Öl": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 1,
+        "ELW 1": 1,
+        "GW-Messtechnik": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "DROGENHANDEL AUFGEFLOGEN": {
+        "Funkstreifenwagen oder Zivilstreifenwagen oder Polizeimotorrad": 1,
+        "Gefangenentransport": 1
+    },
+    "BRAND IN DÜNGEMITTELLAGER": {
+        "Löschfahrzeuge": 12,
+        "Drehleitern": 3,
+        "ELW 1": 4,
+        "ELW 2": 1,
+        "GW-Mess": 2,
+        "GW-A": 2,
+        "GW-Gefahrgut": 1,
+        "Dekon-P": 1,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 2,
+        "Rüstwagen": 3,
+        "Funkstreifenwagen": 8,
+        "MTW-TZ": 1,
+        "GKW": 1,
+        "MzGW (FGr N)": 1,
+        "R": 1,
+        "2400": 2400,
+        "GW-Atemschutz": 1,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 1,
+        "GW-Messtechnik": 2,
+        "Radlader (BRmG R)": 1
+    },
+    "WEIHNACHTSMANN-SCHLITTEN BLOCKIERT STRASSE": {
+        "Funkstreifenwagen": 2
+    },
+    "BRANDSICHERHEITSWACHE BEI VOLKSFEST": {
+        "Löschfahrzeuge (LF)": 3,
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "ABGESTÜRZTER WANDERER (WINDENRETTUNG)": {
+        "Bergrettungsfahrzeuge": 1,
+        "Hubschrauber mit Winde": 1
+    },
+    "MÜLLEIMERBRAND": {
+        "Löschfahrzeuge": 1
+    },
+    "WEIHNACHTSSCHLITTEN IN BAUM": {
+        "Löschfahrzeuge": 2,
+        "ELW 1": 1,
+        "Drehleitern": 1,
+        "Rüstwagen": 1,
+        "GW-Höhenrettung": 1
+    },
+    "FLÄCHENBRAND BRENNENDER PKW << MÜLLEIMERBRAND": {
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "Feuerwehrleute": 22,
+        "l. Wasser": 6000
+    },
+    "WEIHNACHTSMANN IN KAMIN STECKENGEBLIEBEN": {
+        "Löschfahrzeuge": 1,
+        "Rüstwagen": 1,
+        "Drehleitern": 1,
+        "Feuerwehrkräne (FwK)": 1,
+        "FwK": 1
+    },
+    "HERRENLOSES GEPÄCKSTÜCK": {
+        "Funkstreifenwagen oder Polizeimotorräder": 1
+    },
+    "BRENNENDE WEIHNACHTSMARKTBUDE": {
+        "Löschfahrzeuge": 2
+    },
+    "EINGESTÜRZTER FUNKMAST": {
+        "Löschfahrzeuge": 1,
+        "ELW 1": 1,
+        "Feuerwehrkräne (FwK)": 1,
+        "Rüstwagen": 2,
+        "Funkstreifenwagen oder Polizeimotorräder": 3,
+        "GKW": 1,
+        "MTW-TZ": 1,
+        "MzGW (FGr N)": 1,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1,
+        "MzGW SB": 1,
+        "FwK": 1,
+        "Gerätekraftwagen (GKW)": 1,
+        "THW-Einsatzleitung (MTW-TZ)": 1
+    },
+    "BAUGERÜST EINGESTÜRZT": {
+        "Löschfahrzeuge": 3,
+        "ELW 1": 1,
+        "Rüstwagen": 2,
+        "Drehleitern": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "GKW": 1,
+        "MzGW (FGr N)": 1,
+        "MTW-TZ": 1,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1,
+        "MzGW SB": 1,
+        "GW-Höhenrettung": 1
+    },
+    "KLEINER FELDBRAND": {
+        "2000": 2000,
+        "Minimum Feuerwehrleute": 7,
+        "Löschfahrzeuge": 1
+    },
+    "MITTLERER FELDBRAND KLEINER FELDBRAND": {
+        "ELW 1": 1,
+        "Feuerwehrleute": 9,
+        "l. Wasser": 6400
+    },
+    "BRAND IN MEHRFAMILIENHAUS BRENNENDER ABFALLCONTAINER": {
+        "Löschfahrzeuge (LF)": 11,
+        "Drehleitern (DLK 23)": 3,
+        "Rüstwagen oder HLF": 1,
+        "GW-Atemschutz": 1,
+        "ELW 1": 3,
+        "ELW 2": 1,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 1,
+        "GW-Messtechnik": 1,
+        "FuStW": 3,
+        "Betreuungs- und Verpflegungsausstattung": 1
+    },
+    "KELLERBRAND IN MEHRFAMILIENHAUS": {
+        "ELW 1": 1,
+        "Drehleitern": 1,
+        "Löschfahrzeuge": 4,
+        "Funkstreifenwagen": 2,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1,
+        "Betreuungs- und Verpflegungsausstattung": 1
+    },
+    "VERSCHÜTTETE PERSONEN": {
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "Rüstwagen": 1,
+        "Löschfahrzeuge": 2,
+        "R": 2,
+        "K 9": 2,
+        "MTW-TZ": 2,
+        "GKW": 2,
+        "MzGW (FGr N)": 2,
+        "Rettungshundestaffeln": 2,
+        "MzGW SB": 1,
+        "Radlader (BRmG R)": 2,
+        "LKW Kipper (LKW K 9)": 2
+    },
+    "BANK: STILLER ALARM": {
+        "Funkstreifenwagen": 2
+    },
+    "SUPERMARKT EINGESTÜRZT": {
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "ELW 1": 1,
+        "Drehleitern": 2,
+        "Löschfahrzeuge": 4,
+        "Rüstwagen": 3,
+        "Feuerwehrkräne (FwK)": 1,
+        "MTW-TZ": 1,
+        "GKW": 1,
+        "MzGW (FGr N)": 1,
+        "K 9": 1,
+        "R": 1,
+        "Drucklufterzeugung": 1,
+        "MzGW SB": 1,
+        "Rettungshundestaffeln": 1,
+        "Radlader (BRmG R)": 1,
+        "Anhänger Drucklufterzeugung": 1,
+        "LKW Kipper (LKW K 9)": 1,
+        "Rettungshundestaffel": 1,
+        "FwK": 1,
+        "THW-Einsatzleitung (MTW-TZ)": 1
+    },
+    "FESTGEFAHRENER WEIHNACHTSSCHLITTEN": {
+        "Löschfahrzeuge": 1,
+        "Rüstwagen": 1,
+        "Funkstreifenwagen": 1
+    },
+    "GROSSER FELDBRAND MITTLERER FELDBRAND << KLEINER FELDBRAND": {
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1,
+        "ELW 1": 1
+    },
+    "EINSTURZGEFÄHRDETER BALKON": {
+        "Löschfahrzeuge": 2,
+        "Rüstwagen": 1,
+        "ELW 1": 1,
+        "Drehleitern": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 1,
+        "GKW": 1
+    },
+    "GLEITSCHIRMABSTURZ": {
+        "Höhenrettung (Bergrettung)": 1
+    },
+    "ENTFÜHRUNG": {
+        "Funkstreifenwagen oder Polizeimotorräder": 4,
+        "Zivilstreifenwagen": 2,
+        "MEK-Fahrzeuge": 4,
+        "FüKW (Polizei)": 1,
+        "Polizeihubschrauber": 1
+    },
+    "ABGESTÜRZTER KLETTERER": {
+        "Höhenrettung (Bergrettung)": 1,
+        "Löschfahrzeuge (LF)": 2,
+        "Drehleiter (DLK 23)": 1,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1,
+        "GW-Höhenrettung": 1
+    },
+    "BRAND IN WEIHNACHTSBÄCKEREI": {
+        "Löschfahrzeuge": 4,
+        "Drehleitern": 1,
+        "GW-A": 1,
+        "ELW 1": 1,
+        "Funkstreifenwagen": 1,
+        "FuStW": 1
+    },
+    "EINGESTÜRZTER BALKON EINSTURZGEFÄHRDETER BALKON": {
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1,
+        "THW-Einsatzleitung (MTW-TZ)": 1,
+        "MzGW (FGr N)": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "FwK": 1
+    },
+    "GELÄNDEDURCHSUCHUNG NACH BEWEISMITTEL": {
+        "GruKw": 3,
+        "leBefKw": 1
+    },
+    "MITARBEITER UNTER PKW EINGEKLEMMT": {
+        "Rüstwagen": 1,
+        "Löschfahrzeuge": 2,
+        "ELW 1": 1
+    },
+    "GESTOHLENER WEIHNACHTSBAUM": {
+        "Funkstreifenwagen": 1
+    },
+    "WEIHNACHTSMANN VERMISST": {
+        "Funkstreifenwagen": 2,
+        "Polizeihubschrauber": 1,
+        "GruKw": 9,
+        "leBefKw": 3,
+        "FüKW (Polizei)": 1,
+        "FuStW": 2
+    },
+    "BRAND IN BRIEFKASTEN": {
+        "Löschfahrzeuge": 1
+    },
+    "VERKEHRSUNSICHERER RENTIERSCHLITTEN": {
+        "Funkstreifenwagen oder Polizeimotorräder": 1
+    },
+    "BLOCKIERTE BERGSTEIGER (WINDENRETTUNG)": {
+        "Bergrettungsfahrzeuge": 1,
+        "Hubschrauber mit Winde": 1
+    },
+    "ERSCHÖPFTE WANDERER": {
+        "Bergrettungsfahrzeuge": 1
+    },
+    "EINBRUCH IN SUPERMARKT": {
+        "Funkstreifenwagen": 2,
+        "Gefangenentransport": 1,
+        "FuStW": 1,
+        "Löschfahrzeug oder Rüstwagen": 1
+    },
+    "SPERRMÜLLBRAND": {
+        "Funkstreifenwagen": 1,
+        "Löschfahrzeuge": 1,
+        "FuStW": 1
+    },
+    "KELLERBRAND": {
+        "ELW 1": 1,
+        "Drehleitern": 1,
+        "Löschfahrzeuge": 3,
+        "Funkstreifenwagen": 1
+    },
+    "TRAGWERKSSICHERUNG": {
+        "GKW": 1,
+        "MTW-TZ": 1,
+        "MzGW (FGr N)": 1,
+        "MzGW SB": 1
+    },
+    "FEUER IN EINFAMILIENHAUS KELLERBRAND": {
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "BRENNENDER ANHÄNGER": {
+        "Löschfahrzeuge": 1
+    },
+    "MITTLERER FELDBRAND": {
+        "8000": 8000,
+        "Minimum Feuerwehrleute": 26,
+        "Löschfahrzeuge": 1
+    },
+    "BRAND HOLZPOLTER": {
+        "36000": 36000,
+        "Löschfahrzeuge": 1,
+        "ELW 1": 1,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "Minimum Feuerwehrleute": 91,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 1,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1
+    },
+    "BAUM AUF OBERLEITUNG": {
+        "Löschfahrzeuge": 3,
+        "ELW 1": 1,
+        "Rüstwagen": 1,
+        "Drehleitern": 1
+    },
+    "WEIHNACHTSGANS IM OFEN VERGESSEN": {
+        "Löschfahrzeuge": 1
+    },
+    "BRÜCKENEINSTURZ (KLEIN)": {
+        "ELW 1": 2,
+        "ELW 2": 1,
+        "Löschfahrzeuge": 10,
+        "Rüstwagen": 5,
+        "Drehleitern": 2,
+        "GW-Höhenrettung": 1,
+        "Feuerwehrkräne (FwK)": 1,
+        "Funkstreifenwagen": 4,
+        "Rettungshundestaffeln": 2,
+        "MTW-TZ": 2,
+        "GKW": 2,
+        "MzGW (FGr N)": 2,
+        "R": 2,
+        "Drucklufterzeugung": 1,
+        "MzGW SB": 1,
+        "FwK": 1,
+        "Radlader (BRmG R)": 2,
+        "Rettungshundestaffel": 1,
+        "Betreuungs- und Verpflegungsausstattungen": 2
+    },
+    "TRAGWERKSSICHERUNG (VERURSACHT DURCH \"BRÜCKENEINSTURZ (KLEIN)\")": {
+        "GKW": 1,
+        "MTW-TZ": 1,
+        "MzGW (FGr N)": 1,
+        "MzGW SB": 1
+    },
+    "GROSSER FELDBRAND MITTLERER FELDBRAND": {
+        "ELW 1": 1,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "AUSGEDEHNTE ÖLSPUR AUSLAUFENDE BETRIEBSSTOFFE": {
+        "Löschfahrzeuge (LF)": 5,
+        "ELW 1": 1,
+        "GW-Öl": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2
+    },
+    "MASSENANFALL DURCH LEBKUCHENVERZEHR (RIESIG)": {
+        "Funkstreifenwagen oder Polizeimotorräder": 14,
+        "Löschfahrzeuge": 16,
+        "Rüstwagen": 1,
+        "ELW 1": 3,
+        "Dekon-P": 1,
+        "ELW 2": 1,
+        "GW-Messtechnik": 1,
+        "GW-Atemschutz": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "BRENNENDER MÜLLWAGEN": {
+        "Löschfahrzeuge": 2
+    },
+    "BLOCKIERTE BERGSTEIGER": {
+        "Bergrettungsfahrzeuge": 1
+    },
+    "BRAND IN METALLVERARBEITENDEM BETRIEB": {
+        "Löschfahrzeuge": 3,
+        "Drehleitern": 1,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "Minimum Feuerwehrleute": 12,
+        "Rüstwagen oder HLF": 1
+    },
+    "BRAND AUF KOMPOSTIERANLAGE": {
+        "40000": 40000,
+        "Löschfahrzeuge": 1,
+        "Drehleitern": 2,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 2,
+        "GW-Mess": 1,
+        "GW-A": 1,
+        "ELW 2": 1,
+        "ELW 1": 2,
+        "Funkstreifenwagen oder Polizeimotorräder": 4,
+        "R": 1,
+        "K 9": 1,
+        "GKW": 1,
+        "MTW-TZ": 1,
+        "Minimum Feuerwehrleute": 48,
+        "GW-Messtechnik": 1,
+        "Gerätekraftwagen (GKW)": 1,
+        "THW-Einsatzleitung (MTW-TZ)": 1,
+        "Radlader (BRmG R)": 1,
+        "LKW Kipper (LKW K 9)": 1
+    },
+    "SÄUREANGRIFF AUF HAUSWAND": {
+        "Löschfahrzeuge": 3,
+        "Rüstwagen": 1,
+        "ELW 1": 1,
+        "GW-Mess": 1,
+        "GW-Gefahrgut": 1,
+        "Dekon-P": 1,
+        "Funkstreifenwagen": 2,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1,
+        "GW-Messtechnik": 1
+    },
+    "BAUM AUF PKW": {
+        "Löschfahrzeuge": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "LKW UMGESTÜRZT": {
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "Löschfahrzeuge": 2,
+        "Rüstwagen": 1,
+        "ELW 1": 1,
+        "Feuerwehrkräne (FwK)": 1,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1,
+        "FwK": 1
+    },
+    "EINSTURZ TERMINAL": {
+        "Löschfahrzeuge": 20,
+        "Rüstwagen": 3,
+        "ELW 1": 3,
+        "ELW 2": 1,
+        "Drehleitern": 3,
+        "Feuerwehrkräne (FwK)": 1,
+        "Funkstreifenwagen": 10,
+        "GKW": 6,
+        "MTW-TZ": 6,
+        "MzGW (FGr N)": 6,
+        "R": 3,
+        "Rettungshundestaffeln": 1,
+        "MzGW SB": 2,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1,
+        "Gerätekraftwagen (GKW)": 6,
+        "THW-Einsatzleitung (MTW-TZ)": 6,
+        "Radlader (BRmG R)": 3,
+        "Rettungshundestaffel": 1,
+        "Betreuungs- und Verpflegungsausstattung": 1,
+        "GW-Höhenrettung": 1
+    },
+    "TRAGWERKSSICHERUNG (VERURSACHT DURCH \"LKW IN HAUSWAND\")": {
+        "GKW": 1,
+        "MTW-TZ": 1,
+        "MzGW (FGr N)": 1
+    },
+    "PANNENFAHRZEUG AUF STANDSTREIFEN": {
+        "FuStW (AP)": 1
+    },
+    "REIHENHAUS IN FLAMMEN": {
+        "Löschfahrzeuge": 6,
+        "Drehleitern": 2,
+        "ELW 1": 2,
+        "Funkstreifenwagen": 2
+    },
+    "BRENNENDER TANNENBAUM": {
+        "Löschfahrzeuge": 1
+    },
+    "VERKEHRSUNFALL MIT LINIENBUS": {
+        "ELW 1": 2,
+        "ELW 2": 1,
+        "Rüstwagen": 2,
+        "Funkstreifenwagen": 4,
+        "Löschfahrzeuge": 5,
+        "Feuerwehrkräne (FwK)": 1,
+        "GW-Öl": 1,
+        "FwK": 1,
+        "FuStW": 4
+    },
+    "EINGESTÜRZTES WOHNHAUS LKW IN HAUSWAND": {
+        "Löschfahrzeug (LF)": 1,
+        "Gerätekraftwagen (GKW)": 1,
+        "Radlader (BRmG R)": 2,
+        "MzGW SB": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2
+    },
+    "BRAND IN ARZTPRAXIS": {
+        "Löschfahrzeuge": 4,
+        "Drehleitern": 1,
+        "ELW 1": 1,
+        "Funkstreifenwagen": 4,
+        "FuStW": 4,
+        "GW-Atemschutz": 1,
+        "GW-Messtechnik": 1
+    },
+    "MASCHINENBRAND (BRANDMELDEANLAGE)": {
+        "Löschfahrzeuge": 3,
+        "Rüstwagen": 1,
+        "ELW 1": 1,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 1,
+        "GW-Atemschutz": 1
+    },
+    "PKW IN GEBÄUDE": {
+        "Rüstwagen": 1,
+        "Löschfahrzeuge": 2,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "TANKSTELLENBRAND": {
+        "Löschfahrzeuge": 4,
+        "ELW 1": 1,
+        "Drehleitern": 1,
+        "GW-Mess": 1,
+        "GW-Gefahrgut": 1,
+        "GW-Öl": 1,
+        "Funkstreifenwagen": 2,
+        "600": 600,
+        "Rüstwagen oder HLF": 2,
+        "ELW 2": 1,
+        "GW-Messtechnik": 1,
+        "FuStW": 2
+    },
+    "BRENNENDER BUS VERKEHRSUNFALL MIT LINIENBUS": {
+        "ELW 2": 1,
+        "FuStW": 5,
+        "ELW 1": 2
+    },
+    "FAHRRADDIEBSTAHL": {
+        "Funkstreifenwagen oder Zivilstreifenwagen oder Polizeimotorrad": 1
+    },
+    "PANNENFAHRZEUG": {
+        "Funkstreifenwagen oder Polizeimotorräder": 1
+    },
+    "PLATZVERWEIS MISSACHTET": {
+        "Funkstreifenwagen": 1,
+        "Gefangenentransport": 1
+    },
+    "RANDALIERENDE PERSON PLATZVERWEIS MISSACHTET": {
+        "FuStW": 1,
+        "Gefangenentransport": 1
+    },
+    "HÄUSLICHE GEWALT": {
+        "Funkstreifenwagen": 2,
+        "Gefangenentransport": 1
+    },
+    "FEUER IN EINFAMILIENHAUS": {
+        "Löschfahrzeuge": 3,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 1
+    },
+    "DIEBSTAHL VON WEIHNACHTSGESCHENKEN IN EINKAUFSZENTRUM": {
+        "Funkstreifenwagen": 3
+    },
+    "AUSTRITT KOHLENMONOXID": {
+        "Löschfahrzeuge": 2,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 1,
+        "GW-Messtechnik": 1
+    },
+    "EINBRUCH IN WOHNUNG": {
+        "Funkstreifenwagen oder Zivilstreifenwagen": 1
+    },
+    "AUSGELÖSTE HÖHENKONTROLLE": {
+        "Funkstreifenwagen": 1
+    },
+    "GARTENSCHUPPENBRAND": {
+        "Löschfahrzeuge": 2,
+        "ELW 1": 1,
+        "FuStW": 1
+    },
+    "LADUNGSBERGUNG LKW": {
+        "GKW": 1,
+        "MTW-TZ": 1,
+        "MzGW (FGr N)": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "Löschfahrzeuge": 1,
+        "Rüstwagen": 1,
+        "Radlader (BRmG R)": 1,
+        "LKW Kipper (LKW K 9)": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1,
+        "THW-Einsatzleitung (MTW-TZ)": 1
+    },
+    "BRAND IN MEHRFAMILIENHAUS GARTENSCHUPPENBRAND": {
+        "Löschfahrzeuge (LF)": 10,
+        "Drehleitern (DLK 23)": 3,
+        "GW-Atemschutz": 1,
+        "ELW 1": 2,
+        "ELW 2": 1,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 1,
+        "GW-Messtechnik": 1,
+        "FuStW": 4,
+        "Betreuungs- und Verpflegungsausstattung": 1
+    },
+    "DURCHSUCHUNG - GEBÄUDEKOMPLEX": {
+        "FüKW (Polizei)": 1,
+        "leBefKw": 3,
+        "GruKw": 9,
+        "Gefangenentransport": 1,
+        "DHuFüKW": 1
+    },
+    "BAUMASCHINE UMGESTÜRZT": {
+        "Löschfahrzeuge": 4,
+        "Feuerwehrkräne (FwK)": 1,
+        "ELW 1": 1,
+        "Drehleitern": 1,
+        "Rüstwagen": 2,
+        "GW-Öl": 1,
+        "Funkstreifenwagen": 3,
+        "FwK": 1,
+        "FuStW": 3
+    },
+    "TANKSTELLENÜBERFALL": {
+        "Funkstreifenwagen": 6,
+        "FuStW": 5
+    },
+    "GEFAHRGUT-LKW IN BRAND BRENNENDER LKW": {
+        "Löschfahrzeuge (LF)": 6,
+        "GW-Atemschutz": 1,
+        "ELW 1": 3,
+        "GW-Messtechnik": 1,
+        "GW-Gefahrgut": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 6
+    },
+    "MASSENANFALL AN ERKRANKTEN - BAHNHOF (REGIONALVERKEHR)": {
+        "Funkstreifenwagen oder Polizeimotorräder": 6,
+        "Löschfahrzeuge": 3,
+        "Rüstwagen": 1,
+        "ELW 1": 1,
+        "GW-Messtechnik": 1,
+        "Betreuungs- und Verpflegungsausstattung": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1,
+        "GW-Atemschutz": 1,
+        "Dekon-P": 1
+    },
+    "BRAND AUF WEIHNACHTSMARKT": {
+        "Löschfahrzeuge": 1
+    },
+    "FEUER IM KRANKENHAUS": {
+        "Löschfahrzeuge": 4,
+        "ELW 1": 1,
+        "Drehleitern": 1,
+        "Betreuungs- und Verpflegungsausstattung": 1
+    },
+    "MASSENANFALL DURCH LEBKUCHENVERZEHR (GROSS)": {
+        "Funkstreifenwagen oder Polizeimotorräder": 6,
+        "Löschfahrzeuge": 3,
+        "Rüstwagen": 1,
+        "ELW 1": 1,
+        "Betreuungs- und Verpflegungsausstattung": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "MEHRERE KELLER UNTER WASSER": {
+        "Schmutzwasserpumpen": 1,
+        "GKW": 2,
+        "Schmutzwasserpumpe": 1
+    },
+    "GASGERUCH": {
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 1,
+        "Löschfahrzeuge": 3,
+        "Funkstreifenwagen oder Polizeimotorrad": 1,
+        "GW-Messtechnik": 1,
+        "GW-Gefahrgut": 1,
+        "Dekon-P": 1
+    },
+    "LKW AUF STAUENDE": {
+        "Löschfahrzeuge": 5,
+        "ELW 1": 1,
+        "Rüstwagen": 1,
+        "Funkstreifenwagen": 4,
+        "GW-Öl": 1,
+        "GW-Gefahrgut": 1,
+        "FuStW": 4
+    },
+    "RAUB": {
+        "Funkstreifenwagen": 3,
+        "Gefangenentransport": 1
+    },
+    "BRAND IN MEHRFAMILIENHAUS": {
+        "Löschfahrzeuge": 12,
+        "Drehleitern": 3,
+        "GW-A": 1,
+        "GW-Mess": 1,
+        "Rüstwagen": 1,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 1,
+        "ELW 1": 3,
+        "ELW 2": 1,
+        "Funkstreifenwagen": 4,
+        "Lüfter": 1,
+        "FuStW": 4,
+        "Betreuungs- und Verpflegungsausstattung": 1
+    },
+    "TANKBETRUG": {
+        "Funkstreifenwagen": 1
+    },
+    "GASEXPLOSION": {
+        "Löschfahrzeuge": 20,
+        "Rüstwagen": 2,
+        "Drehleitern": 2,
+        "ELW 1": 5,
+        "ELW 2": 1,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 2,
+        "GW-Mess": 2,
+        "GW-A": 2,
+        "Funkstreifenwagen": 4,
+        "GKW": 1,
+        "R": 1,
+        "K 9": 1,
+        "Drucklufterzeugung": 1,
+        "MTW-TZ": 1,
+        "MzGW (FGr N)": 1,
+        "MzGW SB": 1,
+        "Rettungshundestaffeln": 1,
+        "FwK": 1,
+        "FuStW": 4,
+        "Radlader (BRmG R)": 1,
+        "Betreuungs- und Verpflegungsausstattungen": 2,
+        "Betreuungs- und Verpflegungsausstattung": 1
+    },
+    "HAUSDACH EINGESTÜRZT (VERURSACHT DURCH \"GASEXPLOSION\")": {
+        "Löschfahrzeuge": 4,
+        "Rüstwagen": 2,
+        "Drehleitern": 2,
+        "ELW 1": 1,
+        "GKW": 1,
+        "MTW-TZ": 1,
+        "MzGW (FGr N)": 1,
+        "K 9": 1,
+        "R": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "FwK": 1,
+        "Radlader (BRmG R)": 1,
+        "LKW Kipper (LKW K 9)": 1,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1
+    },
+    "DAMM DROHT ZU BRECHEN": {
+        "Löschfahrzeuge": 4,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 3,
+        "ELW 2": 1,
+        "ELW 1": 2,
+        "Rüstwagen": 2,
+        "GKW": 2,
+        "MzGW (FGr N)": 1,
+        "K 9": 1,
+        "R": 1,
+        "MTW-TZ": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 3,
+        "Polizeihubschrauber": 1,
+        "Feuerlöschpumpen (z. B. LF)": 2,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1,
+        "Radlader (BRmG R)": 1,
+        "LKW Kipper (LKW K 9)": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "GROSSER SUPERMARKT EINGESTÜRZT": {
+        "Funkstreifenwagen oder Polizeimotorräder": 3,
+        "ELW 2": 1,
+        "ELW 1": 3,
+        "Drehleitern": 2,
+        "Löschfahrzeuge": 6,
+        "Rüstwagen": 4,
+        "Feuerwehrkräne (FwK)": 2,
+        "MTW-TZ": 2,
+        "GKW": 2,
+        "MzGW (FGr N)": 2,
+        "K 9": 2,
+        "R": 2,
+        "Drucklufterzeugung": 2,
+        "MzGW SB": 1,
+        "FwK": 2,
+        "Radlader (BRmG R)": 2,
+        "LKW Kipper (LKW K 9)": 2,
+        "Rettungshundestaffel": 1
+    },
+    "TRAGWERKSSICHERUNG (VERURSACHT DURCH \"HOCHHAUSBRAND MIT EVAKUIERUNG\")": {
+        "GKW": 1,
+        "MTW-TZ": 1,
+        "MzGW (FGr N)": 1
+    },
+    "ABSICHERUNG BETANKUNG": {
+        "Flugfeldlöschfahrzeuge": 2
+    },
+    "RETTUNG AUS FELSSPALTE": {
+        "Höhenrettung (Bergrettung)": 1
+    },
+    "PERSON HINTER TÜR UNTERSTÜTZUNG HAUSNOTRUF": {
+        "Löschfahrzeug (LF)": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "DIEBSTAHL AUS WEIHNACHTSBÄCKEREI": {
+        "Funkstreifenwagen oder Zivilstreifenwagen oder Polizeimotorrad": 1,
+        "Gefangenentransport": 1
+    },
+    "BRENNENDES GRAS": {
+        "Löschfahrzeuge": 1
+    },
+    "OBSERVATION": {
+        "FüKW (Polizei)": 1,
+        "MEK-Fahrzeuge": 4
+    },
+    "BRANDSICHERHEITSWACHDIENST IM THEATER": {
+        "Löschfahrzeug (LF)": 1,
+        "RTW oder KTW oder KTW-B": 1
+    },
+    "VERSCHÜTTETE PERSONEN (VERURSACHT DURCH \"ERDRUTSCH\")": {
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "Rüstwagen": 1,
+        "Löschfahrzeuge": 2,
+        "R": 2,
+        "K 9": 2,
+        "MTW-TZ": 2,
+        "GKW": 2,
+        "MzGW (FGr N)": 2,
+        "Rettungshundestaffeln": 2,
+        "MzGW SB": 1,
+        "Radlader (BRmG R)": 2,
+        "LKW Kipper (LKW K 9)": 2
+    },
+    "UNTERSTÜTZUNG GESCHENKELIEFERUNG": {
+        "Löschfahrzeuge": 1
+    },
+    "KIND IN PKW EINGESCHLOSSEN": {
+        "Funkstreifenwagen oder Polizeimotorräder": 1
+    },
+    "DIEBSTAHL AUF BAUSTELLE": {
+        "Funkstreifenwagen oder Zivilstreifenwagen oder Polizeimotorrad": 1
+    },
+    "VOLLSTRECKUNG HAFTBEFEHL": {
+        "Funkstreifenwagen": 2,
+        "Gefangenentransport": 1
+    },
+    "FEUER AUF BALKON": {
+        "Löschfahrzeuge": 2
+    },
+    "EINGESTÜRZTER BALKON FEUER AUF BALKON": {
+        "Löschfahrzeug (LF)": 1,
+        "Drehleiter (DLK 23)": 1,
+        "ELW 1": 1,
+        "Gerätekraftwagen (GKW)": 1,
+        "THW-Einsatzleitung (MTW-TZ)": 1,
+        "MzGW (FGr N)": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1,
+        "Rüstwagen oder HLF": 1,
+        "FwK": 1
+    },
+    "GROSSFEUER IM BERGWALD": {
+        "50000": 50000,
+        "ELW Bergrettung": 1,
+        "GW-Bergrettung": 3,
+        "ATV": 2,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 2,
+        "GW-A": 2,
+        "Löschfahrzeuge": 1,
+        "Außenlastbehälter (allgemein)": 1,
+        "Minimum Feuerwehrleute": 69,
+        "Betreuungs- und Verpflegungsausstattung": 1
+    },
+    "PARKDECK VOLL WASSER GELAUFEN": {
+        "Feuerlöschpumpen (z. B. LF)": 1,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 1,
+        "GW-Öl": 1,
+        "Löschfahrzeuge": 1
+    },
+    "GEPLANTE RAZZIA - VERDÄCHTIGER FLÜCHTIG": {
+        "Polizeihubschrauber": 1,
+        "Funkstreifenwagen": 5,
+        "GruKw": 6,
+        "leBefKw": 2,
+        "GefKw": 1,
+        "FüKW (Polizei)": 1,
+        "MEK-Fahrzeuge": 4,
+        "FuStW": 5,
+        "Gefangenentransport": 1
+    },
+    "AUSBRUCH GEFÄHRLICHER PERSONEN AUS GESCHLOSSENEM VOLLZUG": {
+        "Funkstreifenwagen": 10,
+        "GruKw": 9,
+        "leBefKw": 3,
+        "FüKW (Polizei)": 1,
+        "Polizeihubschrauber": 1,
+        "GefKw": 1,
+        "DHuFüKW": 1,
+        "FuStW": 10,
+        "Gefangenentransport": 1
+    },
+    "GROSSBRAND MÜLLVERBRENNUNGSANLAGE": {
+        "Löschfahrzeuge": 12,
+        "Drehleitern": 4,
+        "Rüstwagen": 4,
+        "ELW 1": 3,
+        "ELW 2": 1,
+        "GW-A": 1,
+        "GW-Mess": 1,
+        "Dekon-P": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 5,
+        "R": 1,
+        "K 9": 1,
+        "MzGW (FGr N)": 1,
+        "GKW": 1,
+        "MTW-TZ": 1,
+        "Drucklufterzeugung": 1,
+        "6500": 6500,
+        "Radlader (BRmG R)": 1,
+        "LKW Kipper (LKW K 9)": 1,
+        "Betreuungs- und Verpflegungsausstattung": 1,
+        "Betreuungs- und Verpflegungsausstattungen": 2
+    },
+    "ZUGRIFF BEI GELDÜBERGABE": {
+        "FüKW (Polizei)": 1,
+        "MEK-Fahrzeuge": 4,
+        "Funkstreifenwagen": 4,
+        "FuStW": 4,
+        "Gefangenentransport": 1
+    },
+    "PARKHAUS VOLL WASSER GELAUFEN PARKDECK VOLL WASSER GELAUFEN": {
+        "Rüstwagen oder HLF": 2,
+        "ELW 2": 1,
+        "Gerätekraftwagen (GKW)": 1,
+        "THW-Einsatzleitung (MTW-TZ)": 1,
+        "Schmutzwasserpumpe": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2
+    },
+    "SUCHE NACH VERMISSTEN": {
+        "Funkstreifenwagen": 2,
+        "Polizeihubschrauber": 1,
+        "Löschfahrzeuge": 1,
+        "Rettungshundestaffeln": 1,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1,
+        "FuStW": 2
+    },
+    "BRAND EINER GASSTATION": {
+        "Löschfahrzeuge": 5,
+        "Rüstwagen": 1,
+        "ELW 1": 1,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 1,
+        "GW-Mess": 1,
+        "GW-A": 1,
+        "Funkstreifenwagen": 2,
+        "FuStW": 2,
+        "GW-Gefahrgut": 1
+    },
+    "MASSENANFALL DURCH LEBKUCHENVERZEHR (KLEIN)": {
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "Löschfahrzeuge": 2,
+        "ELW 1": 1
+    },
+    "BRAND IN WERKSTATT (BRANDMELDEANLAGE)": {
+        "Löschfahrzeuge": 4,
+        "ELW 1": 1,
+        "Drehleitern": 1
+    },
+    "SCHORNSTEINBRAND": {
+        "Drehleitern": 1,
+        "ELW 1": 1,
+        "Löschfahrzeuge": 1
+    },
+    "HÜPFBURGUNFALL": {
+        "Löschfahrzeuge": 3,
+        "Funkstreifenwagen oder Polizeimotorräder": 1,
+        "Rüstwagen": 1,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "ABGESTÜRZTER WANDERER": {
+        "Bergrettungsfahrzeuge": 1
+    },
+    "TRAKTORBRAND": {
+        "Löschfahrzeuge": 1
+    },
+    "GIFTIGES KLEINTIER ENTFLOHEN": {
+        "Löschfahrzeuge oder Rüstwagen": 1,
+        "Minimum Feuerwehrleute": 11,
+        "FuStW": 1
+    },
+    "GESTÜRZTER MOUNTAINBIKER": {
+        "Bergrettungsfahrzeuge": 1
+    },
+    "WILDUNFALL": {
+        "Funkstreifenwagen oder Polizeimotorräder": 1
+    },
+    "BRANDGERUCH": {
+        "Löschfahrzeuge": 1
+    },
+    "DACHSTUHLBRAND SCHORNSTEINBRAND": {
+        "Löschfahrzeuge (LF)": 3,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "SCHORNSTEINBRAND BRANDGERUCH": {
+        "Drehleiter (DLK 23)": 1,
+        "ELW 1": 1
+    },
+    "PFEFFERSPRAY IN BAHN": {
+        "Löschfahrzeuge": 4,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 6,
+        "Drehleiter (DLK 23)": 1
+    },
+    "BRENNENDE TRAFOSTATION": {
+        "Löschfahrzeuge": 2,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "AUSGEDEHNTE ÖLSPUR": {
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "Löschfahrzeuge": 6,
+        "GW-Öl": 1,
+        "ELW 1": 1
+    },
+    "PKW IN SUPERMARKT": {
+        "Rüstwagen": 1,
+        "Löschfahrzeuge": 2,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "Drehleiter (DLK 23)": 1,
+        "FwK": 1
+    },
+    "VERLETZTE PERSON IN VERLASSENEM GEBÄUDE": {
+        "Löschfahrzeuge": 2,
+        "Rüstwagen": 1,
+        "ELW 1": 1,
+        "Funkstreifenwagen": 1
+    },
+    "VOLLSTRECKUNG HAFTBEFEHL - ESKALIERT VOLLSTRECKUNG HAFTBEFEHL": {
+        "FuStW": 4,
+        "FüKW (Polizei)": 1,
+        "SEK-Fahrzeuge": 4,
+        "Gefangenentransport": 1
+    },
+    "BAUM AUF RADWEG": {
+        "Minimum Feuerwehrleute": 4
+    },
+    "NOTEBOOK AUS SCHULE ENTWENDET": {
+        "Funkstreifenwagen oder Zivilstreifenwagen": 1
+    },
+    "ZUGEVAKUIERUNG (VERURSACHT DURCH \"BAUM AUF ZUG\")": {
+        "ELW 1": 1,
+        "Rüstwagen": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 1,
+        "Minimum Feuerwehrleute": 7,
+        "Drehleiter (DLK 23)": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "BRENNENDE BALLENPRESSE": {
+        "Löschfahrzeuge": 2
+    },
+    "WOHNHAUSBRAND FEUER IN EINFAMILIENHAUS": {
+        "Löschfahrzeuge (LF)": 3,
+        "Drehleitern (DLK 23)": 2,
+        "ELW 1": 1,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 4,
+        "Funkstreifenwagen oder Polizeimotorrad": 1,
+        "GW-Atemschutz": 1
+    },
+    "EINGESTÜRZTES WOHNHAUS": {
+        "GKW": 2,
+        "R": 2,
+        "MTW-TZ": 1,
+        "MzGW (FGr N)": 1,
+        "Löschfahrzeuge": 3,
+        "ELW 1": 1,
+        "Rüstwagen": 1,
+        "Feuerwehrkräne (FwK)": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "MzGW SB": 1,
+        "Rettungshundestaffeln": 1,
+        "Drehleiter (DLK 23)": 1,
+        "FwK": 1,
+        "Gerätekraftwagen (GKW)": 1,
+        "THW-Einsatzleitung (MTW-TZ)": 1,
+        "Radlader (BRmG R)": 2,
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "EINGESTÜRZTES WOHNHAUS (VERURSACHT DURCH \"ERDRUTSCH\")": {
+        "GKW": 2,
+        "R": 2,
+        "MTW-TZ": 1,
+        "MzGW (FGr N)": 1,
+        "Löschfahrzeuge": 3,
+        "ELW 1": 1,
+        "Rüstwagen": 1,
+        "Feuerwehrkräne (FwK)": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "MzGW SB": 1,
+        "Rettungshundestaffeln": 1,
+        "FwK": 1,
+        "Gerätekraftwagen (GKW)": 1,
+        "THW-Einsatzleitung (MTW-TZ)": 1,
+        "Radlader (BRmG R)": 2,
+        "Rettungshundestaffel": 1
+    },
+    "STAUBEXPLOSION": {
+        "Löschfahrzeuge": 5,
+        "ELW 1": 1,
+        "Drehleitern": 1,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 1,
+        "GKW": 1,
+        "MTW-TZ": 1,
+        "R": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "Gerätekraftwagen (GKW)": 1,
+        "THW-Einsatzleitung (MTW-TZ)": 1,
+        "Radlader (BRmG R)": 1,
+        "GW-Atemschutz": 1,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1
+    },
+    "BRAND IN BETREUUNGSEINRICHTUNG (BRANDMELDEANLAGE)": {
+        "Löschfahrzeuge": 10,
+        "GW-A": 1,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 1,
+        "ELW 2": 1,
+        "ELW 1": 2,
+        "Drehleitern": 4,
+        "Funkstreifenwagen oder Polizeimotorräder": 4,
+        "Betreuungs- und Verpflegungsausstattung": 1
+    },
+    "ABGESTÜRZTER WEIHNACHTSSCHLITTEN": {
+        "Löschfahrzeuge": 5,
+        "Rüstwagen": 1,
+        "ELW 1": 1,
+        "Funkstreifenwagen": 4,
+        "FuStW": 4
+    },
+    "BLAUSÄUREAUSTRITT": {
+        "Löschfahrzeuge": 3,
+        "ELW 1": 2,
+        "GW-Mess": 2,
+        "Rüstwagen": 1,
+        "GW-A": 1,
+        "GW-Gefahrgut": 1,
+        "Dekon-P": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 4,
+        "GW-Messtechnik": 1
+    },
+    "GEPLATZTE WASSERLEITUNG": {
+        "Löschfahrzeuge": 2,
+        "Rüstwagen oder HLF": 1,
+        "ELW 1": 1
+    },
+    "ABGEBROCHENER NOTRUF": {
+        "Funkstreifenwagen oder Polizeimotorräder": 1
+    },
+    "GARAGENBRAND": {
+        "Löschfahrzeuge": 2
+    },
+    "LKW IN WASSER": {
+        "Funkstreifenwagen": 3,
+        "Boote": 3,
+        "GW-Taucher": 3,
+        "Löschfahrzeuge": 5,
+        "ELW 1": 1
+    },
+    "GEWÄSSERVERSCHMUTZUNG DURCH ÖL (VERURSACHT DURCH \"LKW IN WASSER\")": {
+        "Boote": 1,
+        "Löschfahrzeuge": 2,
+        "GW-Öl": 1,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Zivilstreifenwagen oder Polizeimotorrad": 1,
+        "Boot": 1
+    },
+    "BRENNENDER ADVENTSKRANZ": {
+        "Löschfahrzeuge": 1
+    },
+    "DEHNFUGENBRAND": {
+        "Löschfahrzeuge": 2,
+        "Drehleitern": 1,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1,
+        "Rüstwagen oder HLF": 1
+    },
+    "GESTÜRZTER MOUNTAINBIKER (WINDENRETTUNG)": {
+        "Bergrettungsfahrzeuge": 1,
+        "Hubschrauber mit Winde": 1
+    },
+    "AUFGERISSENER ÖLTANK": {
+        "Löschfahrzeuge": 3,
+        "ELW 1": 1,
+        "GW-Öl": 1
+    },
+    "AUTOBAHNBEREITSCHAFT": {
+        "THW-Einsatzleitung (MTW-TZ)": 1
+    },
+    "WAFFENENTZUG": {
+        "MEK-Fahrzeuge": 4,
+        "Funkstreifenwagen": 4,
+        "FüKW (Polizei)": 1,
+        "Gefangenentransport": 1
+    },
+    "GROSSER FELDBRAND MITTLERER FELDBRAND << TRAKTORBRAND": {
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 1
+    },
+    "BRAND AUF ALTEM FABRIKGELÄNDE": {
+        "Löschfahrzeuge": 6,
+        "ELW 1": 2,
+        "Drehleitern": 2,
+        "Rüstwagen": 1,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 1,
+        "Funkstreifenwagen": 4,
+        "Minimum Feuerwehrleute": 85,
+        "FuStW": 4,
+        "Gefangenentransport": 1
+    },
+    "KLEINER FELDBRAND (VERURSACHT DURCH \"KURZSCHLUSS AN FREILEITUNGSMAST\")": {
+        "2000": 2000,
+        "Minimum Feuerwehrleute": 5,
+        "Löschfahrzeuge": 1
+    },
+    "BLITZEINSCHLAG IN WOHNHAUS": {
+        "Löschfahrzeuge": 2,
+        "Rüstwagen": 1,
+        "Drehleitern": 1,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1
+    },
+    "EINGESTÜRZTER FUNKMAST (VERURSACHT DURCH \"ERDRUTSCH\")": {
+        "Löschfahrzeuge": 1,
+        "ELW 1": 1,
+        "Feuerwehrkräne (FwK)": 1,
+        "Rüstwagen": 2,
+        "Funkstreifenwagen oder Polizeimotorräder": 3,
+        "GKW": 1,
+        "MTW-TZ": 1,
+        "MzGW (FGr N)": 1,
+        "MzGW SB": 1,
+        "FwK": 1,
+        "Gerätekraftwagen (GKW)": 1,
+        "THW-Einsatzleitung (MTW-TZ)": 1
+    },
+    "MITTLERER FELDBRAND (VERURSACHT DURCH \"KURZSCHLUSS AN FREILEITUNGSMAST\") KLEINER FELDBRAND": {
+        "ELW 1": 1,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 1
+    },
+    "AMPELAUSFALL (REGELUNG ERFORDERLICH)": {
+        "Funkstreifenwagen oder Polizeimotorräder": 2
+    },
+    "GARTENLAUBENBRAND": {
+        "Löschfahrzeuge": 2,
+        "Funkstreifenwagen": 1,
+        "ELW 1": 1
+    },
+    "MASSENSCHLÄGEREI": {
+        "Funkstreifenwagen": 5,
+        "Gefangenentransport": 1
+    },
+    "ZIMMERBRAND": {
+        "Löschfahrzeuge": 2,
+        "Funkstreifenwagen": 1,
+        "Drehleiter (DLK 23)": 1,
+        "ELW 1": 1
+    },
+    "LKW AUFFAHRUNFALL AMPELAUSFALL (REGELUNG ERFORDERLICH)": {
+        "Löschfahrzeuge (LF)": 3,
+        "Rüstwagen oder HLF": 1,
+        "ELW 1": 1
+    },
+    "PERSON IN BAUGRUBE": {
+        "Löschfahrzeuge": 1,
+        "Drehleiter (DLK 23)": 1
+    },
+    "BESEITIGUNG KONTAMINIERTER ERDE": {
+        "GKW": 1,
+        "K 9": 1,
+        "R": 1,
+        "MTW-TZ": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "Radlader (BRmG R)": 1,
+        "THW-Einsatzleitung (MTW-TZ)": 1
+    },
+    "FLÄCHENBRAND": {
+        "8000": 8000,
+        "Minimum Feuerwehrleute": 14,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "Löschfahrzeuge": 1,
+        "ELW 1": 1,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 1
+    },
+    "GEFAHRGUT-AUSTRITT IN PAKETZENTRUM": {
+        "Löschfahrzeuge": 4,
+        "Rüstwagen": 1,
+        "GW-Gefahrgut": 1,
+        "GW-Mess": 1,
+        "Dekon-P": 1,
+        "ELW 1": 2,
+        "Funkstreifenwagen": 4,
+        "600": 600,
+        "Drehleiter (DLK 23)": 1
+    },
+    "PERSONENSUCHE NAHE GEWÄSSER": {
+        "Polizeihubschrauber": 1,
+        "Funkstreifenwagen": 6,
+        "Löschfahrzeuge": 1,
+        "Boote": 2,
+        "ELW 1": 1,
+        "Rettungshundestaffeln": 1,
+        "Minimum Polizisten": 16,
+        "Minimum Feuerwehrleute": 12
+    },
+    "VERUNGLÜCKTER FALLSCHIRMSPRINGER": {
+        "Löschfahrzeuge": 3,
+        "ELW 1": 1,
+        "Drehleitern": 1,
+        "GW-Höhenrettung": 1
+    },
+    "BRAND IN GARAGENKOMPLEX": {
+        "Löschfahrzeuge": 6,
+        "ELW 1": 2,
+        "Drehleitern": 1,
+        "Rüstwagen": 1,
+        "Funkstreifenwagen": 2,
+        "GW-Atemschutz": 1
+    },
+    "BAUM AUF STRASSE": {
+        "Minimum Feuerwehrleute": 2
+    },
+    "PFÄHLUNGSVERLETZUNG": {
+        "Löschfahrzeuge": 1,
+        "Rüstwagen": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 1
+    },
+    "VERKEHRSUNFALL BAUM AUF STRASSE": {
+        "Löschfahrzeug (LF)": 1,
+        "Rüstwagen oder HLF": 1,
+        "FuStW": 2,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1
+    },
+    "PKW IN BUSHALTESTELLE": {
+        "Löschfahrzeuge": 3,
+        "ELW 1": 1,
+        "Rüstwagen": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2
+    },
+    "RETTUNG AUS FELSSPALTE (WINDENRETTUNG)": {
+        "Hubschrauber mit Winde": 1,
+        "GW-Bergrettung": 1
+    },
+    "PERSON UNTER BAUM EINGEKLEMMT BAUM AUF RADWEG": {
+        "FuStW": 1
+    },
+    "VERKEHRSUNFALL": {
+        "Funkstreifenwagen": 2,
+        "Löschfahrzeuge": 2,
+        "Rüstwagen": 1,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1
+    },
+    "GROSSFLÄCHIGER WALDBRAND": {
+        "200000": 200000,
+        "Löschfahrzeuge": 1,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 5,
+        "GW-A": 6,
+        "Drehleitern": 1,
+        "ELW 1": 3,
+        "ELW 2": 1,
+        "GW-Mess": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 10,
+        "Außenlastbehälter (allgemein)": 2,
+        "Minimum Feuerwehrleute": 155,
+        "GKW": 1,
+        "MTW-TZ": 1,
+        "MzGW (FGr N)": 1,
+        "R": 1,
+        "NEA50": 1,
+        "Radlader (BRmG R)": 1
+    },
+    "EVAKUIERUNG GEFAHRENGEBIET (VERURSACHT DURCH \"GROSSFLÄCHIGER WALDBRAND\")": {
+        "leBefKw": 2,
+        "GruKw": 6,
+        "Funkstreifenwagen oder Polizeimotorräder": 8,
+        "LauKw": 1
+    },
+    "SCHWERER VERKEHRSUNFALL": {
+        "Löschfahrzeuge": 4,
+        "ELW 1": 1,
+        "Rüstwagen": 2,
+        "Funkstreifenwagen oder Polizeimotorräder": 5,
+        "GW-Öl": 1
+    },
+    "SCHWERER VERKEHRSUNFALL VERKEHRSUNFALL (PERSONEN EINGEKLEMMT)": {
+        "GW-Öl": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "PERSON IN WASSER": {
+        "Boote": 1,
+        "Löschfahrzeuge": 3,
+        "ELW 1": 1,
+        "Boot": 1
+    },
+    "BRENNENDE PAPIERCONTAINER": {
+        "Löschfahrzeuge": 1
+    },
+    "GROSSFEUER IM WALD GROSSER WALDBRAND": {
+        "GW-Atemschutz": 1,
+        "ELW 1": 1,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 3
+    },
+    "SCHEUNENBRAND": {
+        "14000": 14000,
+        "Minimum Feuerwehrleute": 24,
+        "ELW 1": 1,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 1,
+        "Löschfahrzeuge": 1,
+        "Drehleiter (DLK 23)": 1,
+        "GW-Atemschutz": 1
+    },
+    "PERSON STECKT MIT HAND IN KANALDECKEL": {
+        "Löschfahrzeuge oder Rüstwagen": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 1
+    },
+    "MASSENANFALL AN ERKRANKTEN - STADION": {
+        "Funkstreifenwagen oder Polizeimotorräder": 14,
+        "Löschfahrzeuge": 16,
+        "Rüstwagen": 1,
+        "ELW 1": 3,
+        "ELW 2": 1,
+        "GW-Messtechnik": 1
+    },
+    "BRAND IN KLASSENRAUM": {
+        "Löschfahrzeuge": 6,
+        "Drehleitern": 1,
+        "Rüstwagen": 1,
+        "ELW 1": 2,
+        "ELW 2": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 3
+    },
+    "BRAND IN SCHIFFSWERFT MASCHINENBRAND": {
+        "Löschfahrzeuge (LF)": 16,
+        "Drehleitern (DLK 23)": 3,
+        "Rüstwagen oder HLF": 3,
+        "GW-Atemschutz": 2,
+        "ELW 1": 4,
+        "ELW 2": 1,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 1,
+        "GW-Messtechnik": 2,
+        "GW-Gefahrgut": 1,
+        "GW-Höhenrettung": 1,
+        "FwK": 1,
+        "Lüfter": 1,
+        "FuStW": 8,
+        "Gerätekraftwagen (GKW)": 2,
+        "THW-Einsatzleitung (MTW-TZ)": 1,
+        "MzGW (FGr N)": 1,
+        "Radlader (BRmG R)": 1,
+        "Anhänger Drucklufterzeugung": 1,
+        "LKW Kipper (LKW K 9)": 1,
+        "MzGW SB": 1,
+        "Betreuungs- und Verpflegungsausstattung": 1
+    },
+    "GROSSFLÄCHIGER WALDBRAND GROSSFEUER IM WALD << GROSSER WALDBRAND": {
+        "Drehleiter (DLK 23)": 1,
+        "GW-Atemschutz": 5,
+        "ELW 1": 1,
+        "ELW 2": 1,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 4,
+        "Außenlastbehälter (allgemein)": 1,
+        "Gerätekraftwagen (GKW)": 1,
+        "THW-Einsatzleitung (MTW-TZ)": 1,
+        "MzGW (FGr N)": 1,
+        "Radlader (BRmG R)": 1,
+        "NEA50": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 5
+    },
+    "CARPORTBRAND MOTORRAD-BRAND": {
+        "Löschfahrzeug (LF)": 1
+    },
+    "KAMINBRAND": {
+        "Löschfahrzeuge": 2,
+        "ELW 1": 1,
+        "Drehleiter (DLK 23)": 1
+    },
+    "FEUER IN EINFAMILIENHAUS ZIMMERBRAND": {
+        "Löschfahrzeug (LF)": 1,
+        "Drehleiter (DLK 23)": 1,
+        "ELW 1": 1
+    },
+    "SCHORNSTEINBRAND KAMINBRAND": {
+        "Drehleiter (DLK 23)": 1
+    },
+    "WOHNHAUSBRAND FEUER IN EINFAMILIENHAUS << ZIMMERBRAND": {
+        "Löschfahrzeuge (LF)": 3,
+        "Drehleiter (DLK 23)": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 3
+    },
+    "DACHSTUHLBRAND SCHORNSTEINBRAND << KAMINBRAND": {
+        "Löschfahrzeuge (LF)": 2,
+        "Funkstreifenwagen oder Polizeimotorräder": 2
+    },
+    "BLITZEINSCHLAG AUF VERANSTALTUNGSGELÄNDE": {
+        "Löschfahrzeuge": 6,
+        "Drehleitern": 1,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 4,
+        "Betreuungs- und Verpflegungsausstattung": 1
+    },
+    "BRAND IN MEHRFAMILIENHAUS KELLERBRAND IN MEHRFAMILIENHAUS": {
+        "Löschfahrzeuge (LF)": 8,
+        "Drehleitern (DLK 23)": 2,
+        "Rüstwagen oder HLF": 1,
+        "GW-Atemschutz": 1,
+        "ELW 1": 2,
+        "ELW 2": 1,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 1,
+        "GW-Messtechnik": 1,
+        "FuStW": 1,
+        "Betreuungs- und Verpflegungsausstattung": 1,
+        "Lüfter": 1
+    },
+    "UMHERFLIEGENDES BAUMATERIAL": {
+        "Minimum Feuerwehrleute": 4
+    },
+    "KELLER UNTER WASSER": {
+        "Feuerlöschpumpen (z. B. LF)": 1,
+        "Löschfahrzeuge oder Rüstwagen": 1
+    },
+    "HÄUSLICHE GEWALT - ESKALIERT HÄUSLICHE GEWALT": {
+        "FuStW": 2,
+        "FüKW (Polizei)": 1,
+        "SEK-Fahrzeuge": 4
+    },
+    "SCHWERER VERKEHRSUNFALL VERKEHRSUNFALL": {
+        "Löschfahrzeug (LF)": 1,
+        "Rüstwagen oder HLF": 1,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 3,
+        "GW-Öl": 1
+    },
+    "GEWÄSSER GEKIPPT (GROSS)": {
+        "Löschfahrzeuge": 2,
+        "Schmutzwasserpumpen": 2,
+        "GKW": 2,
+        "MTW-TZ": 1,
+        "Drucklufterzeugung": 3,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 2,
+        "ELW 1": 2,
+        "ELW 2": 1,
+        "GW-Mess": 1,
+        "Pumpenleistung": 25000,
+        "THW-Einsatzleitung (MTW-TZ)": 1
+    },
+    "KABELDIEBSTAHL": {
+        "Funkstreifenwagen": 2,
+        "Polizeihubschrauber": 1,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1
+    },
+    "MEHRERE KELLER UNTER WASSER KELLER UNTER WASSER": {
+        "Gerätekraftwagen (GKW)": 2,
+        "Schmutzwasserpumpe": 1
+    },
+    "GEFAHR AUF AUTOBAHN DURCH BAUSTELLE": {
+        "FuStW (AP)": 1
+    },
+    "JÄGER DURCH WILDTIER VERLETZT": {
+        "Funkstreifenwagen": 1
+    },
+    "STRASSE UNTER WASSER": {
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "Feuerlöschpumpen (z. B. LF)": 1,
+        "Löschfahrzeuge": 1
+    },
+    "KIND IN SPIELGERÄT EINGEKLEMMT": {
+        "Löschfahrzeuge": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "FUSSBALL BUNDESLIGA-SPIEL": {
+        "GruKw": 9,
+        "leBefKw": 3,
+        "FüKW (Polizei)": 1,
+        "GefKw": 1,
+        "Funkstreifenwagen": 2,
+        "LauKw": 1
+    },
+    "RANDALIERENDE PERSON (VERURSACHT DURCH \"FUSSBALL BUNDESLIGA-SPIEL\")": {
+        "Funkstreifenwagen": 2,
+        "Gefangenentransport": 1
+    },
+    "E-CALL AUSGELÖST": {
+        "Löschfahrzeuge": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 1
+    },
+    "PERSON IN ROLLTREPPE EINGEKLEMMT": {
+        "Löschfahrzeuge": 1,
+        "ELW 1": 1,
+        "Rüstwagen": 1
+    },
+    "WOHNHAUSBRAND DACHSTUHLBRAND << SCHORNSTEINBRAND": {
+        "Löschfahrzeuge (LF)": 2,
+        "Drehleiter (DLK 23)": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2
+    },
+    "MITTLERER FELDBRAND (VERURSACHT DURCH \"KURZSCHLUSS AN FREILEITUNGSMAST\")": {
+        "8000": 8000,
+        "Minimum Feuerwehrleute": 24,
+        "Löschfahrzeuge": 1,
+        "ELW 1": 1
+    },
+    "TRANSPORTUNFALL MIT STRAHLER": {
+        "Löschfahrzeuge": 3,
+        "Rüstwagen": 1,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "GW-Mess": 2,
+        "Minimum Feuerwehrleute": 17,
+        "GW-Atemschutz": 1
+    },
+    "SCHLÄGEREI (VERURSACHT DURCH \"FUSSBALL BUNDESLIGA-SPIEL\") RANDALIERENDE PERSON": {
+        "FuStW": 1,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1
+    },
+    "GROSSE ÖLSPUR": {
+        "Löschfahrzeuge": 1,
+        "GW-Öl": 1
+    },
+    "MOTORRADUNFALL": {
+        "Funkstreifenwagen oder Polizeimotorräder": 1
+    },
+    "EINGESTÜRZTES WOHNHAUS (VERURSACHT DURCH \"GASEXPLOSION\")": {
+        "GKW": 2,
+        "R": 2,
+        "MTW-TZ": 1,
+        "MzGW (FGr N)": 1,
+        "Löschfahrzeuge": 3,
+        "ELW 1": 1,
+        "Rüstwagen": 1,
+        "Feuerwehrkräne (FwK)": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "MzGW SB": 1,
+        "Radlader (BRmG R)": 2
+    },
+    "FASSADENTEILE DROHEN ZU FALLEN (VERURSACHT DURCH \"GASEXPLOSION\")": {
+        "Funkstreifenwagen oder Polizeimotorräder": 1,
+        "ELW 1": 1,
+        "Löschfahrzeuge": 1,
+        "Drehleiter (DLK 23)": 1,
+        "GW-Höhenrettung": 1
+    },
+    "GEFAHRGUT-LKW VERUNGLÜCKT GEISTERFAHRER": {
+        "Löschfahrzeuge (LF)": 2,
+        "ELW 1": 1,
+        "ELW 2": 1,
+        "GW-Gefahrgut": 1
+    },
+    "ABGESTÜRZTER KLETTERER (WINDENRETTUNG)": {
+        "Hubschrauber mit Winde": 1,
+        "GW-Bergrettung": 1
+    },
+    "EINSTURZ STADIONTRIBÜNE FUSSBALL BUNDESLIGA-SPIEL": {
+        "Löschfahrzeuge (LF)": 20,
+        "Drehleitern (DLK 23)": 3,
+        "Rüstwagen oder HLF": 5,
+        "ELW 1": 3,
+        "ELW 2": 1,
+        "GW-Höhenrettung": 3,
+        "FwK": 2,
+        "Gerätekraftwagen (GKW)": 4,
+        "THW-Einsatzleitung (MTW-TZ)": 2,
+        "MzGW (FGr N)": 3,
+        "Radlader (BRmG R)": 4,
+        "LKW Kipper (LKW K 9)": 4,
+        "Rettungshundestaffeln": 3,
+        "MzGW SB": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 3
+    },
+    "ANGEFAHRENER FUSSGÄNGER": {
+        "Funkstreifenwagen": 1
+    },
+    "ABWASSERKANAL DROHT ZU ÜBERFLUTEN": {
+        "GKW": 1,
+        "MTW-TZ": 1,
+        "MzGW (FGr N)": 1,
+        "Schmutzwasserpumpen": 1,
+        "Schmutzwasserpumpe": 1
+    },
+    "BUS IN HALTESTELLE": {
+        "Löschfahrzeuge": 4,
+        "ELW 1": 1,
+        "Rüstwagen": 2,
+        "Funkstreifenwagen oder Polizeimotorräder": 4,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1
+    },
+    "UNFALL MIT REINIGUNGSMITTELN": {
+        "Löschfahrzeuge": 1,
+        "Rüstwagen": 1,
+        "ELW 1": 1,
+        "Funkstreifenwagen": 1,
+        "GW-Messtechnik": 1,
+        "GW-Gefahrgut": 1
+    },
+    "BRENNENDES GRAS (VERURSACHT DURCH \"BRAND HOLZPOLTER\")": {
+        "Löschfahrzeuge": 1
+    },
+    "SPORTHALLE EINGESTÜRZT": {
+        "Löschfahrzeuge": 10,
+        "Rüstwagen": 4,
+        "ELW 1": 3,
+        "ELW 2": 1,
+        "Drehleitern": 3,
+        "Feuerwehrkräne (FwK)": 1,
+        "GKW": 2,
+        "MTW-TZ": 2,
+        "MzGW SB": 2,
+        "K 9": 2,
+        "R": 2,
+        "Drucklufterzeugung": 2,
+        "Funkstreifenwagen": 3,
+        "Rettungshundestaffeln": 1,
+        "FwK": 1,
+        "Radlader (BRmG R)": 2,
+        "Betreuungs- und Verpflegungsausstattung": 1,
+        "Rettungshundestaffel": 1
+    },
+    "BACH DROHT ÜBER UFER ZU TRETEN": {
+        "Schmutzwasserpumpen": 1,
+        "GKW": 1,
+        "MTW-TZ": 1,
+        "THW-Einsatzleitung (MTW-TZ)": 1,
+        "Schmutzwasserpumpe": 1
+    },
+    "KRAFTSTOFFDIEBSTAHL": {
+        "Funkstreifenwagen oder Polizeimotorräder": 1,
+        "Gefangenentransport": 1
+    },
+    "SAUNABRAND": {
+        "Löschfahrzeuge": 3,
+        "Drehleitern": 1,
+        "GW-A": 1,
+        "ELW 1": 1,
+        "Funkstreifenwagen": 2,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1
+    },
+    "GROSSER FELDBRAND BRENNENDE BALLENPRESSE": {
+        "ELW 1": 1,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "LADENDIEBSTAHL": {
+        "Funkstreifenwagen": 1
+    },
+    "RANDALIERENDE PERSON LADENDIEBSTAHL": {
+        "FuStW": 1,
+        "Gefangenentransport": 1
+    },
+    "HOTELBRAND": {
+        "Löschfahrzeuge": 12,
+        "Drehleitern": 4,
+        "ELW 1": 3,
+        "ELW 2": 1,
+        "GW-A": 1,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 4,
+        "GKW": 2,
+        "MTW-TZ": 2,
+        "MzGW (FGr N)": 2,
+        "Betreuungs- und Verpflegungsausstattung": 1,
+        "GW-Messtechnik": 1
+    },
+    "WOHNHAUSBRAND SAUNABRAND": {
+        "Löschfahrzeuge (LF)": 3,
+        "Drehleiter (DLK 23)": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1
+    },
+    "MASCHINENBRAND": {
+        "Löschfahrzeuge": 3,
+        "Rüstwagen": 1,
+        "ELW 1": 1,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 1
+    },
+    "GROSSBRAND IN MUSEUM": {
+        "Löschfahrzeuge": 20,
+        "Drehleitern": 5,
+        "ELW 1": 6,
+        "Rüstwagen": 2,
+        "ELW 2": 1,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 2,
+        "GW-A": 1,
+        "GW-Mess": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 6,
+        "GKW": 1,
+        "MTW-TZ": 1,
+        "R": 1,
+        "K 9": 1,
+        "MzGW (FGr N)": 1,
+        "1250": 1250,
+        "Radlader (BRmG R)": 1,
+        "Betreuungs- und Verpflegungsausstattung": 1
+    },
+    "GASEXPLOSION LKW IN HAUSWAND": {
+        "Löschfahrzeuge (LF)": 18,
+        "Drehleiter (DLK 23)": 1,
+        "Rüstwagen oder HLF": 1,
+        "GW-Atemschutz": 2,
+        "ELW 1": 4,
+        "ELW 2": 1,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 2,
+        "GW-Messtechnik": 2,
+        "FuStW": 4,
+        "Radlader (BRmG R)": 1,
+        "Anhänger Drucklufterzeugung": 1,
+        "LKW Kipper (LKW K 9)": 1,
+        "Rettungshundestaffel": 1,
+        "MzGW SB": 1,
+        "Betreuungs- und Verpflegungsausstattung": 1
+    },
+    "TIEFGARAGENBRAND": {
+        "Löschfahrzeuge": 6,
+        "Drehleitern": 2,
+        "GW-A": 2,
+        "GW-Mess": 1,
+        "GW-Öl": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 1,
+        "ELW 1": 1
+    },
+    "GASUNFALL IN WERKSTATT": {
+        "Löschfahrzeuge": 3,
+        "ELW 1": 1
+    },
+    "BRENNENDE KIRCHE": {
+        "Löschfahrzeuge": 15,
+        "Drehleitern": 3,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 2,
+        "GW-A": 2,
+        "Rüstwagen": 4,
+        "ELW 1": 3,
+        "ELW 2": 1,
+        "GW-Mess": 1,
+        "1800": 1800,
+        "Funkstreifenwagen": 4,
+        "GKW": 1,
+        "MzGW (FGr N)": 1,
+        "MTW-TZ": 1,
+        "K 9": 1,
+        "R": 1,
+        "Drucklufterzeugung": 1,
+        "Betreuungs- und Verpflegungsausstattung": 1
+    },
+    "CHEMIKALIENAUSTRITT - KLÄRWERK": {
+        "Löschfahrzeuge": 8,
+        "Rüstwagen": 2,
+        "ELW 1": 2,
+        "ELW 2": 1,
+        "GW-A": 1,
+        "GW-Mess": 1,
+        "GW-Gefahrgut": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "Drehleiter (DLK 23)": 1,
+        "Dekon-P": 1
+    },
+    "BRAND AUF FLOHMARKT": {
+        "Löschfahrzeuge": 4,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 3,
+        "Drehleiter (DLK 23)": 1
+    },
+    "ZUGEVAKUIERUNG": {
+        "ELW 1": 1,
+        "Rüstwagen": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 1,
+        "Minimum Feuerwehrleute": 8,
+        "Drehleiter (DLK 23)": 1
+    },
+    "PKW IN WASSER": {
+        "Funkstreifenwagen": 2,
+        "Boote": 2,
+        "GW-Taucher": 2,
+        "Löschfahrzeuge": 3,
+        "ELW 1": 1,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1
+    },
+    "VERSCHÜTTETE PERSONEN (VERURSACHT DURCH \"SUPERMARKT EINGESTÜRZT\")": {
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "Rüstwagen": 1,
+        "Löschfahrzeuge": 2,
+        "R": 2,
+        "K 9": 2,
+        "MTW-TZ": 2,
+        "GKW": 2,
+        "MzGW (FGr N)": 2,
+        "Rettungshundestaffeln": 2,
+        "MzGW SB": 1
+    },
+    "TRAGWERKSSICHERUNG (VERURSACHT DURCH \"SUPERMARKT EINGESTÜRZT\")": {
+        "GKW": 1,
+        "MTW-TZ": 1,
+        "MzGW (FGr N)": 1,
+        "MzGW SB": 1
+    },
+    "ENTGLEISUNG EINES FAHRGESCHÄFTS": {
+        "Löschfahrzeuge": 8,
+        "Drehleitern": 4,
+        "ELW 1": 2,
+        "ELW 2": 1,
+        "Rüstwagen": 3,
+        "GW-Höhenrettung": 2,
+        "Feuerwehrkräne (FwK)": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 8,
+        "NEA50": 1,
+        "Betreuungs- und Verpflegungsausstattung": 1
+    },
+    "VERKEHRSUNFALL MIT ZUG PKW IM GLEISBETT": {
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "KLEINTIER IN NOT": {
+        "Minimum Feuerwehrleute": 2
+    },
+    "RANDALIERENDE PERSON": {
+        "Funkstreifenwagen": 2
+    },
+    "SCHLÄGEREI RANDALIERENDE PERSON": {
+        "FuStW": 1,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1
+    },
+    "DAMMBRUCH DAMM DROHT ZU BRECHEN": {
+        "Löschfahrzeuge (LF)": 19,
+        "Drehleitern (DLK 23)": 3,
+        "ELW 1": 1,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 3,
+        "FüKW (Polizei)": 1,
+        "GruKw": 9,
+        "leBefKw": 3,
+        "Gerätekraftwagen (GKW)": 3,
+        "THW-Einsatzleitung (MTW-TZ)": 4,
+        "MzGW (FGr N)": 4,
+        "Schmutzwasserpumpen": 4,
+        "Funkstreifenwagen oder Polizeimotorräder": 4
+    },
+    "AUSGELÖSTER HEIMRAUCHMELDER": {
+        "Löschfahrzeuge": 1
+    },
+    "LKW IN SUPERMARKT": {
+        "GKW": 1,
+        "MTW-TZ": 1,
+        "MzGW (FGr N)": 1,
+        "Feuerwehrkräne (FwK)": 1,
+        "Drehleitern": 1,
+        "Löschfahrzeuge": 2,
+        "ELW 1": 1,
+        "Funkstreifenwagen": 2,
+        "FwK": 1,
+        "THW-Einsatzleitung (MTW-TZ)": 1
+    },
+    "BANKÜBERFALL": {
+        "Funkstreifenwagen": 8,
+        "Polizeihubschrauber": 1,
+        "SEK-Fahrzeuge": 4,
+        "FüKW (Polizei)": 1,
+        "Gefangenentransport": 1
+    },
+    "EINBRUCH IN WOHNHAUS": {
+        "Funkstreifenwagen": 2,
+        "Gefangenentransport": 1
+    },
+    "GEFAHRGUTZUG VERUNGLÜCKT": {
+        "Löschfahrzeuge": 10,
+        "ELW 1": 2,
+        "GW-Gefahrgut": 2,
+        "GW-Mess": 2,
+        "GW-A": 1,
+        "Dekon-P": 1,
+        "Rüstwagen": 2,
+        "Funkstreifenwagen oder Polizeimotorräder": 4,
+        "GKW": 1,
+        "MTW-TZ": 1,
+        "MzGW (FGr N)": 1,
+        "R": 1,
+        "K 9": 1,
+        "ELW 2": 1,
+        "FwK": 1
+    },
+    "VERKEHRSUNFALL IN TUNNEL": {
+        "Löschfahrzeuge": 5,
+        "Rüstwagen": 2,
+        "GW-Öl": 1,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 4
+    },
+    "STROMAUSFALL IM STELLWERK (KLEIN)": {
+        "NEA50": 1
+    },
+    "MASSENSCHLÄGEREI SCHLÄGEREI << RANDALIERENDE PERSON": {
+        "FuStW": 1
+    },
+    "SCHEUNENBRAND STROHBALLEN QUALMEN IN SCHEUNE": {
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 1
+    },
+    "FEUER AUF BAUERNHOF - MITTEL SCHEUNENBRAND << STROHBALLEN QUALMEN IN SCHEUNE": {
+        "Löschfahrzeug (LF)": 1,
+        "Drehleiter (DLK 23)": 1,
+        "ELW 1": 1,
+        "ELW 2": 1,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 3
+    },
+    "BESCHÄDIGTER DACHBEREICH": {
+        "Löschfahrzeuge": 2,
+        "Funkstreifenwagen oder Polizeimotorräder": 1,
+        "ELW 1": 1,
+        "Drehleiter (DLK 23)": 1,
+        "GW-Höhenrettung": 1
+    },
+    "BRENNENDER PKW": {
+        "Löschfahrzeuge": 1
+    },
+    "MASSENANFALL AN ERKRANKTEN - DISKOTHEK": {
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "Löschfahrzeuge": 2,
+        "ELW 1": 1,
+        "GW-Messtechnik": 1,
+        "Dekon-P": 1
+    },
+    "PKW BRENNT IN TUNNEL VERKEHRSUNFALL IN TUNNEL": {
+        "GW-Atemschutz": 1,
+        "ELW 1": 1,
+        "GW-Messtechnik": 1,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1
+    },
+    "GEPLANTE FESTNAHME": {
+        "FüKW (Polizei)": 1,
+        "MEK-Fahrzeuge": 4,
+        "Funkstreifenwagen oder Zivilstreifenwagen oder Polizeimotorrad": 1,
+        "Gefangenentransport": 1
+    },
+    "CARPORTBRAND BRENNENDER PKW": {
+        "Löschfahrzeug (LF)": 1,
+        "ELW 1": 1
+    },
+    "CARPORTBRAND": {
+        "Löschfahrzeuge": 2,
+        "Drehleiter (DLK 23)": 1,
+        "ELW 1": 1
+    },
+    "REIHENHAUS IN FLAMMEN GARTENSCHUPPENBRAND": {
+        "Löschfahrzeuge (LF)": 4,
+        "Drehleitern (DLK 23)": 2,
+        "ELW 1": 1,
+        "FuStW": 1
+    },
+    "HAUSFRIEDENSBRUCH": {
+        "Funkstreifenwagen": 1,
+        "Gefangenentransport": 1
+    },
+    "MÄHDRESCHER-BRAND": {
+        "Löschfahrzeuge": 2
+    },
+    "FEUER IN EINFAMILIENHAUS GARAGENBRAND << CARPORTBRAND": {
+        "Löschfahrzeug (LF)": 1,
+        "Drehleiter (DLK 23)": 1,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "PKW IN SUPERMARKT E-CALL AUSGELÖST": {
+        "Löschfahrzeug (LF)": 1,
+        "Drehleiter (DLK 23)": 1,
+        "Rüstwagen oder HLF": 1,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "ABSICHERUNG FLUGSHOW": {
+        "Löschfahrzeug (LF)": 1,
+        "ELW 1": 1,
+        "FuStW": 2,
+        "RTW oder KTW oder KTW-B": 5,
+        "GW-San": 1
+    },
+    "PARKHAUS VOLL WASSER GELAUFEN": {
+        "MTW-TZ": 1,
+        "GKW": 1,
+        "Schmutzwasserpumpen": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "Rüstwagen": 2,
+        "ELW 2": 1
+    },
+    "SCHLÄGEREI VERKEHRSBEHINDERUNG": {
+        "FuStW": 2,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1
+    },
+    "GROSSFEUER IM KRANKENHAUS (BRANDMELDEANLAGE)": {
+        "Löschfahrzeuge": 20,
+        "Drehleitern": 5,
+        "GW-A": 3,
+        "GW-Mess": 3,
+        "GW-Gefahrgut": 2,
+        "GW-Höhenrettung": 1,
+        "Funkstreifenwagen": 6,
+        "ELW 1": 6,
+        "ELW 2": 1,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 2,
+        "Rüstwagen": 2,
+        "2500": 2500,
+        "R": 1,
+        "K 9": 1,
+        "MzGW (FGr N)": 1,
+        "GKW": 1,
+        "MTW-TZ": 1
+    },
+    "WOHNHAUSBRAND FEUER IN EINFAMILIENHAUS << GARAGENBRAND << CARPORTBRAND": {
+        "Löschfahrzeuge (LF)": 3,
+        "Drehleiter (DLK 23)": 1,
+        "GW-Atemschutz": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 3
+    },
+    "WAFFENFUND": {
+        "Funkstreifenwagen oder Zivilstreifenwagen": 1
+    },
+    "PERSON IN MÜLLWAGEN EINGEKLEMMT": {
+        "ELW 1": 1,
+        "Löschfahrzeuge": 2,
+        "Rüstwagen": 1,
+        "Funkstreifenwagen": 2
+    },
+    "FEUER AUF BAUERNHOF - MITTEL": {
+        "Löschfahrzeuge": 7,
+        "ELW 1": 2,
+        "ELW 2": 1,
+        "Drehleitern": 2,
+        "GW-A": 1,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 3,
+        "Minimum Feuerwehrleute": 68,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1
+    },
+    "UNBEKANNTES OBJEKT IN WASSER": {
+        "Löschfahrzeuge": 1,
+        "Boote": 1,
+        "GW-Taucher": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 1
+    },
+    "MASSENSCHLÄGEREI SCHLÄGEREI << VERKEHRSBEHINDERUNG": {
+        "FuStW": 1,
+        "Gefangenentransport": 1
+    },
+    "AUSLAUFENDES KEROSIN": {
+        "Löschfahrzeuge": 3,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 1,
+        "GW-Öl": 1,
+        "Rüstwagen": 1,
+        "Flugfeldlöschfahrzeuge": 2
+    },
+    "FEUER AUF BAUERNHOF - MITTEL SCHEUNENBRAND": {
+        "Löschfahrzeuge (LF)": 4,
+        "Drehleiter (DLK 23)": 1,
+        "ELW 1": 1,
+        "ELW 2": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 3
+    },
+    "GASEXPLOSION BRAND EINER GASSTATION": {
+        "Löschfahrzeuge (LF)": 14,
+        "Drehleitern (DLK 23)": 2,
+        "GW-Atemschutz": 1,
+        "ELW 1": 4,
+        "ELW 2": 1,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 1,
+        "GW-Messtechnik": 1,
+        "FuStW": 2,
+        "Gerätekraftwagen (GKW)": 1,
+        "THW-Einsatzleitung (MTW-TZ)": 1,
+        "MzGW (FGr N)": 1,
+        "Radlader (BRmG R)": 1,
+        "Anhänger Drucklufterzeugung": 1,
+        "LKW Kipper (LKW K 9)": 1,
+        "Rettungshundestaffel": 1,
+        "MzGW SB": 1,
+        "Betreuungs- und Verpflegungsausstattung": 1,
+        "Rüstwagen oder HLF": 1,
+        "FwK": 1,
+        "Betreuungs- und Verpflegungsausstattungen": 2
+    },
+    "GEFAHRGUT-LKW VERUNGLÜCKT": {
+        "Löschfahrzeuge": 3,
+        "ELW 1": 1,
+        "GW-Gefahrgut": 1,
+        "Funkstreifenwagen": 2,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1,
+        "Gerätekraftwagen (GKW)": 1,
+        "Radlader (BRmG R)": 1,
+        "ELW 2": 1,
+        "GW-Messtechnik": 1,
+        "Dekon-P": 1
+    },
+    "FETTBRAND IN POMMESBUDE": {
+        "Löschfahrzeuge": 1
+    },
+    "FENSTERPUTZER HÄNGT IN GONDEL FEST": {
+        "Löschfahrzeuge": 1,
+        "GW-Höhenrettung": 1,
+        "Drehleiter (DLK 23)": 1
+    },
+    "PERSONALIENAUFNAHME VON SCHWARZFAHRER": {
+        "Funkstreifenwagen": 1
+    },
+    "GASEXPLOSION GEFAHRGUT-LKW VERUNGLÜCKT": {
+        "Löschfahrzeuge (LF)": 17,
+        "Drehleitern (DLK 23)": 2,
+        "Rüstwagen oder HLF": 2,
+        "GW-Atemschutz": 2,
+        "ELW 1": 4,
+        "ELW 2": 1,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 2,
+        "GW-Messtechnik": 2,
+        "FwK": 1,
+        "FuStW": 2,
+        "Gerätekraftwagen (GKW)": 1,
+        "THW-Einsatzleitung (MTW-TZ)": 1,
+        "MzGW (FGr N)": 1,
+        "Radlader (BRmG R)": 1,
+        "Anhänger Drucklufterzeugung": 1,
+        "LKW Kipper (LKW K 9)": 1,
+        "Rettungshundestaffel": 1,
+        "MzGW SB": 1,
+        "Betreuungs- und Verpflegungsausstattung": 1,
+        "Löschfahrzeug (LF)": 1
+    },
+    "AUSSCHREITUNGEN DURCH ALKOHOLISIERTE MENSCHENGRUPPE": {
+        "GruKw": 6,
+        "leBefKw": 2,
+        "Funkstreifenwagen oder Polizeimotorräder": 6,
+        "Gefangenentransport": 1
+    },
+    "BRAND IN GETREIDESILO": {
+        "Löschfahrzeuge": 8,
+        "Rüstwagen": 2,
+        "Drehleitern": 1,
+        "ELW 1": 2,
+        "GW-A": 1,
+        "GW-Mess": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 4,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 2,
+        "MTW-TZ": 1,
+        "GKW": 1,
+        "K 9": 1,
+        "R": 1,
+        "MzGW (FGr N)": 1,
+        "Drucklufterzeugung": 1,
+        "ELW 2": 1
+    },
+    "FAHNDUNG NACH KFZ-DIEBSTAHL": {
+        "Funkstreifenwagen oder Polizeimotorräder": 4,
+        "Polizeihubschrauber": 1,
+        "Gefangenentransport": 1
+    },
+    "EINGESTÜRZTER BALKON": {
+        "Löschfahrzeuge": 3,
+        "Rüstwagen": 1,
+        "ELW 1": 1,
+        "Drehleitern": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "GKW": 1,
+        "MzGW (FGr N)": 1,
+        "MTW-TZ": 1,
+        "FwK": 1,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1,
+        "THW-Einsatzleitung (MTW-TZ)": 1
+    },
+    "EINSTURZ PARKHAUS": {
+        "Löschfahrzeuge": 18,
+        "Rüstwagen": 2,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 10,
+        "Drehleitern": 3,
+        "Feuerwehrkräne (FwK)": 2,
+        "ELW 1": 5,
+        "ELW 2": 1,
+        "GKW": 2,
+        "MTW-TZ": 2,
+        "R": 2,
+        "K 9": 2,
+        "MzGW (FGr N)": 2,
+        "MzGW SB": 1,
+        "Betreuungs- und Verpflegungsausstattungen": 2
+    },
+    "GEWÄSSER GEKIPPT (KLEIN)": {
+        "Löschfahrzeuge": 2,
+        "Schmutzwasserpumpen": 1,
+        "GKW": 1,
+        "Drucklufterzeugung": 1,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 1
+    },
+    "LECK IN CHEMIKALIENTANK": {
+        "Löschfahrzeuge": 8,
+        "ELW 1": 1,
+        "ELW 2": 1,
+        "Rüstwagen": 2,
+        "GW-A": 1,
+        "GW-Mess": 2,
+        "GW-Gefahrgut": 1,
+        "Dekon-P": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 1,
+        "GW-Öl": 1,
+        "Betreuungs- und Verpflegungsausstattung": 1,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1
+    },
+    "BEWUSSTLOSE PERSON AM LKW-STEUER": {
+        "FuStW": 1,
+        "Löschfahrzeug oder Rüstwagen": 1
+    },
+    "SCHWIMMBADDACH EINGESTÜRZT": {
+        "Löschfahrzeuge": 6,
+        "Rüstwagen": 2,
+        "ELW 1": 2,
+        "Feuerwehrkräne (FwK)": 1,
+        "Drehleitern": 1,
+        "GKW": 3,
+        "MzGW (FGr N)": 2,
+        "MTW-TZ": 2,
+        "R": 1,
+        "K 9": 1,
+        "Drucklufterzeugung": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 4,
+        "MzGW SB": 1,
+        "Rettungshundestaffeln": 1
+    },
+    "FEUERPROBEALARM AN SCHULE": {
+        "Löschfahrzeug (LF)": 1
+    },
+    "STAUBEXPLOSION (VERURSACHT DURCH \"EINGESTÜRZTES WOHNHAUS\")": {
+        "Löschfahrzeuge": 5,
+        "ELW 1": 1,
+        "Drehleitern": 1,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 1,
+        "GKW": 1,
+        "MTW-TZ": 1,
+        "R": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "GW-Atemschutz": 1
+    },
+    "GEFAHRGUT-LKW IN BRAND": {
+        "Löschfahrzeuge": 8,
+        "GW-A": 1,
+        "ELW 1": 3,
+        "GW-Gefahrgut": 1,
+        "GW-Mess": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 6,
+        "250": 250,
+        "Dekon-P": 1
+    },
+    "BÜROBRAND BRANDGERUCH": {
+        "Löschfahrzeuge (LF)": 5,
+        "Drehleitern (DLK 23)": 2,
+        "GW-Atemschutz": 1,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2
+    },
+    "FEUER IM LAGERRAUM (BRANDMELDEANLAGE)": {
+        "Löschfahrzeuge": 2,
+        "ELW 1": 1
+    },
+    "TIEFGARAGE UNTER WASSER": {
+        "Feuerlöschpumpen (z. B. LF)": 1,
+        "Löschfahrzeuge oder Rüstwagen": 1
+    },
+    "KLEINER FELDBRAND (VERURSACHT DURCH \"TRAKTORBRAND\")": {
+        "2000": 2000,
+        "Minimum Feuerwehrleute": 11,
+        "Löschfahrzeuge": 1
+    },
+    "VERKEHRSUNFALL AUF AUTOBAHN": {
+        "FuStW (AP)": 2
+    },
+    "GROSSFEUER IN EINKAUFSZENTRUM": {
+        "Löschfahrzeuge": 25,
+        "Drehleitern": 4,
+        "ELW 1": 4,
+        "Rüstwagen": 2,
+        "ELW 2": 1,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 2,
+        "GW-A": 1,
+        "GW-Mess": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 8,
+        "GKW": 1,
+        "MTW-TZ": 1,
+        "R": 1,
+        "K 9": 1,
+        "MzGW (FGr N)": 1,
+        "7500": 7500,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1,
+        "Betreuungs- und Verpflegungsausstattung": 1
+    },
+    "WOHNHAUSBRAND GARTENSCHUPPENBRAND": {
+        "Löschfahrzeuge (LF)": 4,
+        "Drehleitern (DLK 23)": 2,
+        "Funkstreifenwagen oder Polizeimotorräder": 3,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1
+    },
+    "ERMITTLUNGEN NACH UNFALLFLUCHT (VERURSACHT DURCH \"E-CALL AUSGELÖST\")": {
+        "Funkstreifenwagen oder Polizeimotorräder": 1
+    },
+    "ABSICHERUNG GELDTRANSPORT": {
+        "MEK-Fahrzeuge": 4
+    },
+    "GASEXPLOSION LECK IN CHEMIKALIENTANK": {
+        "Löschfahrzeuge (LF)": 10,
+        "Drehleitern (DLK 23)": 2,
+        "GW-Atemschutz": 1,
+        "ELW 1": 3,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 1,
+        "FwK": 1,
+        "FuStW": 2,
+        "Gerätekraftwagen (GKW)": 1,
+        "THW-Einsatzleitung (MTW-TZ)": 1,
+        "MzGW (FGr N)": 1,
+        "Radlader (BRmG R)": 1,
+        "Anhänger Drucklufterzeugung": 1,
+        "LKW Kipper (LKW K 9)": 1,
+        "Rettungshundestaffel": 1,
+        "MzGW SB": 1,
+        "Betreuungs- und Verpflegungsausstattung": 1
+    },
+    "BRENNENDE CHEMIETOILETTE": {
+        "Löschfahrzeuge": 1,
+        "FuStW": 1
+    },
+    "DIEBSTAHL AUS KFZ": {
+        "Funkstreifenwagen oder Zivilstreifenwagen oder Polizeimotorrad": 1
+    },
+    "BRENNENDES LAUB": {
+        "Löschfahrzeuge": 1
+    },
+    "BRENNENDER PKW (E-AUTO)": {
+        "Löschfahrzeuge": 2,
+        "ELW 1": 1,
+        "FuStW": 1
+    },
+    "ERMITTLUNGEN NACH UNFALLFLUCHT": {
+        "Funkstreifenwagen oder Polizeimotorräder": 1
+    },
+    "TANKSTELLENÜBERFALL - ESKALIERT TANKSTELLENÜBERFALL": {
+        "FüKW (Polizei)": 1,
+        "SEK-Fahrzeuge": 4,
+        "Gefangenentransport": 1
+    },
+    "EINBRUCH AUF BETRIEBSGELÄNDE": {
+        "Funkstreifenwagen": 2,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1
+    },
+    "GLEITSCHIRMABSTURZ (WINDENRETTUNG)": {
+        "Hubschrauber mit Winde": 1,
+        "GW-Bergrettung": 1
+    },
+    "FEUER IN SCHNELLRESTAURANT (BRANDMELDEANLAGE)": {
+        "Löschfahrzeuge": 3
+    },
+    "FLUGZEUG ERSTLANDUNG": {
+        "Flugfeldlöschfahrzeuge": 2
+    },
+    "BRAND IM SUPERMARKT (BRANDMELDEANLAGE)": {
+        "Löschfahrzeuge": 3,
+        "ELW 1": 1,
+        "Drehleitern": 1,
+        "Minimum Feuerwehrleute": 26
+    },
+    "BRAND IN REIFENLAGER": {
+        "Löschfahrzeuge": 8,
+        "ELW 1": 2,
+        "Rüstwagen": 2,
+        "Drehleitern": 2,
+        "GW-A": 1,
+        "GW-Mess": 1,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 2,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "17000": 17000
+    },
+    "WOHNHAUSBRAND KAMINBRAND": {
+        "Löschfahrzeuge (LF)": 4,
+        "Drehleitern (DLK 23)": 2,
+        "Funkstreifenwagen oder Polizeimotorräder": 4
+    },
+    "LKW UMGESTÜRZT LKW DROHT UMZUSTÜRZEN": {
+        "ELW 1": 1,
+        "FwK": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "ERSCHÖPFTE WANDERER (WINDENRETTUNG)": {
+        "Bergrettungsfahrzeuge": 1,
+        "Hubschrauber mit Winde": 1
+    },
+    "GESPRENGTER GELDAUTOMAT": {
+        "Funkstreifenwagen": 2,
+        "Löschfahrzeuge": 1,
+        "Rüstwagen oder HLF": 1
+    },
+    "AUFGERISSENER ÖLTANK (VERURSACHT DURCH \"AUSGEDEHNTE ÖLSPUR\")": {
+        "Löschfahrzeuge": 3,
+        "ELW 1": 1,
+        "GW-Öl": 1
+    },
+    "ZUGEVAKUIERUNG (VERURSACHT DURCH \"VERKEHRSUNFALL MIT ZUG\")": {
+        "ELW 1": 1,
+        "Rüstwagen": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 1,
+        "Minimum Feuerwehrleute": 12
+    },
+    "LKW AUF PKW GESTÜRZT LKW UMGESTÜRZT << LKW DROHT UMZUSTÜRZEN": {
+        "Löschfahrzeuge (LF)": 2,
+        "Rüstwagen oder HLF": 2,
+        "GW-Öl": 1,
+        "Gerätekraftwagen (GKW)": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "FwK": 1
+    },
+    "CHEMIEUNFALL AN SCHULE": {
+        "Löschfahrzeuge": 8,
+        "ELW 1": 2,
+        "ELW 2": 1,
+        "Drehleitern": 1,
+        "GW-Mess": 1,
+        "GW-Gefahrgut": 2,
+        "GW-Atemschutz": 1,
+        "Dekon-P": 1
+    },
+    "ANGEFAHRENER FUSSGÄNGER GESTÜRZTER FUSSGÄNGER": {
+        "FuStW": 1
+    },
+    "HAVARIERTES FLUSSFAHRTSCHIFF": {
+        "Löschfahrzeuge": 10,
+        "ELW 1": 2,
+        "ELW 2": 1,
+        "Drehleitern": 1,
+        "Rüstwagen": 2,
+        "GW-Öl": 1,
+        "Boote": 4,
+        "GW-Taucher": 2,
+        "Funkstreifenwagen oder Polizeimotorräder": 7,
+        "GKW": 1,
+        "MzGW (FGr N)": 1,
+        "MTW-TZ": 1
+    },
+    "FEUER IN EINFAMILIENHAUS GARAGENBRAND << BRENNENDER PKW": {
+        "Löschfahrzeug (LF)": 1,
+        "Drehleiter (DLK 23)": 1,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "BRAND IN SCHIFFSWERFT": {
+        "Löschfahrzeuge": 20,
+        "Rüstwagen": 4,
+        "Drehleitern": 3,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 2,
+        "GW-A": 2,
+        "ELW 1": 5,
+        "ELW 2": 1,
+        "GW-Mess": 2,
+        "GW-Gefahrgut": 1,
+        "GW-Höhenrettung": 1,
+        "Feuerwehrkräne (FwK)": 1,
+        "Funkstreifenwagen": 8,
+        "GKW": 2,
+        "MzGW (FGr N)": 1,
+        "MTW-TZ": 1,
+        "K 9": 1,
+        "R": 1,
+        "Drucklufterzeugung": 1,
+        "MzGW SB": 1,
+        "Lüfter": 1,
+        "Betreuungs- und Verpflegungsausstattungen": 2
+    },
+    "FISCHSTERBEN IN GEWÄSSER (VERURSACHT DURCH \"BRAND IN SCHIFFSWERFT\")": {
+        "Löschfahrzeuge": 3,
+        "Rüstwagen": 1,
+        "ELW 1": 1,
+        "GKW": 1,
+        "MzGW (FGr N)": 1,
+        "MTW-TZ": 1,
+        "Boote": 2,
+        "Funkstreifenwagen": 2
+    },
+    "JÄGER VERLETZT PASSANT DURCH SCHUSS": {
+        "Funkstreifenwagen oder Polizeimotorräder": 1
+    },
+    "WOHNHAUSBRAND FEUER IN EINFAMILIENHAUS << GARAGENBRAND << BRENNENDER PKW": {
+        "Löschfahrzeuge (LF)": 3,
+        "Drehleiter (DLK 23)": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 3
+    },
+    "ABSICHERUNG VOLKSFEST (KLEIN)": {
+        "Löschfahrzeuge (LF)": 2,
+        "FuStW": 1,
+        "RTW oder KTW-B": 4,
+        "GW-San": 1,
+        "ELW 1 (SEG)": 1
+    },
+    "BRAND IN BAUMARKT": {
+        "Löschfahrzeuge": 15,
+        "Drehleitern": 3,
+        "GW-A": 2,
+        "GW-Mess": 2,
+        "GW-Gefahrgut": 1,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 1,
+        "Feuerwehrkräne (FwK)": 1,
+        "ELW 1": 5,
+        "ELW 2": 1,
+        "Rüstwagen": 1,
+        "5600": 5600,
+        "R": 2,
+        "K 9": 2,
+        "MzGW (FGr N)": 2,
+        "GKW": 2,
+        "MTW-TZ": 2,
+        "Funkstreifenwagen": 5
+    },
+    "DACHSTUHLBRAND BLITZEINSCHLAG IN WOHNHAUS": {
+        "Löschfahrzeug (LF)": 1
+    },
+    "KFZ-DIEBSTAHL": {
+        "Funkstreifenwagen oder Polizeimotorräder": 1
+    },
+    "PFEFFERSPRAY IN SCHULE": {
+        "Löschfahrzeuge": 2,
+        "Funkstreifenwagen": 3,
+        "GW-Messtechnik": 1
+    },
+    "WOHNHAUSBRAND DEHNFUGENBRAND": {
+        "Löschfahrzeuge (LF)": 4,
+        "Drehleiter (DLK 23)": 1,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 3,
+        "GW-Atemschutz": 1
+    },
+    "ZUSAMMENSTOSS ZWEIER BUSSE": {
+        "Löschfahrzeuge": 10,
+        "Rüstwagen": 4,
+        "ELW 1": 3,
+        "ELW 2": 1,
+        "GW-Öl": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 8,
+        "GKW": 1,
+        "MTW-TZ": 1,
+        "MzGW (FGr N)": 1,
+        "FwK": 1,
+        "Betreuungs- und Verpflegungsausstattung": 1
+    },
+    "FEUER IN EINFAMILIENHAUS KAMINBRAND": {
+        "Löschfahrzeug (LF)": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "GARAGENBRAND MOTORRAD-BRAND": {
+        "Löschfahrzeug (LF)": 1
+    },
+    "AUFFAHRUNFALL": {
+        "Funkstreifenwagen oder Polizeimotorräder": 1,
+        "Löschfahrzeug (LF)": 1
+    },
+    "STROHBALLEN-BRAND": {
+        "Löschfahrzeuge": 1
+    },
+    "WOHNHAUSBRAND FEUER IN EINFAMILIENHAUS << KAMINBRAND": {
+        "Löschfahrzeuge (LF)": 3,
+        "Drehleiter (DLK 23)": 1,
+        "GW-Atemschutz": 1,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 3
+    },
+    "GASEXPLOSION GEFAHRGUT-LKW IN BRAND": {
+        "Löschfahrzeuge (LF)": 12,
+        "Drehleitern (DLK 23)": 2,
+        "Rüstwagen oder HLF": 2,
+        "GW-Atemschutz": 1,
+        "ELW 1": 2,
+        "ELW 2": 1,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 2,
+        "GW-Messtechnik": 1,
+        "Gerätekraftwagen (GKW)": 1,
+        "THW-Einsatzleitung (MTW-TZ)": 1,
+        "MzGW (FGr N)": 1,
+        "Radlader (BRmG R)": 1,
+        "Anhänger Drucklufterzeugung": 1,
+        "LKW Kipper (LKW K 9)": 1,
+        "Rettungshundestaffel": 1,
+        "MzGW SB": 1,
+        "Betreuungs- und Verpflegungsausstattung": 1,
+        "Betreuungs- und Verpflegungsausstattungen": 2
+    },
+    "BRANDSICHERHEITSWACHE ROCKFESTIVAL": {
+        "Löschfahrzeuge (LF)": 3,
+        "ELW 1": 1
+    },
+    "BRENNENDER REGIONALBAHNHOF": {
+        "Löschfahrzeuge": 5,
+        "ELW 1": 2,
+        "Drehleitern": 1,
+        "Rüstwagen": 1,
+        "Funkstreifenwagen": 4
+    },
+    "GROSSER FELDBRAND MITTLERER FELDBRAND << BRENNENDE BALLENPRESSE": {
+        "ELW 1": 1,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "PANNENFAHRZEUG AUF AUTOBAHN": {
+        "FuStW (AP)": 1
+    },
+    "BRENNENDER BAHNHOF": {
+        "Löschfahrzeuge": 25,
+        "Rüstwagen": 2,
+        "ELW 1": 5,
+        "ELW 2": 1,
+        "Drehleitern": 5,
+        "GW-Mess": 3,
+        "GW-A": 3,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 8,
+        "GKW": 3,
+        "MTW-TZ": 3,
+        "R": 2,
+        "K 9": 2,
+        "MzGW (FGr N)": 3,
+        "1600": 1600
+    },
+    "GASEXPLOSION GEFAHRGUT-LKW IN BRAND << BRENNENDER LKW": {
+        "Löschfahrzeuge (LF)": 12,
+        "Drehleitern (DLK 23)": 2,
+        "GW-Atemschutz": 1,
+        "ELW 1": 2,
+        "ELW 2": 1,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 2,
+        "GW-Messtechnik": 1,
+        "Gerätekraftwagen (GKW)": 1,
+        "THW-Einsatzleitung (MTW-TZ)": 1,
+        "MzGW (FGr N)": 1,
+        "Radlader (BRmG R)": 1,
+        "Anhänger Drucklufterzeugung": 1,
+        "LKW Kipper (LKW K 9)": 1,
+        "Rettungshundestaffel": 1,
+        "MzGW SB": 1,
+        "Betreuungs- und Verpflegungsausstattung": 1
+    },
+    "BRAND AUF SCHULTOILETTE": {
+        "Löschfahrzeuge": 3,
+        "Drehleitern": 1,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2
+    },
+    "AMPELAUSFALL": {
+        "Funkstreifenwagen oder Polizeimotorräder": 1
+    },
+    "GROSSFEUER IN LAGERHALLE": {
+        "Löschfahrzeuge": 18,
+        "Drehleitern": 6,
+        "GW-A": 2,
+        "GW-Mess": 3,
+        "GW-Gefahrgut": 2,
+        "Funkstreifenwagen oder Polizeimotorräder": 6,
+        "ELW 1": 5,
+        "ELW 2": 1,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 2,
+        "Feuerwehrkräne (FwK)": 1,
+        "Rüstwagen": 4,
+        "9900": 9900,
+        "R": 1,
+        "K 9": 1,
+        "MzGW (FGr N)": 1,
+        "GKW": 1,
+        "MTW-TZ": 1,
+        "Betreuungs- und Verpflegungsausstattungen": 2,
+        "Betreuungs- und Verpflegungsausstattung": 1
+    },
+    "FEUER IN MUSEUM (BRANDMELDEANLAGE)": {
+        "Löschfahrzeuge": 6,
+        "ELW 1": 2,
+        "ELW 2": 1,
+        "Drehleitern": 2,
+        "GW-A": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 3
+    },
+    "ÜBERFALL AUF SPIELHALLE": {
+        "Funkstreifenwagen": 6,
+        "Gefangenentransport": 1
+    },
+    "BRENNENDE HECKE (VERURSACHT DURCH \"BLITZEINSCHLAG AUF VERANSTALTUNGSGELÄNDE\")": {
+        "Löschfahrzeuge": 1
+    },
+    "TRAGWERKSSICHERUNG (VERURSACHT DURCH \"BRAND IN GARAGENKOMPLEX\")": {
+        "GKW": 1,
+        "MTW-TZ": 1,
+        "MzGW (FGr N)": 1,
+        "MzGW SB": 1
+    },
+    "KLEINER FELDBRAND (VERURSACHT DURCH \"MÄHDRESCHER-BRAND\")": {
+        "2000": 2000,
+        "Minimum Feuerwehrleute": 8,
+        "Löschfahrzeuge": 1
+    },
+    "FEUER AUF BAUERNHOF - GROSS": {
+        "Löschfahrzeuge": 15,
+        "ELW 1": 2,
+        "ELW 2": 1,
+        "Drehleitern": 4,
+        "GW-A": 2,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 2,
+        "Funkstreifenwagen oder Polizeimotorräder": 3,
+        "GKW": 2,
+        "MTW-TZ": 1,
+        "R": 2,
+        "K 9": 2,
+        "Minimum Feuerwehrleute": 98,
+        "Betreuungs- und Verpflegungsausstattung": 1,
+        "FwK": 1
+    },
+    "STROHBALLENSTAPELBRAND STROHBALLEN-BRAND": {
+        "Drehleiter (DLK 23)": 1,
+        "GW-Atemschutz": 1,
+        "ELW 1": 2,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 2,
+        "Gerätekraftwagen (GKW)": 1,
+        "THW-Einsatzleitung (MTW-TZ)": 1,
+        "MzGW (FGr N)": 1,
+        "Radlader (BRmG R)": 1,
+        "LKW Kipper (LKW K 9)": 1,
+        "Betreuungs- und Verpflegungsausstattung": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2
+    },
+    "DACHSTUHLBRAND": {
+        "Drehleitern": 1,
+        "Löschfahrzeuge": 4,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2
+    },
+    "SCHLÄGEREI RANDALIERENDE PERSON << RUHESTÖRUNG": {
+        "FuStW": 1
+    },
+    "FEUER AUF BAUERNHOF - MITTEL STROHBALLEN QUALMEN IN SCHEUNE": {
+        "Löschfahrzeuge (LF)": 2,
+        "ELW 1": 1,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 3
+    },
+    "DAMMBRUCH": {
+        "Löschfahrzeuge": 25,
+        "ELW 1": 4,
+        "ELW 2": 1,
+        "Drehleitern": 3,
+        "Schmutzwasserpumpen": 4,
+        "Rüstwagen": 4,
+        "GKW": 5,
+        "MzGW (FGr N)": 5,
+        "MTW-TZ": 5,
+        "leBefKw": 3,
+        "GruKw": 9,
+        "FüKW (Polizei)": 1,
+        "Polizeihubschrauber": 1,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 6,
+        "Funkstreifenwagen oder Polizeimotorräder": 8,
+        "Pumpenleistung": 55000,
+        "Gerätekraftwagen (GKW)": 3,
+        "THW-Einsatzleitung (MTW-TZ)": 5
+    },
+    "EINBRUCHMELDEANLAGE (EMA) AUSGELÖST": {
+        "Funkstreifenwagen": 2
+    },
+    "LKW BRENNT IN TUNNEL": {
+        "Löschfahrzeuge": 10,
+        "Rüstwagen": 2,
+        "GW-Mess": 1,
+        "GW-A": 2,
+        "ELW 1": 2,
+        "ELW 2": 1,
+        "Funkstreifenwagen": 4,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1
+    },
+    "FLUGZEUGZUSAMMENSTOSS AM BODEN": {
+        "Flugfeldlöschfahrzeuge": 2,
+        "Rettungstreppen": 1,
+        "Rüstwagen": 2,
+        "ELW 1": 2,
+        "ELW 2": 1,
+        "Rettungstreppe": 1
+    },
+    "FEUER AUF BAUERNHOF - GROSS FEUER AUF BAUERNHOF - MITTEL << STROHBALLEN QUALMEN IN SCHEUNE": {
+        "Löschfahrzeuge (LF)": 6,
+        "Drehleitern (DLK 23)": 3,
+        "ELW 2": 1,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 1,
+        "Gerätekraftwagen (GKW)": 2,
+        "THW-Einsatzleitung (MTW-TZ)": 1,
+        "Radlader (BRmG R)": 2,
+        "LKW Kipper (LKW K 9)": 2,
+        "Betreuungs- und Verpflegungsausstattung": 1
+    },
+    "NITROSE GASE AUF BAUERNHOF": {
+        "Löschfahrzeuge": 2,
+        "ELW 1": 1,
+        "Rüstwagen": 2,
+        "GW-A": 1,
+        "GW-Mess": 1,
+        "GW-Gefahrgut": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2
+    },
+    "RANDALIERENDER FLUGGAST": {
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "Gefangenentransport": 1
+    },
+    "BRENNENDE BÜHNE": {
+        "Löschfahrzeuge": 8,
+        "Rüstwagen": 1,
+        "Drehleitern": 1,
+        "ELW 1": 2,
+        "Funkstreifenwagen oder Polizeimotorräder": 4
+    },
+    "AUSGEDEHNTE ÖLSPUR GROSSE ÖLSPUR": {
+        "Löschfahrzeuge (LF)": 5,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2
+    },
+    "GROSSER FELDBRAND (VERURSACHT DURCH \"KURZSCHLUSS AN FREILEITUNGSMAST\")": {
+        "13000": 13000,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 1,
+        "ELW 1": 1,
+        "Minimum Feuerwehrleute": 50,
+        "Funkstreifenwagen oder Polizeimotorräder": 1,
+        "Löschfahrzeuge": 1
+    },
+    "BRAND IN BAUMARKT (BRANDMELDEANLAGE)": {
+        "Löschfahrzeuge": 15,
+        "Drehleitern": 3,
+        "GW-A": 2,
+        "GW-Mess": 2,
+        "GW-Gefahrgut": 1,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 1,
+        "Feuerwehrkräne (FwK)": 1,
+        "ELW 1": 5,
+        "ELW 2": 1,
+        "Rüstwagen": 1,
+        "5600": 5600,
+        "R": 2,
+        "K 9": 2,
+        "MzGW (FGr N)": 2,
+        "GKW": 2,
+        "MTW-TZ": 2,
+        "Funkstreifenwagen": 5,
+        "Betreuungs- und Verpflegungsausstattungen": 2
+    },
+    "ANGEFAHRENER RADFAHRER GESTÜRZTER RADFAHRER": {
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "AMPELAUSFALL (REGELUNG ERFORDERLICH) AMPELAUSFALL": {
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "SCHILDERBRÜCKE EINGESTÜRZT": {
+        "Löschfahrzeuge": 3,
+        "Rüstwagen": 2,
+        "Drehleitern": 1,
+        "ELW 1": 1,
+        "Funkstreifenwagen": 4,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1
+    },
+    "BRAND IM FAHRSILO": {
+        "Löschfahrzeuge": 1,
+        "Rüstwagen": 2,
+        "ELW 1": 1,
+        "ELW 2": 1,
+        "Drehleitern": 1,
+        "GW-A": 1,
+        "GW-Mess": 1,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 4,
+        "35000": 35000,
+        "Minimum Feuerwehrleute": 45
+    },
+    "VERDÄCHTIGES FAHRZEUG AUF AUTOBAHN": {
+        "FuStW (AP)": 1
+    },
+    "TAUCHUNFALL": {
+        "Boote": 1,
+        "GW-Taucher": 1
+    },
+    "VERKEHRSBEHINDERUNG AUF AUTOBAHN": {
+        "FuStW (AP)": 1
+    },
+    "PERSON IN GROSSGEHEGE": {
+        "Löschfahrzeuge": 1,
+        "Minimum Feuerwehrleute": 3,
+        "Drehleiter (DLK 23)": 1,
+        "GW-Höhenrettung": 1,
+        "FuStW": 1
+    },
+    "FEUER IN EINFAMILIENHAUS GARTENSCHUPPENBRAND": {
+        "Löschfahrzeug (LF)": 1
+    },
+    "BUS IN WASSER": {
+        "Funkstreifenwagen": 3,
+        "Boote": 3,
+        "GW-Taucher": 3,
+        "Löschfahrzeuge": 5,
+        "ELW 1": 1
+    },
+    "TRAGWERKSSICHERUNG (VERURSACHT DURCH \"GROSSER SUPERMARKT EINGESTÜRZT\")": {
+        "GKW": 1,
+        "MTW-TZ": 1,
+        "MzGW (FGr N)": 1,
+        "MzGW SB": 1
+    },
+    "PRÄSENZEINSATZ VOLKSFEST": {
+        "GruKw": 3,
+        "leBefKw": 1,
+        "Polizeipferde": 2
+    },
+    "SCHWERER VERKEHRSUNFALL VERKEHRSUNFALL << AUFFAHRUNFALL": {
+        "Löschfahrzeuge (LF)": 3,
+        "Rüstwagen oder HLF": 2,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 4
+    },
+    "HÄUSLICHE GEWALT - ESKALIERT": {
+        "Funkstreifenwagen": 4,
+        "SEK-Fahrzeuge": 4,
+        "FüKW (Polizei)": 1,
+        "Gefangenentransport": 1
+    },
+    "FEUER IN EINFAMILIENHAUS GARAGENBRAND << GARTENSCHUPPENBRAND": {
+        "Löschfahrzeug (LF)": 1,
+        "Drehleiter (DLK 23)": 1
+    },
+    "GROSSFEUER IN LAGERHALLE (BRANDMELDEANLAGE)": {
+        "Löschfahrzeuge": 18,
+        "Drehleitern": 6,
+        "GW-A": 2,
+        "GW-Mess": 3,
+        "GW-Gefahrgut": 2,
+        "Funkstreifenwagen oder Polizeimotorräder": 6,
+        "ELW 1": 5,
+        "ELW 2": 1,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 2,
+        "Feuerwehrkräne (FwK)": 1,
+        "Rüstwagen": 4,
+        "9900": 9900,
+        "R": 1,
+        "K 9": 1,
+        "MzGW (FGr N)": 1,
+        "GKW": 1,
+        "MTW-TZ": 1,
+        "GW-Höhenrettung": 1,
+        "Betreuungs- und Verpflegungsausstattungen": 2,
+        "Betreuungs- und Verpflegungsausstattung": 1
+    },
+    "AMMONIAKAUSTRITT IN EISHALLE (BRANDMELDEANLAGE)": {
+        "Löschfahrzeuge": 15,
+        "ELW 1": 3,
+        "ELW 2": 1,
+        "Dekon-P": 2,
+        "GW-Mess": 2,
+        "GW-Gefahrgut": 2,
+        "GW-A": 1,
+        "Drehleitern": 1,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 2,
+        "Rüstwagen": 4,
+        "Funkstreifenwagen oder Polizeimotorräder": 8
+    },
+    "GROSSFEUER IM KRANKENHAUS FEUER IM KRANKENHAUS": {
+        "Löschfahrzeuge (LF)": 16,
+        "Drehleitern (DLK 23)": 4,
+        "Rüstwagen oder HLF": 1,
+        "GW-Atemschutz": 3,
+        "ELW 1": 5,
+        "ELW 2": 1,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 2,
+        "GW-Messtechnik": 3,
+        "GW-Gefahrgut": 2,
+        "GW-Höhenrettung": 1,
+        "FuStW": 6,
+        "Gerätekraftwagen (GKW)": 1,
+        "THW-Einsatzleitung (MTW-TZ)": 1,
+        "MzGW (FGr N)": 1,
+        "Radlader (BRmG R)": 1,
+        "LKW Kipper (LKW K 9)": 1
+    },
+    "WOHNHAUSBRAND KELLERBRAND": {
+        "Löschfahrzeuge (LF)": 3,
+        "Drehleiter (DLK 23)": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 3,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1
+    },
+    "GEWÄSSER GEKIPPT (GROSS) GEWÄSSER GEKIPPT (KLEIN)": {
+        "ELW 1": 2,
+        "ELW 2": 1,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 1,
+        "GW-Messtechnik": 1,
+        "THW-Einsatzleitung (MTW-TZ)": 1,
+        "Anhänger Drucklufterzeugung": 2,
+        "Schmutzwasserpumpen": 2
+    },
+    "HOLZDIEBSTAHL": {
+        "Funkstreifenwagen": 1,
+        "Gefangenentransport": 1
+    },
+    "KLEINER FELDBRAND (VERURSACHT DURCH \"BRAND HOLZPOLTER\")": {
+        "2000": 2000,
+        "Minimum Feuerwehrleute": 5,
+        "Löschfahrzeuge": 1
+    },
+    "EVAKUIERUNG GEFAHRENGEBIET": {
+        "leBefKw": 2,
+        "GruKw": 6,
+        "Funkstreifenwagen oder Polizeimotorräder": 8,
+        "LauKw": 1
+    },
+    "LADUNGSBERGUNG EINES LKW AUF AUTOBAHN": {
+        "FuStW (AP)": 2,
+        "GKW": 1,
+        "MTW-TZ": 1,
+        "MzGW (FGr N)": 1,
+        "Löschfahrzeuge": 1,
+        "Rüstwagen": 1,
+        "Radlader (BRmG R)": 1,
+        "LKW Kipper (LKW K 9)": 1
+    },
+    "BRENNENDER LKW MÜLLEIMERBRAND": {
+        "Löschfahrzeug (LF)": 1,
+        "ELW 1": 1,
+        "FuStW": 1
+    },
+    "STROMAUSFALL IN FEUERWEHRWACHE": {
+        "NEA50": 1
+    },
+    "KABELDIEBSTAHL (VERURSACHT DURCH \"VERDÄCHTIGES FAHRZEUG\")": {
+        "Funkstreifenwagen": 2,
+        "Polizeihubschrauber": 1
+    },
+    "GARAGENBRAND AUSGELÖSTER HEIMRAUCHMELDER": {
+        "Löschfahrzeug (LF)": 1
+    },
+    "FEUER IN EINFAMILIENHAUS GARAGENBRAND << AUSGELÖSTER HEIMRAUCHMELDER": {
+        "Löschfahrzeug (LF)": 1,
+        "Drehleiter (DLK 23)": 1,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "FEUER AUF BAUERNHOF - GROSS STROHBALLEN QUALMEN IN SCHEUNE": {
+        "Löschfahrzeuge (LF)": 10,
+        "Drehleitern (DLK 23)": 3,
+        "ELW 1": 1,
+        "ELW 2": 1,
+        "Gerätekraftwagen (GKW)": 2,
+        "THW-Einsatzleitung (MTW-TZ)": 1,
+        "Radlader (BRmG R)": 2,
+        "LKW Kipper (LKW K 9)": 2,
+        "Betreuungs- und Verpflegungsausstattung": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 3
+    },
+    "REIZGAS IN GESCHLOSSENEM RAUM": {
+        "Löschfahrzeuge": 2,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "GW-Messtechnik": 1
+    },
+    "MASSENPANIK IN DISKOTHEK": {
+        "Funkstreifenwagen oder Polizeimotorräder": 9,
+        "Gefangenentransport": 1
+    },
+    "HAUSDACH EINGESTÜRZT": {
+        "Löschfahrzeuge": 4,
+        "Rüstwagen": 2,
+        "Drehleitern": 2,
+        "ELW 1": 1,
+        "GKW": 1,
+        "MTW-TZ": 1,
+        "MzGW (FGr N)": 1,
+        "K 9": 1,
+        "R": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "FwK": 1,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1
+    },
+    "KRAFTWERKSBRAND": {
+        "Löschfahrzeuge": 12,
+        "Drehleitern": 2,
+        "ELW 1": 4,
+        "Rüstwagen": 1,
+        "ELW 2": 1,
+        "GW-A": 2,
+        "GW-Gefahrgut": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 4,
+        "Polizeihubschrauber": 1,
+        "8000": 8000,
+        "Betreuungs- und Verpflegungsausstattung": 1
+    },
+    "GEWÄSSERVERSCHMUTZUNG DURCH ÖL": {
+        "Boote": 1,
+        "Löschfahrzeuge": 2,
+        "GW-Öl": 1,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Zivilstreifenwagen oder Polizeimotorrad": 1
+    },
+    "PKW BLOCKIERT STRASSENBAHN": {
+        "Funkstreifenwagen oder Polizeimotorräder": 1
+    },
+    "BAUM AUF GLEISEN": {
+        "Funkstreifenwagen oder Polizeimotorräder": 1,
+        "Löschfahrzeuge": 1
+    },
+    "WOHNHAUSBRAND DACHSTUHLBRAND": {
+        "Löschfahrzeuge (LF)": 2,
+        "Drehleiter (DLK 23)": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1
+    },
+    "BRAND EINES GROSSBATTERIESPEICHERS": {
+        "Löschfahrzeuge": 15,
+        "Drehleitern": 1,
+        "ELW 1": 3,
+        "ELW 2": 1,
+        "GW-A": 1,
+        "GW-Gefahrgut": 1,
+        "GW-Mess": 2,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 1,
+        "Dekon-P": 1,
+        "Funkstreifenwagen": 2,
+        "GKW": 1,
+        "MzGW (FGr N)": 1,
+        "NEA50": 1,
+        "MTW-TZ": 1
+    },
+    "HEISSLUFTBALLON IN HOCHSPANNUNGSMAST": {
+        "Löschfahrzeuge": 6,
+        "Drehleitern": 1,
+        "Rüstwagen": 2,
+        "ELW 2": 1,
+        "ELW 1": 2,
+        "GW-Höhenrettung": 1,
+        "Polizeihubschrauber": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "GKW": 2,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1
+    },
+    "ÜBERHITZTE BREMSEN": {
+        "Flugfeldlöschfahrzeuge": 1,
+        "Rettungstreppen": 1,
+        "ELW 1": 1,
+        "Rettungstreppe": 1
+    },
+    "AUSGEDEHNTE ÖLSPUR KLEINE ÖLSPUR << AUSLAUFENDE BETRIEBSSTOFFE": {
+        "Löschfahrzeuge (LF)": 5,
+        "ELW 1": 1,
+        "GW-Öl": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2
+    },
+    "RAUCHENTWICKLUNG IN EINKAUFSZENTRUM": {
+        "Löschfahrzeuge": 8,
+        "Drehleitern": 2,
+        "ELW 1": 2,
+        "ELW 2": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 4,
+        "Lüfter": 1,
+        "GW-Atemschutz": 1,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 1,
+        "GW-Messtechnik": 1,
+        "GW-Gefahrgut": 1
+    },
+    "GASEXPLOSION GASGERUCH": {
+        "Löschfahrzeuge (LF)": 17,
+        "Drehleitern (DLK 23)": 2,
+        "GW-Atemschutz": 2,
+        "ELW 1": 4,
+        "ELW 2": 1,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 2,
+        "GW-Messtechnik": 1,
+        "FuStW": 3,
+        "Gerätekraftwagen (GKW)": 1,
+        "THW-Einsatzleitung (MTW-TZ)": 1,
+        "MzGW (FGr N)": 1,
+        "Radlader (BRmG R)": 1,
+        "Anhänger Drucklufterzeugung": 1,
+        "LKW Kipper (LKW K 9)": 1,
+        "Rettungshundestaffel": 1,
+        "MzGW SB": 1,
+        "Betreuungs- und Verpflegungsausstattung": 1,
+        "Rüstwagen oder HLF": 2
+    },
+    "PERSON IN FÖRDERBAND EINGEKLEMMT": {
+        "Löschfahrzeuge": 1,
+        "Rüstwagen": 1
+    },
+    "MITTLERER FELDBRAND TRAKTORBRAND": {
+        "ELW 1": 1
+    },
+    "KLEINER FELDBRAND DURCH FEUERWERKSKÖRPER": {
+        "Löschfahrzeuge": 2
+    },
+    "BRENNENDES REETDACHHAUS DURCH FEUERWERKSKÖRPER": {
+        "Löschfahrzeuge": 5,
+        "Drehleitern": 1,
+        "ELW 1": 1,
+        "Funkstreifenwagen": 2,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1,
+        "GW-Atemschutz": 1
+    },
+    "FASSADENBRAND DURCH FEUERWERKSBATTERIEN": {
+        "ELW 1": 1,
+        "Löschfahrzeuge": 3,
+        "Drehleitern": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 1
+    },
+    "BRENNENDE WALDHÜTTE": {
+        "5000": 5000,
+        "ELW 1": 1,
+        "Rüstwagen": 1,
+        "Minimum Feuerwehrleute": 24,
+        "Löschfahrzeuge": 1
+    },
+    "VERSTOSS GEGEN SPRENGSTOFFVERORDNUNG": {
+        "Funkstreifenwagen": 1
+    },
+    "BRENNENDE HECKE DURCH FEUERWERKSKÖRPER": {
+        "Löschfahrzeuge": 1
+    },
+    "SPERRMÜLLBRAND DURCH FEUERWERKSKÖRPER": {
+        "Löschfahrzeuge": 1
+    },
+    "GÜTERZUG ENTGLEIST": {
+        "GKW": 2,
+        "MTW-TZ": 1,
+        "MzGW (FGr N)": 2,
+        "ELW 1": 1,
+        "Löschfahrzeuge": 4,
+        "Feuerwehrkräne (FwK)": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "GW-Öl": 1
+    },
+    "KLEINFLUGZEUG ABGESTÜRZT": {
+        "Löschfahrzeuge": 3,
+        "ELW 1": 1,
+        "Rüstwagen": 1,
+        "Funkstreifenwagen": 2
+    },
+    "KOLLISION ZWISCHEN FRACHTSCHIFF UND MOTORBOOT": {
+        "Löschfahrzeuge": 1,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "Boote": 1,
+        "Rüstwagen oder HLF": 1
+    },
+    "BRENNENDE HECKE": {
+        "Löschfahrzeuge": 1
+    },
+    "HOCHWASSERSCHADENSLAGE": {
+        "Löschfahrzeuge": 28,
+        "Drehleitern": 1,
+        "Rüstwagen": 5,
+        "Feuerwehrkräne (FwK)": 2,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 4,
+        "GKW": 4,
+        "MzGW (FGr N)": 3,
+        "MTW-TZ": 3,
+        "Boote": 3,
+        "GW-Taucher": 2,
+        "Funkstreifenwagen oder Polizeimotorräder": 8,
+        "ELW 1": 4,
+        "ELW 2": 1,
+        "Feuerlöschpumpen (z. B. LF)": 2
+    },
+    "GEWÄSSERVERSCHMUTZUNG DURCH ÖL (VERURSACHT DURCH \"HOCHWASSERSCHADENSLAGE\")": {
+        "Boote": 1,
+        "Löschfahrzeuge": 2,
+        "GW-Öl": 1,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Zivilstreifenwagen oder Polizeimotorrad": 1
+    },
+    "FISCHSTERBEN IN GEWÄSSER (VERURSACHT DURCH \"GEWÄSSERVERSCHMUTZUNG DURCH ÖL\")": {
+        "Löschfahrzeuge": 3,
+        "Rüstwagen": 1,
+        "ELW 1": 1,
+        "GKW": 1,
+        "MzGW (FGr N)": 1,
+        "MTW-TZ": 1,
+        "Boote": 2,
+        "Funkstreifenwagen": 2
+    },
+    "FEUER IM KRANKENHAUS (BRANDMELDEANLAGE)": {
+        "Löschfahrzeuge": 4,
+        "ELW 1": 1,
+        "Drehleitern": 1,
+        "Betreuungs- und Verpflegungsausstattung": 1
+    },
+    "FUSSSTREIFE": {
+        "FuStW": 1
+    },
+    "BRENNENDES BUS-HÄUSCHEN DURCH FEUERWERKSKÖRPER": {
+        "Löschfahrzeuge": 1
+    },
+    "BRENNENDER LKW BRANDGERUCH": {
+        "Löschfahrzeug (LF)": 1
+    },
+    "GEFAHRGUT-LKW IN BRAND BRENNENDER LKW << BRANDGERUCH": {
+        "Löschfahrzeuge (LF)": 6,
+        "GW-Atemschutz": 1,
+        "ELW 1": 3,
+        "GW-Messtechnik": 1,
+        "GW-Gefahrgut": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 6
+    },
+    "MASSENANFALL BEIM FONDUE ESSEN (RIESIG)": {
+        "Löschfahrzeuge": 16,
+        "ELW 1": 3,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "Rüstwagen": 1,
+        "Funkstreifenwagen": 14,
+        "ELW 2": 1,
+        "GW-Messtechnik": 1,
+        "GW-Atemschutz": 1
+    },
+    "KFZ DURCH FEUERWERKSKÖRPER BESCHÄDIGT": {
+        "Funkstreifenwagen": 1
+    },
+    "GROSSFEUER IM WALD": {
+        "50000": 50000,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 1,
+        "ELW 1": 2,
+        "GW-A": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 4,
+        "Außenlastbehälter (allgemein)": 1,
+        "Minimum Feuerwehrleute": 130,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1,
+        "Löschfahrzeuge": 1
+    },
+    "BRAND IM SUPERMARKT BRANDGERUCH": {
+        "Löschfahrzeuge (LF)": 2,
+        "Drehleiter (DLK 23)": 1,
+        "ELW 1": 1
+    },
+    "BRAND IM SUPERMARKT": {
+        "Löschfahrzeuge": 3,
+        "ELW 1": 1,
+        "Drehleitern": 1,
+        "Minimum Feuerwehrleute": 26,
+        "Rüstwagen oder HLF": 1
+    },
+    "FEUER AUF BALKON DURCH FEUERWERKSKÖRPER": {
+        "Löschfahrzeuge": 2
+    },
+    "EINGESTÜRZTER BALKON FEUER AUF BALKON DURCH FEUERWERKSKÖRPER": {
+        "Löschfahrzeug (LF)": 1,
+        "Drehleiter (DLK 23)": 1,
+        "ELW 1": 1,
+        "Gerätekraftwagen (GKW)": 1,
+        "THW-Einsatzleitung (MTW-TZ)": 1,
+        "MzGW (FGr N)": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "Rüstwagen oder HLF": 1,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1,
+        "FwK": 1
+    },
+    "REIHENHAUS IN FLAMMEN GARTENLAUBENBRAND": {
+        "Löschfahrzeuge (LF)": 4,
+        "Drehleitern (DLK 23)": 2,
+        "ELW 1": 1,
+        "FuStW": 1
+    },
+    "KLEINER WALDBRAND": {
+        "1200": 1200,
+        "Löschfahrzeuge": 1
+    },
+    "GROSSER WALDBRAND KLEINER WALDBRAND": {
+        "ELW 1": 1,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 1,
+        "Außenlastbehälter (allgemein)": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "BRENNENDE PAPIERCONTAINER DURCH FEUERWERKSKÖRPER": {
+        "Löschfahrzeuge": 1
+    },
+    "GROSSER FELDBRAND (VERURSACHT DURCH \"TRAKTORBRAND\")": {
+        "13000": 13000,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 1,
+        "ELW 1": 1,
+        "Minimum Feuerwehrleute": 40,
+        "Funkstreifenwagen oder Polizeimotorräder": 1,
+        "Löschfahrzeuge": 1
+    },
+    "VOLLSTRECKUNG DURCHSUCHUNGSBESCHLUSS": {
+        "Zivilstreifenwagen": 2
+    },
+    "GROSSFEUER IM WALD GROSSER WALDBRAND << KLEINER WALDBRAND": {
+        "GW-Atemschutz": 1,
+        "ELW 1": 1,
+        "ELW 2": 1,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1
+    },
+    "CANNABISPLANTAGE ENTDECKT VOLLSTRECKUNG DURCHSUCHUNGSBESCHLUSS": {
+        "FuStW": 2,
+        "Polizeihubschrauber": 1,
+        "GruKw": 3,
+        "leBefKw": 1,
+        "Gefangenentransport": 1
+    },
+    "MASSENANFALL BEIM FONDUE ESSEN (GROSS)": {
+        "Löschfahrzeuge": 3,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "Rüstwagen": 1,
+        "Funkstreifenwagen": 6,
+        "GW-Messtechnik": 1,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1
+    },
+    "GROSSER FELDBRAND (VERURSACHT DURCH \"TRAKTORBRAND\") MITTLERER FELDBRAND << KLEINER FELDBRAND": {
+        "ELW 1": 1,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "KELLERBRAND DURCH FEUERWERKSKÖRPER": {
+        "ELW 1": 1,
+        "Löschfahrzeuge": 3
+    },
+    "BRENNENDER PKW DURCH FEUERWERKSKÖRPER": {
+        "Löschfahrzeuge": 1
+    },
+    "GARAGENBRAND BRENNENDER PKW DURCH FEUERWERKSKÖRPER": {
+        "Löschfahrzeug (LF)": 1
+    },
+    "MASSENANFALL BEIM FONDUE ESSEN (KLEIN)": {
+        "Löschfahrzeuge": 2,
+        "ELW 1": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "GW-Messtechnik": 1,
+        "Dekon-P": 1
+    },
+    "SPORTHALLENBRAND (BRANDMELDEANLAGE)": {
+        "Löschfahrzeuge": 7,
+        "ELW 1": 1,
+        "Drehleitern": 2,
+        "1200": 1200,
+        "GW-Atemschutz": 1,
+        "ELW 2": 1,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 1
+    },
+    "AUSSCHREITUNGEN VERFEINDETER GRUPPEN (KLEIN)": {
+        "GruKw": 9,
+        "leBefKw": 3,
+        "FüKW (Polizei)": 1,
+        "GefKw": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 10,
+        "Gefangenentransport": 1,
+        "DHuFüKW": 1
+    },
+    "LAGERHALLENBRAND (BRANDMELDEANLAGE)": {
+        "GKW": 1,
+        "MTW-TZ": 1,
+        "K 9": 1,
+        "R": 1,
+        "Drucklufterzeugung": 1,
+        "Rüstwagen": 1,
+        "Löschfahrzeuge": 5,
+        "ELW 1": 1,
+        "ELW 2": 1,
+        "Drehleitern": 2,
+        "GW-A": 1,
+        "GW-Mess": 1,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 1,
+        "3100": 3100,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1
+    },
+    "BRENNENDES REETDACHHAUS BRENNENDER PKW DURCH FEUERWERKSKÖRPER": {
+        "Löschfahrzeuge (LF)": 4,
+        "Drehleiter (DLK 23)": 1,
+        "GW-Atemschutz": 1,
+        "ELW 1": 1,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2
+    },
+    "TRAGWERKSSICHERUNG (VERURSACHT DURCH \"PKW IN SUPERMARKT\")": {
+        "GKW": 1,
+        "MTW-TZ": 1,
+        "MzGW (FGr N)": 1
+    },
+    "BRAND IN MEHRFAMILIENHAUS GARTENLAUBENBRAND": {
+        "Löschfahrzeuge (LF)": 10,
+        "Drehleitern (DLK 23)": 3,
+        "Rüstwagen oder HLF": 1,
+        "GW-Atemschutz": 1,
+        "ELW 1": 2,
+        "ELW 2": 1,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 1,
+        "GW-Messtechnik": 1,
+        "FuStW": 3,
+        "Betreuungs- und Verpflegungsausstattung": 1
+    },
+    "HAVARIE IN KLÄRANLAGE": {
+        "Löschfahrzeuge": 10,
+        "Rüstwagen": 2,
+        "Drehleitern": 2,
+        "ELW 1": 2,
+        "ELW 2": 1,
+        "GW-A": 2,
+        "GW-Mess": 2,
+        "Dekon-P": 1,
+        "Feuerwehrkräne (FwK)": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2,
+        "GKW": 1,
+        "MTW-TZ": 1,
+        "MzGW (FGr N)": 1,
+        "R": 1,
+        "K 9": 1
+    },
+    "PERSON ZWISCHEN BAHNSTEIG UND ZUG EINGEKLEMMT": {
+        "Löschfahrzeuge": 2,
+        "Rüstwagen": 1,
+        "ELW 1": 1,
+        "Funkstreifenwagen": 1
+    },
+    "BAUERNHOF STEHT UNTER WASSER": {
+        "Löschfahrzeuge": 1,
+        "Rüstwagen": 1,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 1,
+        "Feuerlöschpumpen (z. B. LF)": 3,
+        "GW-Gefahrgut": 1
+    },
+    "BRENNENDES LAUB (VERURSACHT DURCH \"BLITZEINSCHLAG AUF VERANSTALTUNGSGELÄNDE\")": {
+        "Löschfahrzeuge": 1
+    },
+    "AUFGEPLATZTER ASPHALT AUF AUTOBAHN": {
+        "FuStW (AP)": 2
+    },
+    "WILDUNFALL AUF AUTOBAHN": {
+        "FuStW (AP)": 1
+    },
+    "GROSSFEUER IN LAGERHALLE LAGERHALLENBRAND": {
+        "Löschfahrzeuge (LF)": 12,
+        "Drehleitern (DLK 23)": 4,
+        "Rüstwagen oder HLF": 2,
+        "GW-Atemschutz": 1,
+        "ELW 1": 3,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 1,
+        "GW-Messtechnik": 2,
+        "GW-Gefahrgut": 2,
+        "GW-Höhenrettung": 1,
+        "FwK": 1,
+        "MzGW (FGr N)": 1,
+        "Betreuungs- und Verpflegungsausstattung": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 3,
+        "Betreuungs- und Verpflegungsausstattungen": 2
+    },
+    "PERSON IM AUFZUG": {
+        "Löschfahrzeuge oder Rüstwagen": 1
+    },
+    "BRAND IN GARAGENKOMPLEX GARAGENBRAND << BRENNENDER PKW DURCH FEUERWERKSKÖRPER": {
+        "Löschfahrzeuge (LF)": 4,
+        "Drehleiter (DLK 23)": 1,
+        "Rüstwagen oder HLF": 1,
+        "ELW 1": 2,
+        "FuStW": 2
+    },
+    "ABSICHERUNG PANNEN-LKW": {
+        "Funkstreifenwagen oder Polizeimotorräder": 1
+    },
+    "TUNNEL UNTER WASSER (KLEIN)": {
+        "Schmutzwasserpumpen": 1,
+        "GKW": 2,
+        "Funkstreifenwagen oder Polizeimotorräder": 2
+    },
+    "TUNNEL UNTER WASSER (GROSS) TUNNEL UNTER WASSER (KLEIN)": {
+        "Löschfahrzeuge (LF)": 4,
+        "Rüstwagen oder HLF": 2,
+        "ELW 1": 1,
+        "ELW 2": 1,
+        "GW-Öl": 1,
+        "THW-Einsatzleitung (MTW-TZ)": 1,
+        "MzGW (FGr N)": 2,
+        "Schmutzwasserpumpe": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "FLÄCHENBRAND BRENNENDER PKW DURCH FEUERWERKSKÖRPER": {
+        "Funkstreifenwagen oder Polizeimotorräder": 2
+    },
+    "LKW AUFFAHRUNFALL ABSICHERUNG PANNEN-LKW": {
+        "Löschfahrzeuge (LF)": 3,
+        "Rüstwagen oder HLF": 1,
+        "ELW 1": 1,
+        "FuStW": 1,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1
+    },
+    "BRAND IN MEHRFAMILIENHAUS KELLERBRAND": {
+        "Löschfahrzeuge (LF)": 9,
+        "Drehleitern (DLK 23)": 2,
+        "GW-Atemschutz": 1,
+        "ELW 1": 2,
+        "ELW 2": 1,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 1,
+        "GW-Messtechnik": 1,
+        "FuStW": 3
+    },
+    "WOHNHAUSBRAND FEUER IN EINFAMILIENHAUS << KELLERBRAND": {
+        "Löschfahrzeuge (LF)": 3,
+        "Drehleiter (DLK 23)": 1,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 3
+    },
+    "PERSONENSUCHE IM WALD": {
+        "Funkstreifenwagen": 2,
+        "Polizeihubschrauber": 1,
+        "GruKw": 9,
+        "leBefKw": 3,
+        "FüKW (Polizei)": 1,
+        "Minimum Polizisten": 83,
+        "Betreuungs- und Verpflegungsausstattung": 1
+    },
+    "TRUNKENHEITSFAHRT NACH SILVESTERPARTY": {
+        "Funkstreifenwagen": 1
+    },
+    "BRAND IN SCHULE BRENNENDER ABFALLCONTAINER": {
+        "Löschfahrzeuge (LF)": 14,
+        "Drehleitern (DLK 23)": 2,
+        "Rüstwagen oder HLF": 1,
+        "ELW 1": 2,
+        "ELW 2": 1,
+        "Gerätekraftwagen (GKW)": 1,
+        "THW-Einsatzleitung (MTW-TZ)": 1,
+        "MzGW (FGr N)": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 5
+    },
+    "GARTENLAUBENBRAND BRENNENDES LAUB": {
+        "Löschfahrzeug (LF)": 1
+    },
+    "FEUER IN EINFAMILIENHAUS CARPORTBRAND << GARTENLAUBENBRAND << BRENNENDES LAUB": {
+        "Löschfahrzeug (LF)": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "LKW AUFFAHRUNFALL BEWUSSTLOSE PERSON AM LKW-STEUER": {
+        "Löschfahrzeuge (LF)": 3,
+        "Rüstwagen oder HLF": 1,
+        "ELW 1": 1,
+        "FuStW": 2,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1
+    },
+    "BRENNENDER STALL": {
+        "Löschfahrzeuge": 6,
+        "Drehleitern": 2,
+        "Schlauchwagen (GW-L2 Wasser, SW 1000, SW 2000 oder Ähnliches)": 1,
+        "GW-A": 1,
+        "ELW 1": 2,
+        "Funkstreifenwagen oder Polizeimotorräder": 2
+    },
+    "FEUER AUF BAUERNHOF - GROSS BRENNENDER STALL": {
+        "Löschfahrzeuge (LF)": 9,
+        "Drehleitern (DLK 23)": 2,
+        "ELW 2": 1,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 1,
+        "Gerätekraftwagen (GKW)": 2,
+        "THW-Einsatzleitung (MTW-TZ)": 1,
+        "Radlader (BRmG R)": 2,
+        "LKW Kipper (LKW K 9)": 2,
+        "Betreuungs- und Verpflegungsausstattung": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "GROSSKONTROLLE BETÄUBUNGSMITTEL": {
+        "FuStW": 3,
+        "GruKw": 3,
+        "leBefKw": 1,
+        "NEA50": 1
+    },
+    "FEUER IN MUSEUM": {
+        "Löschfahrzeuge": 6,
+        "ELW 1": 2,
+        "ELW 2": 1,
+        "Drehleitern": 2,
+        "GW-A": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 3
+    },
+    "GROSSBRAND IN MUSEUM FEUER IN MUSEUM": {
+        "Löschfahrzeuge (LF)": 14,
+        "Drehleitern (DLK 23)": 3,
+        "ELW 1": 3,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 2,
+        "GW-Messtechnik": 1,
+        "Gerätekraftwagen (GKW)": 1,
+        "THW-Einsatzleitung (MTW-TZ)": 1,
+        "MzGW (FGr N)": 1,
+        "Radlader (BRmG R)": 1,
+        "LKW Kipper (LKW K 9)": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 3
+    },
+    "CHLORGASAUSTRITT": {
+        "Löschfahrzeuge": 7,
+        "ELW 1": 2,
+        "ELW 2": 1,
+        "GW-A": 2,
+        "GW-Mess": 1,
+        "GW-Gefahrgut": 1,
+        "Funkstreifenwagen": 4
+    },
+    "RAUCHENTWICKLUNG IN MUSEUM (BRANDMELDEANLAGE)": {
+        "Löschfahrzeuge": 3,
+        "ELW 1": 1,
+        "Drehleitern": 1,
+        "GW-A": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 2
+    },
+    "SCHLÄGEREI": {
+        "Funkstreifenwagen": 3
+    },
+    "FEUER IN MUSEUM RAUCHENTWICKLUNG IN MUSEUM": {
+        "Löschfahrzeuge (LF)": 3,
+        "Drehleiter (DLK 23)": 1,
+        "ELW 1": 1,
+        "ELW 2": 1,
+        "Funkstreifenwagen oder Polizeimotorrad": 1
+    },
+    "GROSSFEUER IM WALD BRAND HOLZPOLTER": {
+        "GW-Atemschutz": 1,
+        "ELW 1": 1,
+        "Außenlastbehälter (allgemein)": 1,
+        "Funkstreifenwagen (Dienstgruppenleitung)": 1
+    },
+    "MASSENKARAMBOLAGE AUF AUTOBAHN": {
+        "Funkstreifenwagen oder Polizeimotorräder": 8,
+        "Löschfahrzeuge": 10,
+        "Rüstwagen": 5,
+        "ELW 1": 2,
+        "GW-Öl": 2
+    },
+    "BRENNENDER GÜTERWAGGON": {
+        "Löschfahrzeuge": 4,
+        "ELW 1": 1,
+        "Drehleitern": 1,
+        "Dekon-P": 1
+    },
+    "LKW VERLIERT LADUNG": {
+        "FuStW (AP)": 1
+    },
+    "BRENNENDER GÜTERBAHNHOF BRENNENDER GÜTERWAGGON": {
+        "Löschfahrzeuge (LF)": 16,
+        "Drehleitern (DLK 23)": 4,
+        "GW-Atemschutz": 3,
+        "ELW 1": 4,
+        "ELW 2": 1,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 5,
+        "GW-Messtechnik": 3,
+        "GW-Gefahrgut": 2,
+        "FuStW": 6,
+        "Gerätekraftwagen (GKW)": 2,
+        "THW-Einsatzleitung (MTW-TZ)": 2,
+        "MzGW (FGr N)": 2,
+        "Radlader (BRmG R)": 1,
+        "LKW Kipper (LKW K 9)": 1
+    },
+    "AUSGELÖSTE HÖHENKONTROLLE AUF AUTOBAHN": {
+        "FuStW (AP)": 1
+    },
+    "GEFAHRGUT-LKW IN BRAND GEFAHRGUT-LKW VERUNGLÜCKT": {
+        "Löschfahrzeuge (LF)": 5,
+        "GW-Atemschutz": 1,
+        "ELW 1": 2,
+        "GW-Messtechnik": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 4
+    },
+    "TUNNEL UNTER WASSER (KLEIN) STRASSE UNTER WASSER": {
+        "GW-Öl": 1,
+        "Gerätekraftwagen (GKW)": 2,
+        "Schmutzwasserpumpe": 1
+    },
+    "GASEXPLOSION GEFAHRGUT-LKW IN BRAND << GEFAHRGUT-LKW VERUNGLÜCKT": {
+        "Löschfahrzeuge (LF)": 12,
+        "Drehleitern (DLK 23)": 2,
+        "Rüstwagen oder HLF": 1,
+        "GW-Atemschutz": 1,
+        "ELW 1": 2,
+        "ELW 2": 1,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 2,
+        "GW-Messtechnik": 1,
+        "THW-Einsatzleitung (MTW-TZ)": 1,
+        "MzGW (FGr N)": 1,
+        "Anhänger Drucklufterzeugung": 1,
+        "Rettungshundestaffel": 1,
+        "MzGW SB": 1,
+        "Betreuungs- und Verpflegungsausstattung": 1
+    },
+    "GROSSFLÄCHIGER WALDBRAND GROSSFEUER IM WALD << BRAND HOLZPOLTER": {
+        "Drehleiter (DLK 23)": 1,
+        "GW-Atemschutz": 5,
+        "ELW 1": 1,
+        "ELW 2": 1,
+        "Schlauchwagen (GW-L2 Wasser oder SW)": 4,
+        "GW-Messtechnik": 1,
+        "Außenlastbehälter (allgemein)": 1,
+        "Gerätekraftwagen (GKW)": 1,
+        "THW-Einsatzleitung (MTW-TZ)": 1,
+        "MzGW (FGr N)": 1,
+        "Radlader (BRmG R)": 1,
+        "NEA50": 1,
+        "Funkstreifenwagen oder Polizeimotorräder": 7
+    }
+}

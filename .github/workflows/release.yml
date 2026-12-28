@@ -1,0 +1,35 @@
+# Baut aus jeder Markierung v1.2.3 die Setup-Datei und veröffentlicht sie als Release. Der Bot findet sie dort.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  setup:
+    runs-on: windows-latest
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pakete
+        run: |
+          pip install -r requirements.txt pyinstaller==6.22.3
+          choco install innosetup --no-progress -y
+      - name: Markierung und Versionsnummer vergleichen
+        shell: bash
+        run: test "$GITHUB_REF_NAME" = "v$(python -c 'from missionchief.version import VERSION; print(VERSION)')"
+      - name: Tests
+        run: python -m unittest discover -s tests -t .
+      - name: Setup bauen
+        run: python installer/build.py
+      - name: Veröffentlichen
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git log -1 --format=%B | grep -v '^Co-Authored-By' > notes.txt
+          gh release create "$GITHUB_REF_NAME" dist/Leitstelle-Autopilot-Setup-*.exe --title "Version ${GITHUB_REF_NAME#v}" --notes-file notes.txt
