@@ -5,7 +5,7 @@ from . import activity
 from .capacity import set_crew
 from . import no_crew, recall
 from .alliance_missions import share_places, spare_vehicles
-from .fleet import free_by_type, free_count, load_certain_patients, load_medical_types, load_mission_credits
+from .fleet import free_by_type, free_count, load_certain_patients, load_expected_doctors, load_medical_types, load_mission_credits
 from .mission import Mission, merge_by_type, translate_special
 from .shortage_tracker import ShortageTracker
 from .utils import BASE_URL, parse_vehicle_list, wait_for_page, wait_until
@@ -55,6 +55,12 @@ def needs_attention(mission):
     return True
 
 
+def can_complete(mission, free):
+    """True if the last alarm lacked vehicles and one of them is free by now, although the others still drive."""
+    return bool(free and mission.owed and not mission.alliance and mission.list_state == "yellow"
+                and any(free_count(free, ids) for ids, _ in mission.owed.values()))
+
+
 def list_needs(mission):
     """{label: (ids, amount)} from the 'Fehlende Fahrzeuge' text of the main page list."""
     text = "\n".join(line for line in mission.list_missing.splitlines() if "Fahrzeug" in line)
@@ -93,8 +99,9 @@ def select_due(missions, now, batch, free=None, credits=None):
     ones first, then the longest waiting. The alliance gets its share of the places. Hopeless ones are left out (see is_hopeless).
     Returns (due, skipped_hopeless).
     """
-    candidates = [m for m in missions if m.next_check <= now and needs_attention(m)]
-    due, skipped = [], []
+    ready = [m for m in missions if m.next_check <= now]
+    candidates = [m for m in ready if needs_attention(m)]
+    due, skipped = [m for m in ready if can_complete(m, free)], []
     for m in candidates:
         (skipped if is_hopeless(m, free) else due).append(m)
     credits = credits or {}
@@ -127,6 +134,7 @@ class MissionManager:
         self.help_alliance = True  # dashboard switch: also work on missions of alliance members
         self.spare = {}  # vehicles the alliance may get, see alliance_missions.py
         self.patients = {}  # mission type id -> certain patients, same source
+        self.doctors = {}  # mission type id -> doctors to expect, same source
         self.stats = {"opened": 0, "skipped_hopeless": 0}
 
     def build_missions(self):
@@ -199,6 +207,7 @@ class MissionManager:
             mission.medical = str(mission.type_id) in self.medical
             mission.spare = self.spare
             mission.certain_patients = self.patients.get(str(mission.type_id), 0)
+            mission.expected_doctors = self.doctors.get(str(mission.type_id), 0)
         for mission in skipped:  # still counts as a shortage, just not worth a page load
             if mission.list_missing:
                 mission.unmet = list_needs(mission)
@@ -257,6 +266,7 @@ class MissionManager:
                 self.credits = load_mission_credits(self.api)
                 self.medical = load_medical_types(self.api)
                 self.patients = load_certain_patients(self.api)
+                self.doctors = load_expected_doctors(self.api)
             except Exception as e:
                 print(f"Mission credits not readable: {e}")
                 self.credits = {}

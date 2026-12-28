@@ -46,6 +46,8 @@ SINGLE_VEHICLE_MISSIONS = {
 }
 
 MAX_FIRST_RTW = 10  # sent with the first alarm; more only when the patients ask
+MAX_FIRST_NEF = 5
+LNA_FROM, ORGL_FROM = 5, 10  # patients from which the game asks for these two
 # Seconds until a mission is looked at again, by result of the last check
 RECHECK_AFTER = {"sent": 20, "waiting": 30, "done": 90, "error": 60}
 
@@ -200,11 +202,14 @@ class Mission:
         self.red_since = None     # when the mission list first showed it red (for the dashboard)
         self.medical = False      # ambulance mission without other vehicles (from the game's mission data)
         self.certain_patients = 0  # patients this mission type has for sure (same source)
+        self.expected_doctors = 0  # emergency doctors to expect for them (same source)
         # {type ids: free vehicles in the game} when the last check could send nothing
         self.free_at_failure = {}
         self.failed_at = 0.0
         # {label: (ids, amount)} that could not be sent at the last check (for ShortageTracker)
         self.unmet = {}
+        # the part of the last alarm that found no free vehicle; sent as soon as one is free
+        self.owed = {}
 
     # ---------- page reading ----------
 
@@ -332,10 +337,11 @@ class Mission:
         at_scene = self._exists("mission_vehicle_at_mission") or self._exists("h2_vehicles_at_mission")
         print(f" --- {self.title} ({self.id}) driving={driving} at_scene={at_scene}")
 
-        # Never stack alerts while vehicles are still on their way
+        # Never stack alerts while vehicles are still on their way, only complete the last one
         if driving:
             self.unmet = {}  # vehicles are on their way; the next check shows what is still missing
-            return "waiting"
+            return self._send_owed()
+        self.owed = {}  # everybody arrived: the page itself says what is missing now
 
         single = next((v for k, v in SINGLE_VEHICLE_MISSIONS.items() if k in self.title.upper()), None)
         if single:
@@ -360,7 +366,8 @@ class Mission:
                 needs["RTW"] = max(needs.get("RTW", 0), self._patient_count())
             elif self.certain_patients and not any("Berg" in k for k in needs):  # mountain rescue brings them down
                 # the game shows them only once a vehicle is there; an ambulance sent then arrives much later
-                needs["RTW"] = max(needs.get("RTW", 0), min(self.certain_patients, MAX_FIRST_RTW))
+                for vehicle, amount in self._first_medical_needs().items():
+                    needs[vehicle] = max(needs.get(vehicle, 0), amount)
         elif not at_scene and self._patient_count() and "Bergrettungsfahrzeug" not in patients:
             # the ambulance left with one patient, the others only ask again once a vehicle is there
             needs = {"RTW": self._patient_count()}
@@ -394,10 +401,27 @@ class Mission:
         # capacity needs are sent too, but not counted as vehicle shortages (litres are no vehicles)
         return self._after_dispatch(wanted, dispatch(self.browser, {**possible, **extra}))
 
+    def _first_medical_needs(self):
+        """What the certain patients will ask for, known before the first vehicle is there."""
+        count = self.certain_patients
+        needs = {"RTW": min(count, MAX_FIRST_RTW), "NEF": min(self.expected_doctors, MAX_FIRST_NEF),
+                 "KdoW-LNA": int(count >= LNA_FROM), "KdoW-OrgL": int(count >= ORGL_FROM)}
+        return {vehicle: amount for vehicle, amount in needs.items() if amount}
+
+    def _send_owed(self):
+        """Sends what the last alarm could not get, while the others are still driving. 'sent' or 'waiting'."""
+        if not self.owed or self.alliance:
+            return "waiting"
+        print(f"   still owed: { {k: v for k, (_, v) in self.owed.items()} }")
+        status = self._after_dispatch(self.owed, dispatch(self.browser, self.owed))
+        self.unmet = {}  # not a shortage yet, the mission is being worked on
+        return "sent" if status == "sent" else "waiting"
+
     def _after_dispatch(self, wanted, sent):
         """Records what could not be sent (for the shortage statistics) and logs the alarm."""
         self.unmet = {label: (ids, amount - sent.get(label, 0)) for label, (ids, amount) in wanted.items()
                       if amount - sent.get(label, 0) > 0}
+        self.owed = dict(self.unmet)
         total = sum(sent.values())
         if total:
             self.alarmed = True

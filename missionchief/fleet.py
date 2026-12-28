@@ -52,6 +52,11 @@ def load_certain_patients(api, path=MISSION_TYPES_FILE, now=None):
     return _load_mission_types(api, path, now)["patients"]
 
 
+def load_expected_doctors(api, path=MISSION_TYPES_FILE, now=None):
+    """{mission_type_id (str): emergency doctors (NEF) to expect for the certain patients}"""
+    return _load_mission_types(api, path, now)["doctors"]
+
+
 def _load_mission_types(api, path, now):
     """/einsaetze.json is large, so the few values needed are cached for a day."""
     now = now or time.time()
@@ -59,7 +64,7 @@ def _load_mission_types(api, path, now):
         with open(path, "r", encoding="utf-8") as file:
             cached = json.load(file)
         if now - cached.get("fetched", 0) < MISSION_TYPES_MAX_AGE:
-            return {key: cached[key] for key in ("credits", "medical", "patients")}
+            return {key: cached[key] for key in ("credits", "medical", "patients", "doctors")}
     except (FileNotFoundError, ValueError, KeyError):
         pass
     missions = api.get_json("/einsaetze.json")
@@ -69,6 +74,9 @@ def _load_mission_types(api, path, now):
              "patients": {str(m["id"]): m["additional"]["possible_patient_min"] for m in missions
                           if (m.get("additional") or {}).get("possible_patient_min")
                           and not m["additional"].get("patient_at_end_of_mission")}}
+    chances = {str(m["id"]): (m.get("chances") or {}).get("nef") or 0 for m in missions}
+    types["doctors"] = {mid: round(count * chances[mid] / 100) for mid, count in types["patients"].items()
+                        if round(count * chances[mid] / 100)}
     with open(path, "w", encoding="utf-8") as file:
         json.dump({"fetched": now, **types}, file)
     return types

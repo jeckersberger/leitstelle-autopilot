@@ -378,6 +378,40 @@ class MissionDecisionTest(unittest.TestCase):
         self.assertEqual(status, "waiting")
         disp.assert_not_called()
 
+    def test_mass_casualty_gets_doctor_and_leaders_with_the_first_alarm(self):
+        m = self.make_mission("MASSENANFALL")
+        m.certain_patients, m.expected_doctors = 35, 7
+        _, disp = self.run_process(m)
+        wanted = {k: v[1] for k, v in disp.call_args[0][1].items()}
+        self.assertEqual(wanted, {"ELW 1": 1, "RTW": 10, "NEF": 5, "KdoW-LNA": 1, "KdoW-OrgL": 1})
+        m = self.make_mission("UNFALL")
+        m.certain_patients = 5
+        self.assertEqual(m._first_medical_needs(), {"RTW": 5, "KdoW-LNA": 1})
+        m.certain_patients = 4
+        self.assertEqual(m._first_medical_needs(), {"RTW": 4})
+
+    def test_partial_alarm_is_completed_while_the_others_drive(self):
+        m = self.make_mission("MASSENANFALL")
+        m.certain_patients = 4
+        self.run_process(m, sent={"ELW 1": 1, "RTW": 1})
+        self.assertEqual({k: v[1] for k, v in m.owed.items()}, {"RTW": 3})
+        m._exists = mock.Mock(return_value=True)  # driving
+        status, disp = self.run_process(m, sent={"RTW": 2})
+        self.assertEqual((status, disp.call_args[0][1]["RTW"][1], list(disp.call_args[0][1])), ("sent", 3, ["RTW"]))
+        self.run_process(m, sent={"RTW": 1})
+        status, disp = self.run_process(m)  # complete: nothing is sent twice
+        self.assertEqual((status, m.owed), ("waiting", {}))
+        disp.assert_not_called()
+
+    def test_yellow_mission_is_opened_only_when_an_owed_vehicle_is_free(self):
+        from missionchief import mission_manager as mm
+        m = self.make_mission("MASSENANFALL")
+        m.list_state, m.owed = "yellow", {"RTW": ([28], 3)}
+        self.assertEqual(mm.select_due([m], 10, 5, free={28: 2})[0], [m])
+        self.assertEqual(mm.select_due([m], 10, 5, free={28: 0})[0], [])
+        m.owed = {}
+        self.assertEqual(mm.select_due([m], 10, 5, free={28: 2})[0], [])
+
     def test_patients_left_behind_get_another_ambulance(self):
         m = self.make_mission("HAUTREAKTION")
         m.alarmed = True  # first ambulance already left with a patient
