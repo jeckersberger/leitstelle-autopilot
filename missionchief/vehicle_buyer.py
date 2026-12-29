@@ -10,6 +10,7 @@ handled by special_vehicles.py. Payment is always credits (never coins), the res
 import json
 import re
 import time
+from collections import Counter
 
 from . import activity
 from .paths import RUNTIME_DIR
@@ -29,6 +30,17 @@ _ASSIGN_RE = re.compile(r'href="(/vehicles/\d+/zuweisungDo/\d+)"')
 # button of people already bound to this vehicle; its link has the same address but removes them again
 BOUND = "btn-assigned"
 BOUND_ELSEWHERE = "btn-warning"  # people bound to another vehicle; clicking would take them away from there
+
+
+def _courses(vehicle_type):
+    return {c for by_course in (vehicle_type.get("staff", {}).get("training") or {}).values() for c in by_course}
+
+
+def trained_seats(vehicle_type):
+    """People on board that need the course: the whole crew or only some of them."""
+    staff = vehicle_type.get("staff", {})
+    specs = [spec for by_course in (staff.get("training") or {}).values() for spec in by_course.values()]
+    return max((staff.get("max") or 0 if spec.get("all") else spec.get("min") or 0 for spec in specs), default=0)
 
 
 def buy_link(page, type_id):
@@ -99,12 +111,23 @@ class VehicleBuyer:
         return sum(1 for e in self.recent if e["type"] == type_id)
 
     def _crew(self, type_id):
+        if self._tow_types(type_id):
+            return 0  # the crew sits in the towing vehicle
         staff = self.types.get(type_id, {}).get("staff", {})
         return staff.get("max") or staff.get("min") or 1
 
+    def _tow_types(self, type_id):
+        """For a trailer whose people need a course: the towing vehicles whose whole crew has it (e.g. GW-TeSi)."""
+        t = self.types.get(type_id, {})
+        wanted = _courses(t)
+        if not t.get("isTrailer") or not wanted:
+            return []
+        return [i for i in t.get("tractiveVehicles") or [] if i in self.types and _courses(self.types[i]) == wanted
+                and trained_seats(self.types[i]) == self.types[i]["staff"].get("max")]
+
     def buyable(self, type_id):
         t = self.types.get(type_id)
-        return bool(t) and not t.get("staff", {}).get("training") and (t.get("credits") or 0) > 0
+        return bool(t) and (t.get("credits") or 0) > 0 and bool(not t.get("staff", {}).get("training") or self._tow_types(type_id))
 
     def wanted(self, demand):
         """[(type_id, caption, count)] still missing after recent purchases, biggest first."""
@@ -128,6 +151,11 @@ class VehicleBuyer:
             if v["vehicle_type"] == type_id and v["building_id"] in kind_of:
                 by_kind[kind_of[v["building_id"]]] = by_kind.get(kind_of[v["building_id"]], 0) + 1
         area = main_area(buildings)
+        tow = self._tow_types(type_id)
+        if tow:  # one trailer per towing vehicle
+            allowed_ids = Counter(v["building_id"] for v in vehicles if v["vehicle_type"] in tow and not v.get("planned"))
+            allowed_ids.subtract(v["building_id"] for v in vehicles if v["vehicle_type"] == type_id)
+            buildings = [b for b in buildings if allowed_ids[b["id"]] > 0]
         candidates = [b for b in buildings
                       if b["building_type"] in allowed and b.get("enabled", True) and free.get(b["id"], 0) >= crew
                       and area.contains(b["latitude"], b["longitude"])]
@@ -175,7 +203,7 @@ class VehicleBuyer:
                     bought.append((sid, type_id))
                     if not self.manager.dry_run:
                         self.recent.append({"ts": time.time(), "type": type_id, "building": sid})
-                    if self.manager.dry_run:
+                    if self.manager.dry_run or not crew:
                         break  # a plan does not fill the slot, so the page would offer it again
                 if count <= 0 or len(bought) >= MAX_PURCHASES_PER_RUN:
                     break
@@ -205,6 +233,10 @@ class VehicleBuyer:
                 if not self.types.get(v["vehicle_type"], {}).get("staff", {}).get("max"):
                     continue  # trailers have no seats
                 seats = self._crew(v["vehicle_type"])
-                on_board = self.assign_crew(v["id"], seats, (courses or {}).get(v["vehicle_type"]))
+                course = (courses or {}).get(v["vehicle_type"])
+                trained = trained_seats(self.types[v["vehicle_type"]]) if course else 0
+                on_board = self.assign_crew(v["id"], trained or seats, course)
+                if trained and trained < seats:  # the others need no course
+                    on_board = self.assign_crew(v["id"], seats)
                 kind = "purchase" if on_board >= seats else "error"
                 activity.log(kind, f"Besatzung {v.get('caption') or v['id']}: {on_board}/{seats}", vehicle=v["id"])

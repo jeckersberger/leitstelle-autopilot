@@ -12,7 +12,8 @@ Hospitals have no staff, so nothing has to be hired or trained.
 """
 import time
 
-from . import activity, placement
+from . import placement
+from .error_status import step
 from .station_builder import building_price
 from .station_upgrades import DAY, MAX_PAGES, StationUpgrades, extension_offer, level_offer, _extensions, _under_construction
 
@@ -133,11 +134,9 @@ class HospitalUpgrades:
         last = {e["hospital"]: e["ts"] for e in self.builder.builds if "hospital" in e}
         steps = {"beds": lambda: self.add_beds(free, own), "department": lambda: self.add_department(free),
                  "new": lambda: self.build_new(buildings, inside, own)}
-        try:
+        with step("Ausbau der Krankenhäuser"):
             for kind in sorted(steps, key=lambda k: last.get(k, 0)):
                 done = steps[kind]()
                 if done is not None:
                     return done
-        except Exception as e:
-            activity.log("error", f"Ausbau der Krankenhäuser fehlgeschlagen: {e}")
         return False

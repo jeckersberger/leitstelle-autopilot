@@ -10,6 +10,7 @@ are paid for it.
 What is missing there does not count as a shortage (nothing is bought for it).
 """
 import math
+import re
 import threading
 from collections import Counter
 
@@ -94,6 +95,24 @@ def free_helicopters(free):
 def wants_to_join(mission):
     """True for a mission of the alliance the player has no vehicle at, unless it only begins later."""
     return mission.alliance and mission.may_join and not mission.joined and not planned.can_wait(mission)
+
+
+def can_give(needs, spare):
+    """True if at least one vehicle for the needs {label: (ids, amount[, weight])} may be given away now."""
+    return any(spare.limit(type_id, ids) and (not weight or weight[0](type_id, None) > 0)
+               for ids, _, *weight in needs.values() for type_id in ids)
+
+
+def nearly_done_first(mission):
+    """
+    Sort key: first where the player has no part yet, then the ones that lack the fewest vehicles, so that they
+    get finished. Where the last try sent nothing comes last, longest waiting first: nobody blocks the others.
+    """
+    if wants_to_join(mission):
+        return 0, 0
+    if mission.last_status == "error":
+        return 2, mission.next_check
+    return 1, sum(int(n) for n in re.findall(r"\b\d+(?=\s)", mission.list_missing.split("Uns fehlt")[0]))
 
 
 def share_places(due, batch):

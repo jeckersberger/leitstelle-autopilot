@@ -21,6 +21,9 @@ class LaunchTest(unittest.TestCase):
                                       show_open_window=mock.Mock(return_value=False))
         patcher.start()
         self.addCleanup(patcher.stop)
+        one = mock.patch.multiple(launcher.accounts, port=lambda n: 9999, sweep=mock.Mock(), slots=lambda: [1], to_start=lambda: [1])
+        one.start()
+        self.addCleanup(one.stop)
 
     def launch(self, *running):
         with mock.patch.object(launcher, "is_running", side_effect=running):

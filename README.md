@@ -7,14 +7,14 @@ Automatisiert [leitstellenspiel.de](https://www.leitstellenspiel.de) mit Seleniu
 - **Geplante Einsätze** – Fahrzeuge fahren erst eine halbe Stunde vor Beginn los und sind bis dahin für andere Einsätze frei
 - **Sprechwünsche** – Patienten ins Krankenhaus, Gefangene in die Zelle
 - **Event-Objekte** einsammeln (z. B. saisonale Sonderobjekte)
-- **Fahrzeugmangel messen** – wie viele Fahrzeuge einer Art gleichzeitig gefehlt haben
+- **Fahrzeugmangel messen** – wie viele Fahrzeuge einer Art gleichzeitig gefehlt haben. Bei Event- und Verbandseinsätzen zählt nur, was dir für einen einzelnen solchen Einsatz fehlt, und nur, wenn mindestens zwei es brauchen
 - **Ausbildung & Ausbau** – Lehrgänge für fehlendes Fachpersonal, Klassenräume/Schulen nach Bedarf, Personalwerbung; Neubauten nur rund um den eigenen Kern
 - **Neue Wachen** – an echten Standorten rund um das eigene Gebiet, mit Tageslimit und Credit-Reserve, nie mit Coins
 - **Krankenhäuser** – mehr Betten für volle Häuser und fehlende Fachrichtungen, höchstens drei Ausbauten am Tag; sind alle voll ausgebaut und belegt, höchstens ein neues pro Woche
 - **Verbandseinsätze** – ein fester Anteil (jeder dritte Platz pro Durchlauf, bis zu 10 % jeder Fahrzeugart) hilft immer im Verband, dazu alles, was eigene Einsätze nach den letzten drei Tagen nicht brauchen. Was andere Spieler schon hingeschickt haben, wird angerechnet. Jeder Verbandseinsatz bekommt mindestens ein Fahrzeug (im Zweifel ein LF), denn nur wer beteiligt ist, verdient mit; von selten gebrauchten Fahrzeugen bleiben nur so viele zurück, wie eigene Einsätze zuletzt wirklich brauchten (Schalter im Dashboard)
 - **Im Verband teilen** – per Schalter im Dashboard
 - **Selbstheilung** – meldet sich nach Browserabsturz, Abmeldung oder Verbindungsverlust neu an
-- **Neues im Spiel** – was der Bot nicht kennt (Fahrzeuge, Personal, Material, Patientenwünsche, Gebäude, Erweiterungen), steht als Fehler im Dashboard. Fehler lassen sich dort kopieren oder direkt auf GitHub melden
+- **Neues im Spiel** – was der Bot nicht kennt (Fahrzeuge, Personal, Material, Patientenwünsche, Gebäude, Erweiterungen), steht als Fehler im Dashboard. Fehler lassen sich dort kopieren oder direkt auf GitHub melden; der Bot prüft selbst, ob sie nach einem Update behoben sind
 - **Updates** – prüft beim Start und dann einmal am Tag GitHub; ein Klick im Dashboard installiert die neue Version und startet den Bot neu. Bei einer neuen Versionsnummer erscheint eine Windows-Benachrichtigung
 - **Live-Dashboard** – öffnet sich beim Start unter <http://127.0.0.1:8765/>
 
@@ -88,6 +88,19 @@ Nur das Dashboard (zeigt die letzten Läufe, ohne Bot):
 python -m missionchief.dashboard
 ```
 
+## Mehrere Accounts
+
+Bis zu 3 Accounts können gleichzeitig laufen. Oben im Dashboard legst du mit „Account hinzufügen“ einen weiteren an und
+wechselst mit einem Klick zwischen ihnen. Jeder Account hat einen eigenen Bot mit eigenen Zugangsdaten, Schaltern, Baugebiet
+und Statistik. Ein neuer Account plant den Ausbau zuerst nur, bis du „Ausbau nur planen“ ausschaltest.
+
+- „Bot beenden“ beendet nur den angezeigten Account, „Alle Bots beenden“ alle. „Account entfernen“ löscht Zugangsdaten und
+  Verlauf eines weiteren Accounts von diesem PC.
+- Jeder Account braucht eigene Browser, also etwa 1 bis 2 GB Arbeitsspeicher. Weitere Accounts starten mit 2 statt 3 Browsern
+  (`parallel_browsers`).
+- Die Daten der weiteren Accounts liegen in `accounts/2` und `accounts/3`, neben `config` und `runtime` des ersten.
+- Lies vorher in den Regeln des Spiels nach, ob mehrere Accounts erlaubt sind.
+
 ## Wichtige Einstellungen (`config/config.ini`)
 
 | Schlüssel | Bedeutung |
@@ -129,6 +142,7 @@ missionchief/
   mission_info.py        Einsatzanforderungen aus der Hilfe-Seite
   sprechwunsch.py        Sprechwünsche (Status 5)
   shortage_tracker.py    gemessener Fahrzeugmangel
+  alliance_needs.py      Fahrzeugarten, die für Event- und Verbandseinsätze fehlen
   training_manager.py    Lehrgänge, Klassenräume, Schulen, Personalwerbung
   special_vehicles.py    Sonderfahrzeuge: erst Besatzung ausbilden, dann kaufen
   vehicle_buyer.py       Fahrzeugkauf nach gemessenem Mangel, nur mit freier Besatzung
@@ -148,6 +162,7 @@ missionchief/
   releases.py            Updates der installierten Anwendung
   notify.py, version.py  Windows-Benachrichtigung, Versionsnummer
   account.py             Zugangsdaten, Anmeldung über das Dashboard
+  accounts.py            mehrere Accounts: Ordner, Ports, Starten und Beenden
   launcher.py            Start als Anwendung, Fenster, Desktop-Symbol
   control.py             Schalter des Dashboards
   game_api.py            JSON-Schnittstellen des Spiels im eingeloggten Browser

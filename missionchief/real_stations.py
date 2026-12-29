@@ -13,10 +13,12 @@ import urllib.parse
 import urllib.request
 
 from . import activity, placement
+from .error_status import succeeded
 from .paths import REAL_STATIONS_FILE
 
 SERVERS = ("https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter")
 CLIENT = "osm-station-lookup/1.0"
+STEP = "Echte Wachenstandorte"  # name for error_status.py
 TILE = 0.5                # degrees
 MAX_AGE = 60 * 86400      # seconds; then a tile is fetched again, new stations appear now and then
 TIMEOUT = 60              # seconds per request
@@ -151,8 +153,9 @@ def load(buildings, path=None, reach=None, core=None):
         except (OSError, ValueError) as e:
             if tile in known:
                 continue  # an old list is good enough
-            activity.log("error", f"Echte Wachenstandorte noch nicht geladen, neue Wachen warten: {e}")
+            activity.log("error", f"Echte Wachenstandorte noch nicht geladen, neue Wachen warten: {e}", step=STEP)
             return None
         known[tile] = {"ts": time.time(), "version": QUERY_VERSION, "stations": stations}
         path.write_text(json.dumps(known, ensure_ascii=False), encoding="utf-8")
+    succeeded(STEP)
     return _merge([known[tile] for tile in wanted])

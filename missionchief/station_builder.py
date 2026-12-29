@@ -17,6 +17,7 @@ import re
 import time
 
 from . import activity, build_zone, placement, real_stations
+from .error_status import step
 from .paths import RUNTIME_DIR
 from .vehicle_buyer import buy_link, free_personnel
 
@@ -123,8 +124,12 @@ class StationBuilder:
     # ---------- extensions ----------
 
     def extend_for(self, type_ids, buildings):
-        """One extension per vehicle type that has no free slot; waits until the last one is finished."""
+        """
+        One extension per vehicle type that has no free slot; waits until the last one is finished. Types that
+        need the same extension share it.
+        """
         area = placement.main_area(buildings)
+        running = {e["name"]: e for e in self.builds if "extension_for" in e and e.get("name") and time.time() < e["ready"]}
         for type_id in dict.fromkeys(type_ids):
             if any(e.get("extension_for") == type_id and time.time() < e["ready"] for e in self.builds):
                 continue
@@ -138,11 +143,16 @@ class StationBuilder:
                 if not offers:
                     continue
                 offer = min(offers, key=lambda o: o["price"])
+                if offer["name"] in running:
+                    same = running[offer["name"]]
+                    self._remember(extension_for=type_id, name=offer["name"], building=same["building"], ready=same["ready"])
+                    break
                 if self.manager._can_spend(offer["price"]) and self.manager._act(
                         "extension", f"Ausbau {offer['name']} in {host['caption']} gebaut (Stellplatz für {vehicle['caption']})",
                         offer["link"], cost=offer["price"], building=host["id"], vehicle_type=type_id):
-                    self._remember(extension_for=type_id, building=host["id"],
-                                   ready=time.time() + (offer["days"] + EXTENSION_SPARE_DAYS) * DAY)
+                    running[offer["name"]] = {"building": host["id"],
+                                              "ready": time.time() + (offer["days"] + EXTENSION_SPARE_DAYS) * DAY}
+                    self._remember(extension_for=type_id, name=offer["name"], **running[offer["name"]])
                 break
 
     def extension_vehicles(self, vehicles):
@@ -291,10 +301,8 @@ class StationBuilder:
 
     def run(self, no_slot, buildings, vehicles, special=None):
         """All building steps of one run; an error in one step does not stop the others."""
-        for step in (lambda: self.extend_for(no_slot, buildings), lambda: self.equip(buildings, vehicles, special),
+        for number, action in enumerate((lambda: self.extend_for(no_slot, buildings), lambda: self.equip(buildings, vehicles, special),
                      lambda: self.build_special(buildings),
-                     lambda: self.build_stations(self.api.buildings()), self.hire_for_new):
-            try:
-                step()
-            except Exception as e:
-                activity.log("error", f"Wachenausbau fehlgeschlagen: {e}")
+                     lambda: self.build_stations(self.api.buildings()), self.hire_for_new)):
+            with step(f"Wachenausbau {number}", "Wachenausbau"):
+                action()

@@ -12,6 +12,7 @@ import re
 import time
 
 from . import activity, area_map, balance, build_zone, placement, vehicle_data
+from .alliance_needs import with_own
 from .classroom_fill import ClassroomFill
 from .fleet import unserved_demand
 from .hospital_upgrades import HospitalUpgrades
@@ -20,6 +21,7 @@ from .special_vehicles import SpecialVehicles
 from .station_builder import StationBuilder
 from .station_upgrades import StationUpgrades
 from .staff import load_staff, usable_people
+from .error_status import step
 from .vehicle_buyer import VehicleBuyer
 
 PENDING_FILE = TRAININGS_PENDING_FILE
@@ -99,9 +101,11 @@ def crew_needed(building_vehicles, vehicle_types):
 
 class TrainingManager:
     """Runs training and expansion; also the one place where credits are spent (_can_spend, _act)."""
-    def __init__(self, api, shortages, reserve=1_000_000, dry_run=True, vehicle_types=None):
+    def __init__(self, api, shortages, reserve=1_000_000, dry_run=True, vehicle_types=None,
+                 alliance_needs=None):
         self.api = api
         self.shortages = shortages
+        self.alliance_needs = alliance_needs  # None = buy for own missions only
         self.reserve = reserve
         self.budget = float("inf")  # what may still be spent today, read at the start of a run
         self.dry_run = dry_run
@@ -148,10 +152,15 @@ class TrainingManager:
             self.budget -= cost
             activity.log(kind, message, cost=cost, **data)
         else:
-            activity.log("error", f"{message} fehlgeschlagen (HTTP {response['status']})", **data)
+            activity.log("error", f"{message} fehlgeschlagen (HTTP {response['status']})", action=kind, **data)
         return ok
 
     # ---------- demand ----------
+
+    def purchase_demand(self, vehicles):
+        """What to buy: own shortages without idle kinds, then kinds no alliance mission can be finished without."""
+        own = unserved_demand(self.shortages.demand(), vehicles)
+        return with_own(own, self.alliance_needs.demand()) if self.alliance_needs else own
 
     def training_demand(self, buildings, vehicles):
         """
@@ -345,10 +354,8 @@ class TrainingManager:
         schools = [b for b in buildings if b["building_type"] in SCHOOL_TYPES]
 
         special = SpecialVehicles(self, self.vehicle_types)
-        try:
-            special.plan(unserved_demand(self.shortages.demand(), vehicles), buildings, vehicles)
-        except Exception as e:
-            activity.log("error", f"Planung Sonderfahrzeuge fehlgeschlagen: {e}")
+        with step("Planung Sonderfahrzeuge"):
+            special.plan(self.purchase_demand(vehicles), buildings, vehicles)
         builder = StationBuilder(self, self.vehicle_types)
         plans = special.virtual_vehicles()
         with_plans = vehicles + plans + builder.extension_vehicles(vehicles + plans)
@@ -363,25 +370,17 @@ class TrainingManager:
         rooms_short = self.start_courses(demand, schools)
         if rooms_short:
             self.add_capacity(rooms_short, schools, buildings)
-        try:
+        with step("Freie Klassenräume füllen"):
             ClassroomFill(self).run(buildings, with_plans, schools)
-        except Exception as e:
-            activity.log("error", f"Freie Klassenräume füllen fehlgeschlagen: {e}")
         self.hire(buildings, with_plans)
-        try:
+        with step("Besatzung zuweisen"):
             special.crew_parked(vehicles)
-        except Exception as e:
-            activity.log("error", f"Besatzung zuweisen fehlgeschlagen: {e}")
-        try:
-            special.buy_ready(buildings, vehicles)
-        except Exception as e:
-            activity.log("error", f"Kauf Sonderfahrzeuge fehlgeschlagen: {e}")
-        try:  # vehicles for the measured shortages, only where the crew is already there
+        with step("Kauf Sonderfahrzeuge"):
+            special.buy_ready(buildings, vehicles, self.alliance_needs.demand() if self.alliance_needs else {})
+        with step("Fahrzeugkauf"):  # vehicles for the measured shortages, only where the crew is already there
             buyer = VehicleBuyer(self, self.vehicle_types)
-            buyer.run(unserved_demand(self.shortages.demand(), vehicles), buildings, with_plans)
+            buyer.run(self.purchase_demand(vehicles), buildings, with_plans)
             special.no_slot += buyer.no_slot
-        except Exception as e:
-            activity.log("error", f"Fahrzeugkauf fehlgeschlagen: {e}")
         builder.run(special.no_slot, buildings, vehicles, special)
         buildings = self.api.buildings()
         area_map.save(buildings)

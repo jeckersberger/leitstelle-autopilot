@@ -84,6 +84,8 @@ class VehicleManager:
                   "Boote": [70, 66, 71],
                   "Bahnrettungsfahrzeug": [162, 163, 164],    # RW-Schiene, HLF Schiene, AB-Schiene
                   "Bahnrettungsfahrzeuge": [162, 163, 164],
+                  "TLF-W": [187, 188],                    # TLF 3000 W, TLF 5000 W
+                  "MTW FGr K": [148],                     # the type itself is called "MTW-FGr K"
                   "R": [43]}.get(vehiclename)             # rest of "Radlader (BRmG R)" from the help page
         if id is None:
             id = self.tryNameTable(vehiclename)

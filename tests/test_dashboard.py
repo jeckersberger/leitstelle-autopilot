@@ -126,8 +126,38 @@ class ControlTest(unittest.TestCase):
         self.addCleanup(control.stop_requested.clear)
         self.assertEqual(self.post({}, self.own(Origin="https://evil.example"), "/api/stop")[0], 403)
         self.assertFalse(control.stop_requested.is_set())
-        self.assertEqual(self.post({}, self.own(), "/api/stop")[0], 200)
+        with unittest.mock.patch.object(dashboard, "accounts") as accounts:
+            accounts.slots.return_value = [1, 2]
+            self.assertEqual(self.post({"reason": "update"}, self.own(), "/api/stop")[0], 200)
+            accounts.ended.assert_not_called()
+            self.assertEqual(self.post({}, self.own(), "/api/stop")[0], 200)
+            accounts.ended.assert_called_once_with(1)
+            self.assertEqual(self.post({"all": True}, self.own(), "/api/stop")[0], 200)
+            accounts.request_stop.assert_called_once_with(2, "all")
+            accounts.mark_removed.side_effect = ValueError("nicht der erste")
+            control.stop_requested.clear()
+            self.assertEqual(self.post({"remove": True}, self.own(), "/api/stop")[0], 400)
+            self.assertFalse(control.stop_requested.is_set())
+            self.assertEqual(self.post({}, self.own(), "/api/stop")[0], 200)
         self.assertTrue(control.stop_requested.is_set())
+
+    def test_accounts(self):
+        def ask(body, **extra):
+            return self.post(body, self.own(**extra), "/api/accounts")
+
+        with unittest.mock.patch.object(dashboard, "accounts") as accounts, \
+                unittest.mock.patch.object(dashboard.launcher, "start_bot") as start:
+            accounts.create.return_value, accounts.port.return_value = 2, 8766
+            accounts.slots.return_value, accounts.active.return_value = [1, 2], False
+            self.assertEqual(ask({"action": "add"}, Origin="https://evil.example")[0], 403)
+            accounts.create.assert_not_called()
+            self.assertEqual(json.loads(ask({"action": "add"})[1]), {"n": 2, "port": 8766})
+            start.assert_called_once_with(2)
+            for bad in ({"action": "start", "n": 7}, {"action": "start", "n": "2"}, {"action": "start", "n": True}, {"action": "x"}):
+                self.assertEqual(ask(bad)[0], 400)
+            accounts.active.return_value = True  # runs already
+            self.assertEqual(ask({"action": "start", "n": 2})[0], 200)
+            start.assert_called_once()
 
     def test_foreign_websites_and_bad_values_are_rejected(self):
         control.update({"paused": False})

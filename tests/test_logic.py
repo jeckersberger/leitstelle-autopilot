@@ -597,7 +597,8 @@ class MissionDecisionTest(unittest.TestCase):
     def test_transfer_whose_vehicle_never_left_is_alarmed_again(self):
         m = self.make_mission("INTENSIVVERLEGUNG (NEUROLOGIE)")
         m.alarmed, m.list_state = True, "red"
-        self.assertEqual(self.run_process(m, sent={"ITW": 1})[0], "sent")
+        status, disp = self.run_process(m, sent={"ITW": 1})
+        self.assertEqual((status, disp.call_args[0][1]), ("sent", {"ITW": ([97, 193], 1)}))
         m.list_state = "yellow"
         self.assertEqual(self.run_process(m)[0], "done")
 

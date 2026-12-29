@@ -1,4 +1,4 @@
-// The filter "Fehler" of the log: copy errors or report them on GitHub.
+// The filter "Fehler" of the log: which errors are still there; copy them or report them on GitHub.
 "use strict";
 {
   let report = {errors: [], text: "", url: null};
@@ -25,13 +25,23 @@
   }
 
   window.errorList = () => report.errors;
-  window.errorActions = e => actions("Kopieren", e);
-  window.errorHead = () => {
-    const box = el("div", "errhead");
-    box.append(el("p", null, "Fehler der letzten 24 Stunden. E-Mail-Adressen und dein Windows-Name werden entfernt. Auf GitHub ist die Meldung öffentlich, du schickst sie dort selbst ab."));
-    if (report.errors.length > 1) box.append(actions("Alle kopieren", report));
+  const STATUS = {open: () => "Offen", unsure: () => "Noch nicht sicher: seit dem Update nicht mehr aufgetreten", fixed: e => `Behoben, geprüft mit Version ${e.fixed_in}`};
+  window.errorActions = e => {
+    const box = el("div"); box.append(el("div", "status " + e.status, STATUS[e.status](e)));
+    if (e.status !== "fixed") box.append(actions("Kopieren", e));
     return box;
   };
-  window.loadErrors = async () => { try { report = await get("/api/errors"); renderFeed(); } catch {} };
+  function renderCount() {
+    const count = s => report.errors.filter(e => e.status === s).length, open = count("open"), unsure = count("unsure");
+    $("fErrors").textContent = fmt(open); $("fErrors").className = open ? "down" : "";
+    $("fErrorNote").textContent = open ? "Details im Protokoll unter Fehler" : unsure ? `${fmt(unsure)} noch nicht sicher behoben` : "Alles läuft rund";
+  }
+  window.errorHead = () => {
+    const box = el("div", "errhead");
+    box.append(el("p", null, "Fehler der letzten 7 Tage. Der Bot prüft selbst, ob sie behoben sind. Beim Kopieren werden E-Mail-Adressen und dein Windows-Name entfernt. Auf GitHub ist die Meldung öffentlich, du schickst sie dort selbst ab."));
+    if (report.errors.filter(e => e.status !== "fixed").length > 1) box.append(actions("Alle offenen kopieren", report));
+    return box;
+  };
+  window.loadErrors = async () => { try { report = await get("/api/errors"); renderCount(); renderFeed(); } catch {} };
   loadErrors();
 }

@@ -188,6 +188,8 @@ debug.log
 # local credentials (template: config/config.example.ini)
 config/config.ini
 config/config.tmp
+# further accounts, with their credentials
+/accounts/
 
 ### missionchief
 # written while the bot runs (activity log, dashboard state, shortages, running courses)

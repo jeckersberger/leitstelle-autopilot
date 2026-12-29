@@ -19,6 +19,7 @@ RESCUE_CREW = [150, 60]        # GW-Bergrettung, GW-San: asked for at searches i
 HORSES = 134                  # Pferdetransporter klein: at least two riders on board
 ELW_2 = 34                    # its whole crew has the course "Einsatzleiter 2"
 DEKON_P = 53                  # brings its six trained people
+GW_HAZMAT = 27                # its whole crew has the course "GW-Gefahrgut"
 CREW_CARRIERS = {9, 36}  # LF 16-TS, MTW: bring firefighters although they have no water tank
 
 _crew_lock = threading.Lock()
@@ -115,6 +116,8 @@ class CapacityNeeds:
         add_people("Einsatzleiter", r"(\d[\d.]*)x?\s*Einsatzleiter 2", lambda n: [ELW_2])
         if not re.search(r"Fehlende Fahrzeuge:[^:]*Dekon-P", text):  # else that vehicle brings them already
             add_people("Dekon-P-Personal", r"(\d[\d.]*)x?\s*(?:Person(?:en)? mit )?Dekon-P", lambda n: [DEKON_P])
+        if not re.search(r"Fehlende Fahrzeuge:[^:]*GW-Gefahrgut", text):
+            add_people("Gefahrgut-Personal", r"(\d[\d.]*)x?\s*(?:Person(?:en)? mit )?GW-Gefahrgut", lambda n: [GW_HAZMAT])
         match = re.search(r"(\d[\d.]*)x?\s*Reiterstaffel", personnel)
         if match:
             needs["Reiter"] = ([HORSES], _number(match.group(1)), lambda tid, vid: 2)
@@ -130,7 +133,7 @@ class CapacityNeeds:
 # labels whose amounts are litres or people, not a number of vehicles
 AMOUNT_LABELS = frozenset({"Wasser (l)", "Sonderlöschmittel (l)", "Pumpenleistung (l/min)", "Feuerwehrleute",
                            "Wasserretter", "Polizisten", "THW-Kräfte", "Rettungskräfte", "Reiter", "Einsatzleiter",
-                           "Dekon-P-Personal",
+                           "Dekon-P-Personal", "Gefahrgut-Personal",
                            "Betreuungshelfer", "Verpflegungshelfer"})
 
 _default = None

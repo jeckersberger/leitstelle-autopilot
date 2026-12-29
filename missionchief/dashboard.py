@@ -11,14 +11,16 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import account, activity, area_map, control, error_report, updater
+from . import account, accounts, activity, area_map, control, error_report, launcher, updater
 from .capacity import AMOUNT_LABELS
+from .paths import ACCOUNT
 from .placement import EXPAND_KM
 
 HTML_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web", "index.html")
 # further files of the page: address -> (file, type)
 ASSETS = {"/favicon.ico": ("bot.ico", "image/x-icon"), "/map.js": ("map.js", "text/javascript; charset=utf-8"),
-          "/errors.js": ("errors.js", "text/javascript; charset=utf-8")}
+          "/errors.js": ("errors.js", "text/javascript; charset=utf-8"),
+          "/accounts.js": ("accounts.js", "text/javascript; charset=utf-8")}
 SUMMARY_KINDS = ("alarm", "sprechwunsch", "event_item", "training", "classroom", "school",
                  "hire", "purchase", "reward", "plan", "error", "share", "station", "extension", "recall")
 BUILD_KINDS = ("station", "extension", "purchase", "school", "classroom", "training", "hire")
@@ -114,6 +116,10 @@ class Handler(BaseHTTPRequestHandler):
             self._json(error_report.view(activity.read_recent(activity.MAX_LINES_KEPT)))
         elif url.path == "/api/control":
             self._json(control.read())
+        elif url.path == "/api/accounts":
+            if self.headers.get("Origin"):
+                return self._send("forbidden", "text/plain", 403)
+            self._json(account.overview())
         elif url.path == "/api/update":
             self._json(updater.status())
         elif url.path == "/api/summary":
@@ -137,7 +143,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         """Switches, update button, login and stopping the bot; only accepted from the dashboard page itself."""
         path = urlparse(self.path).path
-        if path not in ("/api/control", "/api/update", "/api/login", "/api/stop"):
+        if path not in ("/api/control", "/api/update", "/api/login", "/api/stop", "/api/accounts"):
             return self._send("not found", "text/plain", 404)
         length = int(self.headers.get("Content-Length") or 0)
         # read first: Windows cuts the connection when an answer leaves unread data behind
@@ -153,9 +159,9 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/update":
                 return self._update(changes)
             if path == "/api/stop":
-                activity.log("info", "Dashboard: Bot wird beendet")
-                control.stop_requested.set()
-                return self._json({"stopping": True})
+                return self._stop(changes)
+            if path == "/api/accounts":
+                return self._accounts(changes)
             if path == "/api/login":
                 account.submit(changes.get("email"), changes.get("password"))
                 return self._json(account.status())
@@ -168,6 +174,39 @@ class Handler(BaseHTTPRequestHandler):
             f"Randzone {v} km breit" if k == "belt_km" else f"{SWITCH_NAMES[k]} {'an' if v else 'aus'}"
             for k, v in changes.items()))
         self._json(result)
+
+    def _stop(self, request):
+        """
+        {} ends this bot, {"all": true} the others too, {"remove": true} also deletes this account from the computer.
+        {"reason": ...} comes from another bot that ends all of them.
+        """
+        if request.get("remove"):
+            accounts.mark_removed(ACCOUNT)
+        elif request.get("all"):
+            for n in accounts.slots():
+                accounts.started(n)
+                if n != ACCOUNT and accounts.active(n):
+                    accounts.request_stop(n, "all")
+        elif "reason" not in request:
+            accounts.ended(ACCOUNT)
+        activity.log("info", "Bot wird für ein Update beendet" if request.get("reason") == "update" else "Dashboard: Bot wird beendet")
+        control.stop_requested.set()
+        self._json({"stopping": True})
+
+    def _accounts(self, request):
+        """{"action": "add"} sets up another account and starts its bot, {"action": "start", "n": 2} starts one again."""
+        if request.get("action") == "add":
+            n = accounts.create()
+        elif request.get("action") == "start" and type(request.get("n")) is int and request["n"] in accounts.slots():
+            n = request["n"]
+        else:
+            raise ValueError("unknown action")
+        if not accounts.active(n):
+            try:
+                launcher.start_bot(n)
+            except (OSError, launcher.StartError) as error:
+                raise ValueError(str(error))
+        self._json({"n": n, "port": accounts.port(n)})
 
     def _update(self, request):
         """{"action": "check"} asks GitHub, {"action": "install", "target": sha} installs that version."""

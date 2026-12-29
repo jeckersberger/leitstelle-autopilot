@@ -17,9 +17,24 @@ APP_DATA_DIR = Path(_LOCAL) / APP_NAME if _LOCAL else ROOT / "runtime"
 USER_DIR = APP_DATA_DIR if INSTALLED else ROOT  # what the bot and the player write
 
 DATA_DIR = ROOT / "data"             # master data, versioned
-RUNTIME_DIR = USER_DIR / "runtime"   # written while the bot runs, not versioned
 
-CONFIG_FILE = USER_DIR / "config" / "config.ini"
+ACCOUNT_VARIABLE = "BOT_ACCOUNT"     # which account this process works for, see accounts.py
+ACCOUNT = int(os.environ[ACCOUNT_VARIABLE]) if os.environ.get(ACCOUNT_VARIABLE) in ("2", "3") else 1
+
+
+def account_dir(n):
+    """Settings and running data of one account; the first one lies directly in USER_DIR."""
+    return USER_DIR if n == 1 else USER_DIR / "accounts" / str(n)
+
+
+def lock_file(n):
+    """In a shared folder, so an installed bot and one from the source never run together."""
+    return APP_DATA_DIR / ("bot.lock" if n == 1 else f"bot-{n}.lock")
+
+
+RUNTIME_DIR = account_dir(ACCOUNT) / "runtime"   # written while the bot runs, not versioned
+
+CONFIG_FILE = account_dir(ACCOUNT) / "config" / "config.ini"
 CONFIG_EXAMPLE_FILE = ROOT / "config" / "config.example.ini"
 SERVERS_FILE = ROOT / "config" / "server.ini"
 VEHICLES_FILE = DATA_DIR / "vehicles.json"
@@ -34,9 +49,12 @@ ZONE_FILE = RUNTIME_DIR / "zone.json"  # how far the building zone has grown
 LEARNED_MISSIONS_FILE = RUNTIME_DIR / "missions_learned.json"
 GAME_CATALOG_FILE = RUNTIME_DIR / "game_catalog.json"  # known kinds of buildings, see unknown.py
 OWN_USE_FILE = RUNTIME_DIR / "own_use.json"  # see own_use.py
+SOLVED_FILE = RUNTIME_DIR / "solved.json"  # signs that an error is gone, see error_status.py
 SHORTAGES_FILE = RUNTIME_DIR / "shortages.json"
+ALLIANCE_NEEDS_FILE = RUNTIME_DIR / "alliance_needs.json"  # see alliance_needs.py
 TRAININGS_PENDING_FILE = RUNTIME_DIR / "trainings_pending.json"
-LOCK_FILE = APP_DATA_DIR / "bot.lock"  # shared, so an installed bot and one from the source never run together
+LOCK_FILE = lock_file(ACCOUNT)
+NOTIFIED_FILE = USER_DIR / "runtime" / "update_notified.txt"  # shared: a new version is announced once, not per account
 
-for _folder in (RUNTIME_DIR, CONFIG_FILE.parent, APP_DATA_DIR):
+for _folder in (RUNTIME_DIR, CONFIG_FILE.parent, NOTIFIED_FILE.parent, APP_DATA_DIR):
     _folder.mkdir(parents=True, exist_ok=True)

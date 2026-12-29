@@ -14,8 +14,9 @@ import urllib.request
 import webbrowser
 from pathlib import Path
 
+from . import accounts
 from .account import load_config
-from .paths import APP_NAME, INSTALLED, ROOT, RUNTIME_DIR
+from .paths import ACCOUNT, ACCOUNT_VARIABLE, APP_NAME, INSTALLED, ROOT, RUNTIME_DIR, account_dir
 
 APP_FILE = ROOT / "Leitstelle.pyw"
 ICON_FILE = ROOT / "missionchief" / "web" / "bot.ico"
@@ -108,40 +109,64 @@ def open_window(url):
         webbrowser.open(url)
 
 
-def start_bot():
-    """Runs main.py with a hidden console (chromedriver would otherwise open one), output goes to bot.log."""
-    if LOG_FILE.exists():
-        os.replace(LOG_FILE, LOG_FILE.with_suffix(".old.log"))
+def log_file(n):
+    return LOG_FILE if n == ACCOUNT else account_dir(n) / "runtime" / LOG_FILE.name
+
+
+def start_bot(n=1):
+    """Runs main.py for account n with a hidden console (chromedriver would otherwise open one), output goes to bot.log."""
+    output = log_file(n)
+    try:
+        output.replace(output.with_suffix(".old.log"))
+    except FileNotFoundError:
+        pass
+    except PermissionError:
+        raise StartError(f"Account {n} wird gerade noch beendet. Bitte gleich noch einmal versuchen.")
     if INSTALLED:
         command = [sys.executable, "--bot"]
     else:
         python = Path(sys.executable).with_name("python.exe")
         command = [str(python if python.exists() else sys.executable), str(ROOT / "main.py")]
-    with open(LOG_FILE, "w", encoding="utf-8") as log:
+    with open(output, "w", encoding="utf-8") as log:
         return subprocess.Popen(
-            command, cwd=RUNTIME_DIR.parent,
+            command, cwd=account_dir(n),
             stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, creationflags=NO_WINDOW,
-            env={**os.environ, NO_BROWSER: "1", "PYTHONIOENCODING": "utf-8", "PYTHONUNBUFFERED": "1",
+            env={**os.environ, NO_BROWSER: "1", ACCOUNT_VARIABLE: str(n), "PYTHONIOENCODING": "utf-8", "PYTHONUNBUFFERED": "1",
                  "PYINSTALLER_RESET_ENVIRONMENT": "1"})
 
 
 def launch(sleep=time.sleep):
-    """Starts the bot if it is not running yet and shows its window. StartError if it does not come up."""
+    """
+    Starts the bots of all accounts if none is running yet and shows the window. StartError if the first of them
+    does not come up; the others can be seen (and started) in the window.
+    """
     if show_open_window():
         return
     config = load_config()["DEFAULT"]
     if not config.getboolean("dashboard", fallback=True):
         raise StartError("Das Dashboard ist in config/config.ini ausgeschaltet (dashboard = 0).")
-    url = f"http://127.0.0.1:{config.getint('dashboard_port', fallback=8765)}/"
-    wait_while_stopping(url, sleep)
-    if not is_running(url):
-        bot = start_bot()
+    accounts.sweep()
+    # asking a port nobody listens on takes two seconds, so the others are only asked if they seem to run
+    present = [n for n in accounts.slots() if n == 1 or accounts.active(n)]
+    for n in present:
+        wait_while_stopping(accounts.url(n), sleep)
+    running = next((n for n in present if is_running(accounts.url(n))), None)
+    url = accounts.url(running or 1)
+    if not running:
+        first, *others = accounts.to_start()
+        url, output = accounts.url(first), log_file(first)
+        bot = start_bot(first)
         deadline = time.monotonic() + START_TIMEOUT
         while not is_running(url):
             if bot.poll() is not None or time.monotonic() > deadline:
-                lines = LOG_FILE.read_text(encoding="utf-8", errors="replace").strip().splitlines()
+                lines = output.read_text(encoding="utf-8", errors="replace").strip().splitlines()
                 raise StartError("Der Bot ist nicht gestartet.\n\n" + "\n".join(lines[-4:]))
             sleep(0.5)
+        for n in others:
+            try:
+                start_bot(n)
+            except (OSError, StartError) as error:
+                print(f"Account {n} not started: {error}")
     open_window(url)
 
 

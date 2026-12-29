@@ -13,14 +13,13 @@ import threading
 import time
 
 from . import activity, notify, releases
-from .paths import INSTALLED, ROOT, RUNTIME_DIR
+from .paths import INSTALLED, NOTIFIED_FILE, ROOT
 from .version import VERSION
 
 REMOTE, BRANCH = "origin", "main"
 CHECK_INTERVAL = 24 * 3600  # besides the check at every start
 MAX_CHANGES_SHOWN = 20
 VERSION_FILE = "missionchief/version.py"
-NOTIFIED_FILE = RUNTIME_DIR / "update_notified.txt"  # the last version announced, so a restart stays quiet
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 _lock = threading.Lock()  # one git command sequence at a time

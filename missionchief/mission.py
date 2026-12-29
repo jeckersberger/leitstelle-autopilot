@@ -8,6 +8,7 @@ each entry is read again from the help page after MAX_AGE.
 import json
 import random
 import threading
+import re
 import time
 
 from selenium.common.exceptions import NoSuchElementException
@@ -36,10 +37,10 @@ DEFAULT_REQUIREMENTS = {"RTW": 1}
 # 'Gefangene sollen abtransportiert werden' -> one vehicle per prisoner (GefKw, else FuStW), see prisoners.py
 PRISONER_LABEL = "Gefangenentransport"
 
-# Missions that always need exactly one specific vehicle type
+# Missions that always need exactly one vehicle of these types; more are bought of the first one
 SINGLE_VEHICLE_MISSIONS = {
     "KRANKENTRANSPORT": ("KTW", [38]),
-    "INTENSIVVERLEGUNG": ("ITW", [97]),
+    "INTENSIVVERLEGUNG": ("ITW", [97, 193]),  # the helicopter ITH may replace the ITW
 }
 
 HANDOVER = "ÜBERGABEORT"  # mountain rescue brings the patient there, the ambulance has to come from us
@@ -129,6 +130,10 @@ def replace_requirements(title, requirements):
         history = load_history()
         history[title] = {"checked": time.time(), "needs": _without_patients(requirements)}
         save_history(history)
+
+
+# the page joins its lists without a line break: "1 GW-WaldbrandUns fehlt: 200 l. Wasser"
+_NEXT_LIST = re.compile(r"(?<=[^\n])(?=Fehlende Fahrzeuge:|Fehlendes Personal:|Uns fehlt:)")
 
 
 class Mission:
@@ -253,6 +258,7 @@ class Mission:
 
     def list_news(self, missing, patients):
         """Takes over the needs shown in the mission list; new ones are looked at soon instead of at the next check."""
+        missing = _NEXT_LIST.sub("\n", missing)
         changed = (missing, patients) != (self.list_missing, self.list_patients)
         self.list_missing, self.list_patients = missing, patients
         if changed and (missing or "benötigen" in patients):

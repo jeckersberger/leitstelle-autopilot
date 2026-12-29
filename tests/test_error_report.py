@@ -3,9 +3,10 @@ import os
 import tempfile
 import unittest
 import unittest.mock
+from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from missionchief import activity, error_report
+from missionchief import activity, error_report, error_status
 
 NOW = 1_000_000
 
@@ -19,7 +20,7 @@ class ErrorReportTest(unittest.TestCase):
         found = error_report.collect([
             error(10, "Sitzung beendet: weg - neuer Versuch in 60 s"), {"ts": NOW - 20, "kind": "alarm", "msg": "x"},
             error(30, "Sitzung beendet: weg - neuer Versuch in 30 s"), error(40, "TLF-W", mission="7"),
-            error(90000, "alt")], now=NOW)
+            error(90000, "alt")], hours=24, now=NOW)
         self.assertEqual([(e["n"], e["mission"]) for e in found], [(2, None), (1, "7")])
 
     def test_nothing_private(self):
@@ -39,6 +40,13 @@ class ErrorReportTest(unittest.TestCase):
         self.assertEqual(fields["title"], ["40 Fehlermeldungen"])
         self.assertIn("Strg+V", fields["body"][0])
 
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        patcher = unittest.mock.patch.object(error_status, "SOLVED_FILE", Path(folder.name) / "solved.json")
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     def test_no_errors(self):
         self.assertEqual(error_report.view([], now=NOW), {"errors": [], "text": "", "url": None})
 
@@ -51,7 +59,7 @@ class ErrorReportTest(unittest.TestCase):
                 entry = activity.log("error", f"Ausbau fehlgeschlagen: {e}")
                 self.assertNotIn("data", activity.log("info", "nur Info"))
             self.assertIn("test_error_report.py", entry["data"]["trace"])
-            self.assertNotIn("data", activity.log("error", "ohne Ausnahme"))
+            self.assertNotIn("trace", activity.log("error", "ohne Ausnahme")["data"])
 
 
 if __name__ == "__main__":

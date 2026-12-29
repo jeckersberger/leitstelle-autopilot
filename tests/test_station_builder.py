@@ -65,6 +65,18 @@ class BuilderTest(unittest.TestCase):
         self.builder().extend_for([109], thw)  # still being built
         self.manager._act.assert_called_once()
 
+    def test_types_that_need_the_same_extension_share_it(self):
+        offer = {"name": "Technik und Sicherheit", "price": 100000, "days": 7, "link": "/x"}
+        thw = [station(1, 9, 50), station(2, 9, 50)]
+        types = {**TYPES, 110: TYPES[109]}
+        with mock.patch.object(station_builder, "extensions_for", return_value=[offer]):
+            builder = StationBuilder(self.manager, types, path=Path(self.tmp.name) / "builds.json")
+            builder.extend_for([109, 110], thw)
+        self.manager._act.assert_called_once()
+        planned = builder.extension_vehicles([])
+        self.assertEqual([p["vehicle_type"] for p in planned], [109, 110])
+        self.assertEqual(len({p["building_id"] for p in planned}), 1)
+
     def test_crew_for_a_running_extension_is_planned_until_the_vehicle_is_there(self):
         builder = self.builder()
         builder.extend_for([109], [station(1, 9, 50)])

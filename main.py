@@ -14,13 +14,13 @@ from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.chrome.service import Service
 
-from missionchief import account, activity, area_map, balance, build_zone, control, dashboard, placement, unknown, updater, vehicle_data
+from missionchief import account, accounts, activity, area_map, balance, build_zone, control, dashboard, placement, unknown, updater, vehicle_data
 from missionchief.alliance_share import AllianceShare
 from missionchief.game_api import GameApi
-from missionchief.launcher import NO_BROWSER, is_running
+from missionchief.launcher import NO_BROWSER, is_running, start_bot
 from missionchief.mission import vehicle_manager
 from missionchief.mission_manager import MissionManager
-from missionchief.paths import ROOT, SERVERS_FILE
+from missionchief.paths import ACCOUNT, ROOT, SERVERS_FILE
 from missionchief.rewards import INTERVAL_SECONDS as REWARDS_INTERVAL, Rewards
 from missionchief.session import SessionLost, acquire_lock, check_browsers, is_logged_in, login, supervise
 from missionchief.sprechwunsch import Sprechwunsch
@@ -111,7 +111,7 @@ def main_loop(browser, pool, game_api, mission_manager):
     dry_run = control.read().get("dry_run", DRY_RUN)  # the dashboard switch beats the config
     activity.set_state(status="running", dry_run=dry_run, upgrade_bot=UPGRADE_BOT)
     activity.log("info", "Bot gestartet" + (" (Ausbau im Probelauf)" if UPGRADE_BOT and dry_run else ""))
-    training = TrainingManager(game_api, mission_manager.shortages,
+    training = TrainingManager(game_api, mission_manager.shortages, alliance_needs=mission_manager.alliance_needs,
                                reserve=CREDIT_RESERVE, dry_run=dry_run) if UPGRADE_BOT else None
     # give the shortage tracker a few cycles first; a restart does not trigger an extra run
     next_upgrade = max(time.time() + 120, TrainingManager.last_run() + UPGRADE_INTERVAL)
@@ -215,13 +215,14 @@ def run():
     lock = acquire_lock()  # two bots would alarm everything twice
     if not lock:
         raise SystemExit("Der Bot läuft schon.")
+    accounts.started(ACCOUNT)
     server = None
     if not DASHBOARD and not account.stored():
         raise SystemExit("Keine Zugangsdaten: in config/config.ini eintragen oder das Dashboard einschalten.")
     if DASHBOARD:
         activity.set_state(status="starting")
         open_page = config['DEFAULT'].getboolean('dashboard_open', fallback=True) and not os.environ.get(NO_BROWSER)
-        port = config['DEFAULT'].getint('dashboard_port', fallback=8765)
+        port = accounts.port(ACCOUNT)
         server = dashboard.start(port, open_browser=open_page)
         if not server and is_running(f"http://127.0.0.1:{port}/"):
             raise SystemExit("Der Bot läuft schon.")
@@ -237,8 +238,11 @@ def run():
         if server:
             server.shutdown()
             server.server_close()
+        others = accounts.stop_others(ACCOUNT, "update")  # they run from the same files
         if updater.finish():
             return
+        for n in others:
+            start_bot(n)
         raise SystemExit(subprocess.call([sys.executable, str(ROOT / "main.py")],
                                          env={**os.environ, NO_BROWSER: "1"}, stdout=sys.stdout, stderr=sys.stderr))
 

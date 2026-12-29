@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from missionchief import hospital_upgrades
+from missionchief import activity, hospital_upgrades
 from missionchief.hospital_upgrades import DEPARTMENTS, LARGE, HospitalUpgrades, is_full, next_department
 from missionchief.station_builder import StationBuilder
 from tests.test_station_builder import extension_row
@@ -79,7 +79,7 @@ class HospitalTest(unittest.TestCase):
         self.assertTrue(self.run_once([hospital(1, 0, names=())]))
         self.assertFalse((Path(self.tmp.name) / "builds.json").exists())
         self.manager.api.get_html.side_effect = OSError("weg")
-        with mock.patch.object(hospital_upgrades.activity, "log") as log:
+        with mock.patch.object(activity, "log") as log:
             self.assertFalse(self.run_once([hospital(1, 0, names=())]))
         self.assertEqual(log.call_args.args[0], "error")
 

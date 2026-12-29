@@ -10,10 +10,12 @@ import time
 import traceback
 
 from .paths import ACTIVITY_LOG_FILE, STATE_FILE
+from .version import VERSION
 
 LOG_FILE = str(ACTIVITY_LOG_FILE)
 STATE_FILE = str(STATE_FILE)
-MAX_LINES_KEPT = 20000
+MAX_LINES_KEPT = 60000  # a busy day has 25000
+MAX_ERRORS_KEPT = 200   # they stay longer than the rest
 MAX_TRACE = 3000  # characters, the end says most
 
 _lock = threading.Lock()
@@ -30,8 +32,10 @@ def log(kind, message, **data):
           'classroom', 'school', 'hire', 'purchase', 'reward', 'error', 'info'
     An error logged while an exception is handled also gets the place in the code, for the report (error_report.py).
     """
-    if kind == "error" and sys.exc_info()[0]:
-        data.setdefault("trace", traceback.format_exc()[-MAX_TRACE:])
+    if kind == "error":
+        data["version"] = VERSION
+        if sys.exc_info()[0]:
+            data.setdefault("trace", traceback.format_exc()[-MAX_TRACE:])
     entry = {"ts": time.time(), "kind": kind, "msg": message}
     if data:
         entry["data"] = data
@@ -72,7 +76,9 @@ def read_recent(limit=300):
         return []
     if len(lines) > MAX_LINES_KEPT:  # keep the file from growing forever
         with _lock, open(LOG_FILE, "w", encoding="utf-8") as file:
-            file.writelines(lines[-MAX_LINES_KEPT // 2:])
+            keep = MAX_LINES_KEPT // 2
+            errors = [line for line in lines[:-keep] if '"kind": "error"' in line]
+            file.writelines(errors[-MAX_ERRORS_KEPT:] + lines[-keep:])
     result = []
     for line in reversed(lines[-limit:]):
         try:

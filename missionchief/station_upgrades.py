@@ -10,7 +10,8 @@ Kinds take turns, so one long list (e.g. 20 SEG) does not hold up the others.
 import re
 import time
 
-from . import activity, placement
+from . import placement
+from .error_status import step
 from .station_builder import DAY, _DAYS_RE, _EXT_LINK_RE, _NAME_RE, _ROW_RE
 from .vehicle_buyer import buy_link, free_personnel
 
@@ -170,9 +171,7 @@ class StationUpgrades:
 
     def run(self, buildings, vehicles, special=None):
         """All upgrade steps of one run; an error in one step does not stop the others."""
-        for step in (lambda: self.outfit(buildings, vehicles, special), lambda: self.extend(buildings, vehicles),
-                     lambda: self.raise_level(buildings, vehicles)):
-            try:
-                step()
-            except Exception as e:
-                activity.log("error", f"Ausbau bestehender Wachen fehlgeschlagen: {e}")
+        for number, action in enumerate((lambda: self.outfit(buildings, vehicles, special), lambda: self.extend(buildings, vehicles),
+                     lambda: self.raise_level(buildings, vehicles))):
+            with step(f"Ausbau bestehender Wachen {number}", "Ausbau bestehender Wachen"):
+                action()

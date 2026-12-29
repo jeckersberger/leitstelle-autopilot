@@ -43,6 +43,16 @@ h1{font:700 26px/1 var(--display)}
 .switch[aria-checked="true"] .knob::after{transform:translateX(18px);background:var(--vest-ink)}
 .switch[disabled]{opacity:.45;cursor:not-allowed}
 
+.accounts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:20px}
+.accounts[hidden]{display:none}
+.account{display:grid;grid-template-columns:9px auto;gap:1px 9px;align-items:center;text-align:left;padding:9px 16px 9px 14px;border-radius:8px;background:var(--panel);color:var(--ink2);border:1px solid transparent}
+.account:hover{background:var(--raised)}
+.account[aria-current]{background:var(--raised);color:var(--ink);border-color:var(--vest)}
+.account i{width:9px;height:9px;border-radius:50%;background:var(--green)}
+.account.is-red i{background:var(--red)}.account.is-paused i,.account.is-login i{background:var(--yellow)}.account.is-off i{background:var(--ink3)}
+.account strong{font-weight:600}.account strong+span,.account em{grid-column:2;font-size:14px;color:var(--ink3)}
+.account em{font-style:normal;color:var(--ink2)}
+
 .notice{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:14px 20px;margin-bottom:20px;border-radius:8px;background:var(--vest);color:var(--vest-ink)}
 .notice.bad{background:#4a1a18;color:#ffe3e0}
 .notice div{flex:1 1 320px}
@@ -132,6 +142,7 @@ section{background:var(--panel);border-radius:10px;padding:20px 24px;min-width:0
 .ev b{font-weight:600;color:var(--vest)}
 .ev.fresh{animation:fresh 2s}
 .acts{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:4px;font-size:14px}
+.status{font-size:14px;color:var(--ink3)}.status.open{color:var(--red)}.status.fixed{color:var(--green)}
 .errhead{padding:4px 0 12px;border-bottom:1px solid var(--line);color:var(--ink3);font-size:14px}
 @keyframes fresh{from{background:#dcf04526}}
 .link{color:var(--ink2);text-decoration:underline;text-underline-offset:3px}
@@ -184,6 +195,7 @@ footer{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--ink3);font-size:14px
       <button class="switch" id="swHelp" role="switch" aria-checked="false" disabled title="Hilft bei Einsätzen anderer Verbandsmitglieder: immer mit bis zu 10 % deiner Fahrzeuge, mit mehr, wenn du sie gerade nicht brauchst."><span class="knob"></span>Verbandseinsätze</button>
     </div>
   </header>
+  <nav class="accounts" id="accounts" aria-label="Accounts" hidden></nav>
 
   <div class="notice" id="update" role="status" hidden>
     <div><strong id="updateTitle"></strong><ul id="updateChanges"></ul><p id="updateNote"></p></div>
@@ -212,7 +224,7 @@ footer{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--ink3);font-size:14px
     <div class="fig"><b id="fAlarms">–</b><span>Alarmierungen in 24 h</span><small id="fVehicles"></small></div>
     <div class="fig"><b id="fRadio">–</b><span>Sprechwünsche in 24 h</span><small id="fDone"></small></div>
     <div class="fig"><b id="fSpent">–</b><span>investiert in 24 h</span><small id="fBuilt"></small></div>
-    <div class="fig"><b id="fErrors">–</b><span>Fehler in 24 h</span><small id="fErrorNote"></small></div>
+    <div class="fig"><b id="fErrors">–</b><span>offene Fehler</span><small id="fErrorNote"></small></div>
   </div>
 
   <main>
@@ -232,7 +244,7 @@ footer{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--ink3);font-size:14px
     </div>
     <section class="feed"><h2>Was der Bot tut</h2><div class="chips" id="chips"></div><div class="list" id="feed" tabindex="0" aria-label="Protokoll"></div></section>
   </main>
-  <footer><span id="version"></span><button class="link" id="updateCheck">Nach Updates suchen</button><span id="accountName"></span><button class="link" id="accountChange" hidden>Konto wechseln</button><button class="link" id="stopBot" hidden>Bot beenden</button></footer>
+  <footer><span id="version"></span><button class="link" id="updateCheck">Nach Updates suchen</button><span id="accountName"></span><button class="link" id="accountChange" hidden>Konto wechseln</button><button class="link" id="accountRemove" hidden>Account entfernen</button><button class="link" id="stopBot" hidden>Bot beenden</button><button class="link" id="stopAll" hidden>Alle Bots beenden</button></footer>
 </div>
 
 <dialog id="login" aria-labelledby="loginTitle">
@@ -245,7 +257,7 @@ footer{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--ink3);font-size:14px
       <p id="loginError" role="alert" hidden></p>
       <button class="go" id="loginGo">Anmelden</button>
       <button type="button" class="link" id="loginCancel">Abbrechen</button>
-      <small>Die Zugangsdaten bleiben auf diesem PC. Sie stehen dort in der Datei config/config.ini und gehen nur an leitstellenspiel.de.</small>
+      <small>Die Zugangsdaten bleiben auf diesem PC. Sie stehen dort in der Datei config.ini und gehen nur an leitstellenspiel.de.</small>
     </form>
   </div>
 </dialog>
@@ -313,7 +325,7 @@ function renderState(s){
   $("creditsDelta").textContent = delta == null ? "" : `${delta >= 0 ? "+" : "−"}${fmt(Math.abs(delta))} seit Start`;
   $("creditsDelta").className = delta > 0 ? "up" : delta < 0 ? "down" : "";
   $("fDone").textContent = `${fmt(s.missions_finished)} Einsätze fertig seit Start`;
-  renderShortages(s.shortages_now || {}, s.shortages_demand || s.shortages_peak || {});
+  renderShortages(s.shortages_now || {}, s.shortages_demand || s.shortages_peak || {}, s.shortages_alliance || {});
   renderTraining(s.training_demand, s);
 }
 function renderWaiting(s, red, now){
@@ -335,13 +347,15 @@ function wire(id, key){ $(id).onclick = async () => {
   setTimeout(tick, 400); }; }
 wire("swPause","paused"); wire("swDry","dry_run"); wire("swShare","share_alliance"); wire("swHelp","alliance_missions");
 
-function renderShortages(now, demand){
+function renderShortages(now, demand, alliance){
   const box = $("short"), labels = Object.keys(demand).sort((a,b) => demand[b]-demand[a]).slice(0,6), max = Math.max(...labels.map(l => demand[l])); box.replaceChildren();
-  if (!labels.length) box.append(el("p","empty","Zurzeit fehlt nichts regelmäßig."));
+  const helping = Object.entries(alliance).slice(0,6);
+  if (!labels.length && !helping.length) box.append(el("p","empty","Zurzeit fehlt nichts regelmäßig."));
   for (const l of labels) {
     const row = el("div","need"), bar = el("i"), fill = el("b"); fill.style.width = demand[l]/max*100 + "%"; bar.append(fill);
     row.append(el("span",null,l), el("span",null,`${demand[l]} zu wenig` + (now[l] ? `, jetzt ${now[l]}` : "")), bar); box.append(row);
   }
+  if (helping.length) box.append(el("p","foot","Für Event- und Verbandseinsätze fehlen: " + helping.map(([l,n]) => need(l,n)).join(", ")));
 }
 function renderTraining(demand, s){
   const box = $("train"), keys = Object.keys(demand || {}).sort((a,b) => demand[b]-demand[a]).slice(0,6); box.replaceChildren();
@@ -359,8 +373,7 @@ function renderProfit(day){
 function renderSummary(sum){
   summary = sum; const c = sum.counts, bars = $("bars"), data = sum.alarms_per_hour, max = Math.max(1, ...data);
   $("fAlarms").textContent = fmt(c.alarm); $("fVehicles").textContent = `mindestens ${fmt(sum.vehicles_sent)} Fahrzeuge`;
-  $("fRadio").textContent = fmt(c.sprechwunsch); $("fErrors").textContent = fmt(c.error);
-  $("fErrorNote").textContent = c.error ? "Details im Protokoll unter Fehler" : "Alles läuft rund"; $("fErrors").className = c.error ? "down" : "";
+  $("fRadio").textContent = fmt(c.sprechwunsch);
   renderProfit(sum.today);
   $("fSpent").textContent = fmt(sum.spent); $("fBuilt").textContent = `${fmt(c.station)} neue Wachen, ${fmt(c.purchase)} Fahrzeuge`;
   const tip = el("div","tip"); tip.hidden = true; bars.replaceChildren(tip);
@@ -395,13 +408,13 @@ function grouped(entries){
 }
 function renderFeed(){
   const errors = filter === "Fehler" ? window.errorList?.() || [] : null, source = errors || feedCache;
-  const key = filter + (source[0]?.ts || 0) + (errors ? "/" + errors.reduce((n, e) => n + e.n, 0) : ""); if (key === feedKey) return; feedKey = key;
+  const key = filter + (source[0]?.ts || 0) + (errors ? "/" + errors.map(e => e.n + e.status).join() : ""); if (key === feedKey) return; feedKey = key;
   const kinds = FILTERS[filter], box = $("feed"), shown = errors || grouped(feedCache.filter(e => !kinds || kinds.includes(e.kind))).slice(0,120); box.replaceChildren();
   if (errors?.length) box.append(errorHead());
   if (!shown.length) box.append(el("p","empty","Dazu gibt es noch keine Einträge."));
   for (const e of shown) {
-    const row = el("div","ev" + (lastTop && e.ts > lastTop ? " fresh" : "")), t = el("time",null,clock(e.ts)), dot = el("i"), text = el("span",null,(e.kind === "plan" ? "Geplant: " : "") + tidy(e.msg));
-    t.title = new Date(e.ts*1000).toLocaleString("de-DE"); if (COLOR[e.kind]) dot.style.setProperty("--c", COLOR[e.kind]);
+    const row = el("div","ev" + (lastTop && e.ts > lastTop ? " fresh" : "")), t = el("time",null,errors && Date.now()/1000 - e.ts > 72000 ? new Date(e.ts*1000).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"}) : clock(e.ts)), dot = el("i"), text = el("span",null,(e.kind === "plan" ? "Geplant: " : "") + tidy(e.msg));
+    t.title = new Date(e.ts*1000).toLocaleString("de-DE"); if (COLOR[e.kind]) dot.style.setProperty("--c", e.status === "fixed" ? "var(--green)" : e.status === "unsure" ? "var(--ink3)" : COLOR[e.kind]);
     if (e.n > 1) text.append(" ", el("b",null,`${e.n}×`)); if (errors) text.append(errorActions(e)); row.append(t, dot, text); box.append(row);
   }
   lastTop = feedCache[0]?.ts || 0;
@@ -435,7 +448,7 @@ function closeWindow(){ const app = window.pywebview?.api; if (app?.close) app.c
 let stopping = false, stopArmed = 0;
 $("stopBot").onclick = async () => {
   if (Date.now() - stopArmed > 5000) { stopArmed = Date.now(); $("stopBot").textContent = "Wirklich beenden?"; setTimeout(() => $("stopBot").textContent = "Bot beenden", 5000); return; }
-  try { await post("/api/stop", {}); stopping = true; closeWindow(); tick(); } catch (e) { problem(e.message); }
+  try { await post("/api/stop", {}); stopping = true; if (!window.leaveAccount?.()) closeWindow(); tick(); } catch (e) { problem(e.message); }
 };
 let loginState = "ok";
 function renderLogin(l, s){
@@ -448,15 +461,15 @@ function renderLogin(l, s){
   if (before === "checking" && l.error) { $("loginPass").value = ""; $("loginPass").focus(); }
   if (busy || l.error) loginError(busy ? "" : l.error);
   $("loginBox").classList.toggle("checking", busy);
-  $("loginGo").disabled = busy; $("loginGo").textContent = busy ? "Anmeldung läuft …" : "Anmelden"; $("loginCancel").hidden = must || busy;
+  $("loginGo").disabled = busy; $("loginGo").textContent = busy ? "Anmeldung läuft …" : "Anmelden"; $("loginCancel").hidden = busy || must && !window.canLeave?.(l);
   $("loginText").textContent = busy ? "Der Bot meldet sich gerade im Spiel an. Das dauert einige Sekunden." : must ? "Mit deinem Konto von leitstellenspiel.de. Danach legt der Bot sofort los."
     : "Der Bot wechselt zu einem anderen Konto. Das bisherige bleibt, bis die neue Anmeldung geklappt hat.";
 }
 function loginError(text){ $("loginError").textContent = text; $("loginError").hidden = !text; $("loginBox").classList.toggle("refused", !!text); }
 function openLogin(){ loginError(""); $("loginTitle").textContent = loginState === "ok" ? "Konto wechseln" : "Anmelden"; $("login").showModal(); $("loginMail").focus(); }
 $("accountChange").onclick = () => { openLogin(); tick(); };
-$("loginCancel").onclick = () => { $("loginForm").reset(); $("login").close(); };
-$("login").oncancel = e => { if ($("loginCancel").hidden) e.preventDefault(); };
+$("loginCancel").onclick = () => { $("loginForm").reset(); if (loginState === "needed") return leaveLogin(); $("login").close(); };
+$("login").oncancel = e => { if ($("loginCancel").hidden || loginState === "needed") e.preventDefault(); };
 $("loginShow").onclick = () => { const show = $("loginPass").type === "password"; $("loginPass").type = show ? "text" : "password"; $("loginShow").textContent = show ? "Verbergen" : "Anzeigen"; };
 $("loginForm").onsubmit = async e => { e.preventDefault(); $("loginGo").disabled = true; loginError("");
   try { await post("/api/login", {email:$("loginMail").value, password:$("loginPass").value}); loginState = "checking"; await tick(); }
@@ -465,7 +478,7 @@ $("loginForm").onsubmit = async e => { e.preventDefault(); $("loginGo").disabled
 async function tick(){
   try { renderState(await get("/api/state")); }
   catch { document.body.className = "stopped"; $("state").textContent = "Nicht erreichbar"; $("meta").textContent = "";
-    ["accountChange","stopBot"].forEach(id => $(id).hidden = true); ["swPause","swDry","swShare","swHelp"].forEach(id => $(id).disabled = true);
+    ["accountChange","stopBot","stopAll","accountRemove"].forEach(id => $(id).hidden = true); ["swPause","swDry","swShare","swHelp"].forEach(id => $(id).disabled = true);
     $("headline").textContent = installing ? "Der Bot startet neu …" : stopping ? "Der Bot ist beendet. Du kannst das Fenster schließen." : "Der Bot läuft nicht. Starte ihn über das Symbol „Leitstelle Autopilot“."; }
   try { feedCache = await get("/api/activity?limit=600"); renderFeed(); } catch {}
 }
@@ -479,5 +492,6 @@ setInterval(tick, 3000); setInterval(tickSlow, 30000);
 </script>
 <script src="map.js"></script>
 <script src="errors.js"></script>
+<script src="accounts.js"></script>
 </body>
 </html>

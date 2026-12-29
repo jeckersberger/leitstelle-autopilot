@@ -20,7 +20,7 @@ CLIENT = "vehicle-data/1.0"
 MAX_AGE = 86400
 
 _PEOPLE = re.compile(r"Feuerwehr(?:leute|mann|männer|frau)|GW-Wasserrettung|Polizist|THW|Rettungs(?:dienst|kr[aä]ft|sanit)"
-                     r"|Reiterstaffel|Dekon-P|Einsatzleiter 2|Betreuungshelfer|Verpflegungshelfer")
+                     r"|Reiterstaffel|Dekon-P|GW-Gefahrgut|Einsatzleiter 2|Betreuungshelfer|Verpflegungshelfer")
 _MATERIAL = re.compile(r"Wasser|Sonderlöschmittel|Pumpenleistung|Feuerlöschpumpe")
 _NOTICES = ("Gefangene sollen abtransportiert werden", "Sprechwunsch")  # handled elsewhere, contain no list
 _AMOUNT = re.compile(r"^\d[\d.]*\s*x?\s+(?=\D)")
@@ -36,13 +36,20 @@ def report(names, where, **data):
             if name in _reported:
                 continue
             _reported.add(name)
-        activity.log("error", f"Das Spiel verlangt etwas, das der Bot noch nicht kennt: {name} ({where})", **data)
+        activity.log("error", f"Das Spiel verlangt etwas, das der Bot noch nicht kennt: {name} ({where})", name=name, **data)
 
 
 def _items(payload):
     """'2 A, 1x B und 3 C' -> names without their amounts; commas inside brackets do not separate."""
     parts = re.split(r",(?![^(]*\))|\s+und\s+(?=\d)", payload)
     return [name for name in (_AMOUNT.sub("", p.strip(" .|")) for p in parts) if name]
+
+
+def knows_text(name, find_vehicle):
+    """True if a name reported before is understood now (find_vehicle as below)."""
+    if re.match(r"Person(?:en)?\b|.*Ausbildung$", name):  # people: a vehicle found in the name proves nothing
+        return bool(_PEOPLE.search(name))
+    return bool(_PEOPLE.search(name) or _MATERIAL.search(name) or find_vehicle(name))
 
 
 def in_missing_text(text, find_vehicle):

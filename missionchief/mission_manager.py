@@ -1,15 +1,18 @@
 """Reads the mission list and decides which missions are worth opening, the most urgent ones first."""
 import time
+from collections import Counter
 
 from . import activity
 from .capacity import set_crew
 from . import no_crew, planned, recall
-from .alliance_missions import JOIN_WITH, Spare, free_helicopters, share_places, spare_vehicles, wants_to_join
+from .alliance_missions import JOIN_WITH, Spare, can_give, free_helicopters, nearly_done_first, share_places, spare_vehicles, wants_to_join
 from .fleet import free_by_type, free_count, load_certain_patients, load_expected_doctors, load_likely_patients, \
     load_medical_types, load_mission_credits
 from .mission import Mission, merge_by_type, translate_special
 from .own_use import OwnUse, at_missions
 from .shortage_tracker import ShortageTracker
+from .alliance_needs import AllianceNeeds
+from .capacity import capacity_needs
 from .utils import BASE_URL, parse_vehicle_list, wait_for_page, wait_until
 
 # Reads the whole mission list of the main page in one call:
@@ -82,12 +85,13 @@ def list_needs(mission):
 FORCED_RECHECK = 300  # seconds: a skipped mission is opened again at the latest after this
 
 
-def is_hopeless(mission, free, now=None):
+def is_hopeless(mission, free, now=None, spare=None):
     """
     True if opening the mission cannot lead to an alarm right now:
     - everything it is known to need has no free, crewed vehicle in the game, or
     - the last check found nothing to send and no additional matching vehicle became free
       since then (free vehicles that are too far away are never offered on the mission page).
+    Alliance missions only get what is in `spare`, so nothing to give away of all they lack is hopeless as well.
     Missions with unknown needs or patient requests are never hopeless.
     """
     if free is None or "benötigen" in mission.list_patients:
@@ -96,7 +100,10 @@ def is_hopeless(mission, free, now=None):
         return False
     now = now or time.time()
     if mission.alliance and mission.last_status == "error":
-        return False  # what may be given away changes all the time, not only what is free
+        if spare is None or not mission.list_missing:
+            return False
+        needs = {**list_needs(mission), **capacity_needs(mission.list_missing)}
+        return bool(needs) and not can_give(needs, spare)
     if mission.last_status == "error" and mission.free_at_failure:
         if now - mission.failed_at >= FORCED_RECHECK:
             return False
@@ -109,21 +116,23 @@ def is_hopeless(mission, free, now=None):
     return all(free_count(free, ids) == 0 for ids, _ in needs.values())
 
 
-def select_due(missions, now, batch, free=None, credits=None):
+def select_due(missions, now, batch, free=None, credits=None, spare=None):
     """
     Missions that should be opened this cycle: red first, within a colour the better paid
-    ones first, then the longest waiting. The alliance gets its share of the places. Hopeless ones are left out (see is_hopeless).
+    ones first, then the longest waiting. The alliance gets its share of the places, in its own order
+    (see nearly_done_first). Hopeless ones are left out (see is_hopeless).
     Returns (due, skipped_hopeless).
     """
     ready = [m for m in missions if m.next_check <= now]
     candidates = [m for m in ready if needs_attention(m)]
     due, skipped = [m for m in ready if can_complete(m, free)], []
     for m in candidates:
-        (skipped if is_hopeless(m, free) else due).append(m)
+        (skipped if is_hopeless(m, free, spare=spare) else due).append(m)
     credits = credits or {}
     due.sort(key=lambda m: (STATE_PRIORITY.get(m.list_state, 1),
                             -credits.get(m.type_id, CREDITS_FALLBACK), m.next_check))
-    return share_places(due, batch), skipped
+    helping = sorted((m for m in due if m.alliance), key=nearly_done_first)
+    return share_places([m for m in due if not m.alliance] + helping, batch), skipped
 
 
 MAX_WAITING_SHOWN = 12
@@ -145,6 +154,8 @@ class MissionManager:
         self.api = api  # GameApi; without it every due mission is opened (no pre-check)
         self.missions = {}  # mission id -> Mission
         self.shortages = ShortageTracker()
+        self.alliance_needs = AllianceNeeds()
+        self.fleet = None  # vehicle type -> number owned, also those without a crew
         self.credits = None
         self.medical = set()  # mission type ids, loaded together with the credits
         self.help_alliance = True  # dashboard switch: also work on missions of alliance members
@@ -217,7 +228,7 @@ class MissionManager:
         return [m for m in self.missions.values() if not m.alliance]
 
     def _report_shortage(self, mission):
-        """Only own missions count: vehicles are bought and crews trained for this statistic."""
+        """Only own missions count here, those of the alliance are measured by alliance_needs.py."""
         self.shortages.report(mission.id, {} if mission.alliance else mission.unmet)
 
     def process_missions(self, batch):
@@ -228,7 +239,7 @@ class MissionManager:
             mission.may_join = not lf_wanted
         parallel = len(self.pool) if self.pool else 1
         due, skipped = select_due(list(self.missions.values()), time.time(), batch * parallel,
-                                  free, self._mission_credits())
+                                  free, self._mission_credits(), self.spare)
         helicopters = free_helicopters(free)
         for mission in due:
             mission.medical = str(mission.type_id) in self.medical
@@ -275,6 +286,7 @@ class MissionManager:
             return None
         try:
             vehicles = self.api.vehicles()
+            self.fleet = Counter(v["vehicle_type"] for v in vehicles)
             set_crew(vehicles)  # crew limits per vehicle, for 'Fehlendes Personal'
             no_crew.update(vehicles)
             vehicles = no_crew.usable(vehicles)  # those that never leave do not count
@@ -308,8 +320,12 @@ class MissionManager:
         """Takes one shortage sample and passes the numbers to the dashboard."""
         current = self.shortages.sample()
         self.shortages.save()
+        helping = [m for m in self.missions.values() if m.alliance] if self.help_alliance else []
+        self.alliance_needs.sample([list_needs(m) for m in helping if m.list_state == "red" and m.list_missing
+                                    and not planned.can_wait(m)], self.fleet)
         activity.set_state(
             shortages_now={label: amount for label, (_, amount) in current.items()},
             shortages_peak={label: amount for label, (_, amount) in self.shortages.peaks().items()},
             shortages_demand={label: amount for label, (_, amount) in self.shortages.demand().items()},
+            shortages_alliance={label: amount for label, (_, amount) in self.alliance_needs.demand().items()},
         )

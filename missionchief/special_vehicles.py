@@ -14,7 +14,7 @@ from .paths import RUNTIME_DIR
 from .placement import main_area
 from .staff import load_staff, usable_people
 from .no_crew import AT_STATION
-from .vehicle_buyer import VehicleBuyer, available_people, buy_link, crew_on_page, free_personnel
+from .vehicle_buyer import VehicleBuyer, available_people, buy_link, crew_on_page, free_personnel, trained_seats
 
 PLANS_FILE = RUNTIME_DIR / "vehicle_plans.json"
 MAX_OPEN_PLANS = 10
@@ -26,11 +26,11 @@ MAX_STATIONS_CHECKED = 8  # purchase pages opened per run while looking for a fr
 
 
 def single_course(vehicle_type):
-    """The course the whole crew needs, None for types without one or with a mixed crew (e.g. ITW)."""
+    """The course the crew or a part of it needs, None for types without one or with several (e.g. ITW)."""
     staff = vehicle_type.get("staff", {})
     courses = set()
     for by_course in (staff.get("training") or {}).values():
-        if len(by_course) != 1 or not all(spec.get("all") for spec in by_course.values()):
+        if len(by_course) != 1 or not all(spec.get("all") or spec.get("min") for spec in by_course.values()):
             return None
         courses.update(by_course)
     return courses.pop() if len(courses) == 1 and staff.get("max") and (vehicle_type.get("credits") or 0) > 0 else None
@@ -61,6 +61,9 @@ class SpecialVehicles:
 
     def _crew(self, type_id):
         return self.types[type_id]["staff"]["max"]
+
+    def _trained(self, type_id):
+        return trained_seats(self.types[type_id])
 
     def _slot_link(self, building_id, type_id):
         return buy_link(self.api.get_html(f"/buildings/{building_id}/vehicles/new"), type_id)
@@ -119,14 +122,15 @@ class SpecialVehicles:
         """Trained people left when the vehicles the station already has are crewed; they look free while parked."""
         own = [v for v in vehicles if v["building_id"] == building_id and self.courses.get(v["vehicle_type"]) == course]
         people = usable_people(load_staff(self.api, building_id), course, {v.get("id") for v in own})
-        return len(people) - sum(self._crew(v["vehicle_type"]) for v in own)
+        return len(people) - sum(self._trained(v["vehicle_type"]) for v in own)
 
     def crew_parked(self, vehicles):
         """
         Binds trained people to parked vehicles that have too few to leave; otherwise they ride along on other
         vehicles. Only empty seats, nobody is taken from another vehicle. Returns the number of vehicles crewed.
         """
-        short = [v for v in vehicles if v["vehicle_type"] in self.courses and v.get("fms_real") == AT_STATION
+        whole = {i for i in self.courses if self._trained(i) == self._crew(i)}  # with a mixed crew the game fills the seats
+        short = [v for v in vehicles if v["vehicle_type"] in whole and v.get("fms_real") == AT_STATION
                  and (v.get("assigned_personnel_count") or 0) < (self.types[v["vehicle_type"]]["staff"].get("min") or 1)]
         crewed = 0
         for v in short:
@@ -146,22 +150,26 @@ class SpecialVehicles:
                                                        f"{bound}/{seats}", vehicle=v["id"])
         return crewed
 
-    def buy_ready(self, buildings, vehicles):
-        """Buys every planned vehicle whose full crew is trained and free; returns their number."""
+    def buy_ready(self, buildings, vehicles, alliance=None):
+        """
+        Buys every planned vehicle whose crew is trained and free; returns their number.
+        alliance: {label: (ids, amount)} short for one alliance mission, bought although others of the kind stand idle.
+        """
+        needed = {ids[0] for ids, _ in (alliance or {}).values() if ids}
         names = {b["id"]: b["caption"] for b in buildings}
         free = free_personnel(buildings, vehicles + self.virtual_vehicles(), self.types)  # plans included
         idle = free_by_type(vehicles)
         bought = []
         for plan in list(self.plans):
             type_id, sid = plan["type"], plan["building"]
-            crew, course, price = self._crew(type_id), self.courses.get(type_id), self.types[type_id]["credits"]
+            crew, course, price = self._trained(type_id), self.courses.get(type_id), self.types[type_id]["credits"]
             trained = self._spare_trained(sid, course, vehicles)
-            if idle.get(type_id, 0) >= ENOUGH_IDLE and not plan.get("station"):  # no longer short; the plan expires by itself
+            if idle.get(type_id, 0) >= ENOUGH_IDLE and not plan.get("station") and type_id not in needed:  # no longer short; the plan expires by itself
                 continue
             if not course or trained < crew or free.get(sid, -1) < 0 or not self.manager._can_spend(price):
                 continue
             link = self._slot_link(sid, type_id)
-            message = f"{self.types[type_id]['caption']} gekauft für {names[sid]} ({trained} Ausgebildete frei, Besatzung {crew})"
+            message = f"{self.types[type_id]['caption']} gekauft für {names[sid]} ({trained} Ausgebildete frei, gebraucht {crew})"
             if link and self.manager._act("purchase", message, link, method="GET", cost=price,
                                           building=sid, vehicle_type=type_id):
                 bought.append((sid, type_id))
