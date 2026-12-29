@@ -2,7 +2,7 @@
 Vehicle types of the game (name, price, crew, courses).
 
 data/vehicles.json comes with the bot. The game gets new vehicles now and then, so the list is fetched again
-once a week and kept in runtime/vehicles.json; a running bot uses it without a restart.
+once a day and kept in runtime/vehicles.json; a running bot uses it without a restart.
 """
 import json
 import time
@@ -12,7 +12,7 @@ from .paths import CURRENT_VEHICLES_FILE, VEHICLES_FILE
 
 SOURCE = "https://api.lss-manager.de/de_DE/vehicles"
 CLIENT = "vehicle-data/1.0"
-MAX_AGE = 7 * 86400
+MAX_AGE = 86400
 NEEDED = {"caption", "credits", "staff", "possibleBuildings"}
 
 

@@ -32,6 +32,7 @@ CURRENT_VEHICLES_FILE = RUNTIME_DIR / "vehicles.json"  # fetched list, see vehic
 AREA_FILE = RUNTIME_DIR / "area.json"  # main area for the map of the dashboard
 ZONE_FILE = RUNTIME_DIR / "zone.json"  # how far the building zone has grown
 LEARNED_MISSIONS_FILE = RUNTIME_DIR / "missions_learned.json"
+GAME_CATALOG_FILE = RUNTIME_DIR / "game_catalog.json"  # known kinds of buildings, see unknown.py
 BALANCE_FILE = RUNTIME_DIR / "balance.json"  # credits over time, see balance.py
 SHORTAGES_FILE = RUNTIME_DIR / "shortages.json"
 TRAININGS_PENDING_FILE = RUNTIME_DIR / "trainings_pending.json"

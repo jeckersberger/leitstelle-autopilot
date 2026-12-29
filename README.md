@@ -12,6 +12,7 @@ Automatisiert [leitstellenspiel.de](https://www.leitstellenspiel.de) mit Seleniu
 - **Verbandseinsätze** – ein fester Anteil (jeder fünfte Platz pro Durchlauf, bis zu 10 % jeder Fahrzeugart) hilft immer im Verband, dazu alles, was gerade übrig ist (Schalter im Dashboard)
 - **Im Verband teilen** – per Schalter im Dashboard
 - **Selbstheilung** – meldet sich nach Browserabsturz, Abmeldung oder Verbindungsverlust neu an
+- **Neues im Spiel** – was der Bot nicht kennt (Fahrzeuge, Personal, Material, Patientenwünsche, Gebäude, Erweiterungen), steht als Fehler im Dashboard
 - **Updates** – prüft beim Start und dann einmal am Tag GitHub; ein Klick im Dashboard installiert die neue Version und startet den Bot neu. Bei einer neuen Versionsnummer erscheint eine Windows-Benachrichtigung
 - **Live-Dashboard** – öffnet sich beim Start unter <http://127.0.0.1:8765/>
 
@@ -54,7 +55,7 @@ Standorte echter Wachen lädt er für das eigene Spielgebiet von OpenStreetMap, 
 
 - **Einsätze** – mitgeliefert wird ein Startwissen. Jeder Nutzer bekommt daraus eine eigene Liste, die der Bot ergänzt
   und nach spätestens 30 Tagen auf der Hilfe-Seite des Spiels neu nachliest.
-- **Fahrzeuge** – einmal pro Woche lädt er die aktuelle Fahrzeugliste, neue Typen kennt er dann ohne Update.
+- **Fahrzeuge** – einmal am Tag lädt er die aktuelle Fahrzeugliste, neue Typen kennt er dann ohne Update.
 - **Wachen** – neue Wachenarten des Spiels baut er mit, sobald es ein passendes Fahrzeug ohne Lehrgang gibt; die Liste
   der echten Wachen erneuert er alle 60 Tage.
 
@@ -108,6 +109,7 @@ main.py                  Login und Hauptschleife
 missionchief/
   mission_manager.py     Einsatzliste lesen, priorisieren
   mission.py             einen Einsatz prüfen und alarmieren
+  unknown.py             meldet, was das Spiel verlangt und der Bot nicht kennt
   capacity.py            Bedarf an Wasser, Pumpen, Personal
   fleet.py               freie Fahrzeuge, Einsatzdaten des Spiels
   recall.py              knappe Fahrzeuge zurückrufen

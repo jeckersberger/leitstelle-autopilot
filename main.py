@@ -14,7 +14,7 @@ from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.chrome.service import Service
 
-from missionchief import account, activity, area_map, balance, build_zone, control, dashboard, placement, updater, vehicle_data
+from missionchief import account, activity, area_map, balance, build_zone, control, dashboard, placement, unknown, updater, vehicle_data
 from missionchief.alliance_share import AllianceShare
 from missionchief.game_api import GameApi
 from missionchief.launcher import NO_BROWSER, is_running
@@ -177,6 +177,7 @@ def main_loop(browser, pool, game_api, mission_manager):
             if time.time() >= next_types:  # new vehicles of the game
                 next_types = time.time() + TYPES_INTERVAL
                 new_types = vehicle_data.refresh()
+                unknown.check_buildings()
                 vehicle_manager.reload()
                 if training:
                     training.vehicle_types = load_vehicle_types()

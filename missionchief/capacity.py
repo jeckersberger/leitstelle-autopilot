@@ -17,6 +17,7 @@ FUSTW, GRUKW, GW_WATER_RESCUE = 32, 50, 64
 THW_CREW = [39, 41, 93, 124]  # GKW, MzGW (FGr N), MTW-O, MTW-OV: many seats, no course needed
 RESCUE_CREW = [150, 60]        # GW-Bergrettung, GW-San: asked for at searches in the mountains
 HORSES = 134                  # Pferdetransporter klein: at least two riders on board
+ELW_2 = 34                    # its whole crew has the course "Einsatzleiter 2"
 CREW_CARRIERS = {9, 36}  # LF 16-TS, MTW: bring firefighters although they have no water tank
 
 _crew_lock = threading.Lock()
@@ -110,6 +111,7 @@ class CapacityNeeds:
         add_people("Polizisten", r"(\d[\d.]*)x?\s*Polizist", lambda n: [FUSTW, GRUKW] if n >= 9 else [FUSTW])
         add_people("THW-Kräfte", r"(\d[\d.]*)x?\s*THW", lambda n: THW_CREW)
         add_people("Rettungskräfte", r"(\d[\d.]*)x?\s*Rettungs(?:dienst|kr[aä]ft|sanit)", lambda n: RESCUE_CREW)
+        add_people("Einsatzleiter", r"(\d[\d.]*)x?\s*Einsatzleiter 2", lambda n: [ELW_2])
         match = re.search(r"(\d[\d.]*)x?\s*Reiterstaffel", personnel)
         if match:
             needs["Reiter"] = ([HORSES], _number(match.group(1)), lambda tid, vid: 2)
@@ -124,18 +126,8 @@ class CapacityNeeds:
 
 # labels whose amounts are litres or people, not a number of vehicles
 AMOUNT_LABELS = frozenset({"Wasser (l)", "Sonderlöschmittel (l)", "Pumpenleistung (l/min)", "Feuerwehrleute",
-                           "Wasserretter", "Polizisten", "THW-Kräfte", "Rettungskräfte", "Reiter",
+                           "Wasserretter", "Polizisten", "THW-Kräfte", "Rettungskräfte", "Reiter", "Einsatzleiter",
                            "Betreuungshelfer", "Verpflegungshelfer"})
-
-_KNOWN_PEOPLE = re.compile(r"Feuerwehr(?:leute|mann|männer|frau)|GW-Wasserrettung|Polizist|THW|Rettungs(?:dienst|kr[aä]ft|sanit)"
-                           r"|Reiterstaffel|Betreuungshelfer|Verpflegungshelfer")
-
-
-def unknown_people(text):
-    """Names in 'Fehlendes Personal' that parse() does not understand, so that a new one does not go unnoticed."""
-    lines = re.findall(r"Fehlendes Personal:([^\n]*)", text or "")
-    names = [m.strip(" .") for line in lines for m in re.findall(r"\d[\d.]*x?\s+(.+?)(?=,|\s+und\s+\d|$)", line)]
-    return [name for name in names if name and not _KNOWN_PEOPLE.search(name)]
 
 _default = None
 

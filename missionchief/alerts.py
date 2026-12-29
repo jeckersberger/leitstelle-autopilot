@@ -5,6 +5,8 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 import time
 
+from . import unknown
+
 BASE_URL = "https://www.leitstellenspiel.de/"
 
 def addToDic(dic, key, stack=True):
@@ -30,6 +32,8 @@ def parse_patient_alert(text, counts):
         vehicle = ALIASES.get(item.strip(), item.strip())
         if vehicle in STACKING:
             addToDic(counts, vehicle, stack=STACKING[vehicle])
+        elif ":" in first_line and vehicle:
+            unknown.report([vehicle], "Patient")
     return counts
 
 

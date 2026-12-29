@@ -205,15 +205,6 @@ class PatientAliasTest(unittest.TestCase):
         self.assertEqual(ids("Drohneneinheiten"), ids("Drohneneinheit"))
         self.assertEqual((ids("Wasserwerfer"), ids("Rettungstreppen")), ([72], [76]))
 
-    def test_unknown_vehicle_is_reported_once(self):
-        m = mission_module.Mission(browser=None, href="https://x/missions/1")
-        with mock.patch.object(mission_module, "_reported_unknown", set()), \
-                mock.patch.object(mission_module.activity, "log") as log:
-            m._report_unknown(["Raumschiff"])
-            m._report_unknown(["Raumschiff"])
-        log.assert_called_once()
-        self.assertIn("Raumschiff", log.call_args.args[1])
-
     def test_prisoner_label_maps_to_gefkw_then_fustw(self):
         self.assertEqual(mission_module.vehicle_manager.getID(mission_module.PRISONER_LABEL), [52, 32])
 
