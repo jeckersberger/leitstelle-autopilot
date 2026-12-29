@@ -205,7 +205,7 @@ footer{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--ink3);font-size:14px
 
   <div class="figures">
     <div class="fig"><b id="credits">–</b><span>Credits</span><small id="creditsDelta"></small></div>
-    <div class="fig"><b id="fProfit">–</b><span>Gewinn heute</span><small id="fEarned"></small><small id="fProfitDay"></small></div>
+    <div class="fig"><b id="fProfit">–</b><span>Gewinn heute</span><small id="fEarned"></small></div>
     <div class="fig"><b id="fAlarms">–</b><span>Alarmierungen in 24 h</span><small id="fVehicles"></small></div>
     <div class="fig"><b id="fRadio">–</b><span>Sprechwünsche in 24 h</span><small id="fDone"></small></div>
     <div class="fig"><b id="fSpent">–</b><span>investiert in 24 h</span><small id="fBuilt"></small></div>
@@ -346,19 +346,18 @@ function renderTraining(demand, s){
   $("trainFoot").textContent = s.schools != null ? `${s.trainings_pending || 0} Lehrgänge laufen in ${s.schools} Schulen` : "";
 }
 
-function renderProfit(day, b){
+function renderProfit(day){
   const signed = n => `${n < 0 ? "−" : "+"}${fmt(Math.abs(n))}`;
   const box = $("fProfit"); box.className = !day || !day.profit ? "" : day.profit > 0 ? "up" : "down";
   box.textContent = day ? signed(day.profit) : "–";
   $("fEarned").textContent = day ? `${fmt(day.earned)} verdient, ${fmt(day.spent)} ausgegeben` : "wird beim nächsten Durchlauf gelesen";
-  $("fProfitDay").textContent = b && b.hours >= 1 ? `letzte ${b.hours >= 23.5 ? 24 : Math.round(b.hours)} h: ${signed(b.profit)}` : "";
 }
 function renderSummary(sum){
   summary = sum; const c = sum.counts, bars = $("bars"), data = sum.alarms_per_hour, max = Math.max(1, ...data);
   $("fAlarms").textContent = fmt(c.alarm); $("fVehicles").textContent = `mindestens ${fmt(sum.vehicles_sent)} Fahrzeuge`;
   $("fRadio").textContent = fmt(c.sprechwunsch); $("fErrors").textContent = fmt(c.error);
   $("fErrorNote").textContent = c.error ? "Details im Protokoll unter Fehler" : "Alles läuft rund"; $("fErrors").className = c.error ? "down" : "";
-  renderProfit(sum.today, sum.balance);
+  renderProfit(sum.today);
   $("fSpent").textContent = fmt(sum.spent); $("fBuilt").textContent = `${fmt(c.station)} neue Wachen, ${fmt(c.purchase)} Fahrzeuge`;
   const tip = el("div","tip"); tip.hidden = true; bars.replaceChildren(tip);
   data.forEach((v, i) => {

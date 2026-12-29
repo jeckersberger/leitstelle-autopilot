@@ -83,9 +83,18 @@ class CollectTest(unittest.TestCase):
     def test_advent_door_opened_once_per_day(self, log):
         bot = Rewards(self.api, self.state)
         bot.collect(datetime.date(2026, 12, 21))
+        bot.next_daily = 0
         bot.collect(datetime.date(2026, 12, 21))
         opened = [c.args[0] for c in self.api.get_html.call_args_list].count("/event-calendar/21")
         self.assertEqual(opened, 1)
+
+    @mock.patch.object(rewards.activity, "log")
+    def test_tasks_are_checked_more_often_than_the_daily_pages(self, log):
+        bot = Rewards(self.api, self.state)
+        bot.collect(datetime.date(2026, 12, 21))
+        self.api.get_html.reset_mock()
+        self.assertEqual(len(bot.collect(datetime.date(2026, 12, 21))), 1)
+        self.assertEqual([c.args[0] for c in self.api.get_html.call_args_list], ["/tasks/index"])
 
     @mock.patch.object(rewards.activity, "log")
     def test_one_failing_step_does_not_stop_the_others(self, log):

@@ -4,9 +4,10 @@ import time
 from . import activity
 from .capacity import set_crew
 from . import no_crew, recall
-from .alliance_missions import share_places, spare_vehicles
+from .alliance_missions import Spare, share_places, spare_vehicles
 from .fleet import free_by_type, free_count, load_certain_patients, load_expected_doctors, load_medical_types, load_mission_credits
 from .mission import Mission, merge_by_type, translate_special
+from .own_use import OwnUse, at_missions
 from .shortage_tracker import ShortageTracker
 from .utils import BASE_URL, parse_vehicle_list, wait_for_page, wait_until
 
@@ -132,7 +133,8 @@ class MissionManager:
         self.credits = None
         self.medical = set()  # mission type ids, loaded together with the credits
         self.help_alliance = True  # dashboard switch: also work on missions of alliance members
-        self.spare = {}  # vehicles the alliance may get, see alliance_missions.py
+        self.own_use = OwnUse()
+        self.spare = Spare()  # vehicles the alliance may get, see alliance_missions.py
         self.patients = {}  # mission type id -> certain patients, same source
         self.doctors = {}  # mission type id -> doctors to expect, same source
         self.stats = {"opened": 0, "skipped_hopeless": 0}
@@ -241,7 +243,7 @@ class MissionManager:
 
     def _free_vehicles(self):
         """{vehicle type: number free now}, None if unknown. Also recalls stranded scarce vehicles."""
-        self.spare = {}  # nothing for the alliance while the vehicle status is unknown
+        self.spare = Spare()  # nothing for the alliance while the vehicle status is unknown
         if not self.api:
             return None
         try:
@@ -252,7 +254,9 @@ class MissionManager:
             recall.set_fleet(vehicles)
             free = free_by_type(vehicles)
             own = self.own_missions()
-            self.spare = spare_vehicles(vehicles, free, own, {m.id for m in self.missions.values() if m.alliance})
+            self.own_use.record(at_missions(vehicles, {m.id for m in own}))
+            self.spare = spare_vehicles(vehicles, free, own, {m.id for m in self.missions.values() if m.alliance},
+                                        self.own_use.peaks())
             recall.call_back(self.api, recall.stranded(own, list_needs, vehicles, free))
             return free
         except Exception as e:  # never block dispatching because of the pre-check

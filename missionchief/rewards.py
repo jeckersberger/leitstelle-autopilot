@@ -6,12 +6,14 @@ import datetime
 import html
 import json
 import re
+import time
 
 from . import activity
 from .paths import RUNTIME_DIR
 
 REWARDS_FILE = RUNTIME_DIR / "rewards.json"
-INTERVAL_SECONDS = 1800  # tasks finish during play, so check twice an hour
+INTERVAL_SECONDS = 300  # tasks finish during play
+DAILY_INTERVAL = 1800   # login bonus and calendar: once a day anyway
 
 _FORM_RE = re.compile(r"<form\b([^>]*)>(.*?)</form>", re.S | re.I)
 _ATTR_RE = re.compile(r'([\w:-]+)\s*=\s*"([^"]*)"')
@@ -82,6 +84,7 @@ class Rewards:
     def __init__(self, api, state_file=REWARDS_FILE):
         self.api = api
         self.state_file = state_file
+        self.next_daily = 0
 
     def _state(self):
         try:
@@ -96,7 +99,11 @@ class Rewards:
         """Collects everything available; returns a list of short descriptions."""
         today = (today or datetime.date.today()).isoformat()
         state, done = self._state(), []
-        for name, step in (("daily", self._daily), ("advent", self._advent), ("tasks", self._tasks)):
+        steps = [("tasks", self._tasks)]
+        if time.time() >= self.next_daily:
+            self.next_daily = time.time() + DAILY_INTERVAL
+            steps = [("daily", self._daily), ("advent", self._advent)] + steps
+        for name, step in steps:
             try:
                 text = step(state, today)
             except Exception as e:

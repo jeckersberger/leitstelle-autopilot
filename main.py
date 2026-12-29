@@ -167,7 +167,6 @@ def main_loop(browser, pool, game_api, mission_manager):
                     credits_now = game_api.credits()
                     credits_start = credits_start if credits_start is not None else credits_now
                     activity.set_state(credits=credits_now, credits_start=credits_start)
-                    balance.record(credits_now)
                     if time.time() >= next_finance:
                         next_finance = time.time() + 300
                         activity.set_state(today=balance.today(game_api.get_html(balance.DAY_PAGE)))

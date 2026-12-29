@@ -9,7 +9,7 @@ Automatisiert [leitstellenspiel.de](https://www.leitstellenspiel.de) mit Seleniu
 - **Ausbildung & Ausbau** – Lehrgänge für fehlendes Fachpersonal, Klassenräume/Schulen nach Bedarf, Personalwerbung; Neubauten nur rund um den eigenen Kern
 - **Neue Wachen** – an echten Standorten rund um das eigene Gebiet, mit Tageslimit und Credit-Reserve, nie mit Coins
 - **Krankenhäuser** – mehr Betten für volle Häuser und fehlende Fachrichtungen, höchstens drei Ausbauten am Tag; sind alle voll ausgebaut und belegt, höchstens ein neues pro Woche
-- **Verbandseinsätze** – ein fester Anteil (jeder fünfte Platz pro Durchlauf, bis zu 10 % jeder Fahrzeugart) hilft immer im Verband, dazu alles, was gerade übrig ist (Schalter im Dashboard)
+- **Verbandseinsätze** – ein fester Anteil (jeder fünfte Platz pro Durchlauf, bis zu 10 % jeder Fahrzeugart) hilft immer im Verband, dazu alles, was gerade übrig ist; von selten gebrauchten Fahrzeugen bleiben nur so viele zurück, wie eigene Einsätze zuletzt wirklich brauchten (Schalter im Dashboard)
 - **Im Verband teilen** – per Schalter im Dashboard
 - **Selbstheilung** – meldet sich nach Browserabsturz, Abmeldung oder Verbindungsverlust neu an
 - **Neues im Spiel** – was der Bot nicht kennt (Fahrzeuge, Personal, Material, Patientenwünsche, Gebäude, Erweiterungen), steht als Fehler im Dashboard
@@ -116,6 +116,7 @@ missionchief/
   no_crew.py             Fahrzeuge erkennen, die nie ausrücken
   alliance_share.py      Einsätze im Verband teilen
   alliance_missions.py   was der Verband abbekommen darf
+  own_use.py             wie viele Fahrzeuge eigene Einsätze gleichzeitig brauchen
   workers.py             mehrere Browser gleichzeitig
   utils.py               Seitenhelfer, Fahrzeuge anhaken und alarmieren
   alerts.py              Patientenbedarf (RTW, NEF, LNA, OrgL)
@@ -145,7 +146,7 @@ missionchief/
   launcher.py            Start als Anwendung, Fenster, Desktop-Symbol
   control.py             Schalter des Dashboards
   game_api.py            JSON-Schnittstellen des Spiels im eingeloggten Browser
-  balance.py             Gewinn heute (Finanzseite des Spiels) und in den letzten 24 Stunden
+  balance.py             Gewinn heute (Finanzseite des Spiels)
   activity.py            Aktivitätslog und Live-Status
   dashboard.py, web/     lokales Dashboard
   paths.py               alle Dateipfade

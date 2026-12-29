@@ -2,7 +2,7 @@ import unittest
 from unittest import mock
 
 from missionchief import activity, mission as mission_module, mission_manager
-from missionchief.alliance_missions import limit_to_spare, share_places, spare_vehicles
+from missionchief.alliance_missions import Spare, limit_to_spare, share_places, spare_vehicles
 
 LF, AP, RTW = 30, 184, 28
 
@@ -25,6 +25,25 @@ class SpareTest(unittest.TestCase):
         self.assertEqual(spare_vehicles(fleet, {RTW: 9}, own, {"7"}), {RTW: 3})  # 10 % of 50, 2 already there
         self.assertEqual(spare_vehicles(fleet, {RTW: 1}, own, {"7"}), {RTW: 1})
 
+    def test_rarely_used_vehicles_stay_only_as_often_as_needed(self):
+        drone, uas = 126, 127
+        fleet = [{"vehicle_type": t} for t in [drone] * 4 + [uas] * 2 + [LF] * 10]
+        free, need = {drone: 4, uas: 2, LF: 10}, {"Drohneneinheit": ([drone, uas], 9)}
+        before = spare_vehicles(fleet, free, [])  # not measured yet: half of each type, at least two
+        self.assertEqual(before, {drone: 2, LF: 5})
+        spare = spare_vehicles(fleet, free, [], peaks={drone: 1, LF: 8})
+        self.assertEqual(spare, {drone: 3, uas: 2, LF: 5})  # the often used LF as before
+        unused = spare_vehicles(fleet, free, [], peaks={LF: 8})
+        self.assertEqual(limit_to_spare(need, unused), {"Drohneneinheit": ([drone, uas], 5)})  # one of all stays
+        self.assertEqual(limit_to_spare(need, unused), {})
+        waiting = [make(1, unmet=need)]
+        self.assertEqual(spare_vehicles(fleet, free, waiting, peaks={LF: 8}), {LF: 5})
+
+    def test_a_rare_vehicle_already_at_an_own_mission_is_not_kept_twice(self):
+        fleet = [{"vehicle_type": AP, "target_type": "mission", "target_id": 1}] + [{"vehicle_type": AP}] * 3
+        self.assertEqual(spare_vehicles(fleet, {AP: 3}, [make(1)], peaks={AP: 1}), {AP: 3})
+        self.assertEqual(spare_vehicles(fleet, {AP: 3}, [], peaks={AP: 1}), {AP: 2})
+
     def test_guaranteed_places_with_hundreds_of_own_missions(self):
         due = [make(i) for i in range(300)] + [make(1000 + i, alliance=True) for i in range(20)]
         self.assertEqual([m.alliance for m in share_places(due, 15)], [True] * 3 + [False] * 12)
@@ -32,14 +51,14 @@ class SpareTest(unittest.TestCase):
         self.assertEqual(sum(m.alliance for m in share_places(few, 15)), 11)  # free places are used
 
     def test_missions_of_one_cycle_share_the_stock(self):
-        spare = {LF: 3}
+        spare = Spare({LF: 3})
         self.assertEqual(limit_to_spare({"LF": ([LF, 99], 2), "RTW": ([RTW], 1)}, spare), {"LF": ([LF], 2)})
         self.assertEqual(limit_to_spare({"LF": ([LF], 5)}, spare), {"LF": ([LF], 1)})
         self.assertEqual(limit_to_spare({"LF": ([LF], 5)}, spare), {})
 
     def test_litres_are_limited_by_the_number_of_vehicles(self):
         weight = lambda type_id, vehicle_id: 2000  # noqa: E731
-        self.assertEqual(limit_to_spare({"Wasser (l)": ([LF], 90000, weight)}, {LF: 3}),
+        self.assertEqual(limit_to_spare({"Wasser (l)": ([LF], 90000, weight)}, Spare({LF: 3})),
                          {"Wasser (l)": ([LF], 6000, weight)})
 
 
@@ -76,7 +95,7 @@ class ManagerTest(unittest.TestCase):
 class DispatchTest(unittest.TestCase):
     def test_only_spare_vehicles_are_sent(self):
         m = make(5, alliance=True)
-        m.spare = {}
+        m.spare = Spare()
         with mock.patch.multiple(m, _open=mock.DEFAULT, _collect_event_item=mock.DEFAULT, create=True,
                                  _transport_prisoners=mock.DEFAULT, _exists=mock.Mock(return_value=False),
                                  _read_title=mock.Mock(return_value="Brand"), _patient_count=mock.Mock(return_value=0),
@@ -88,7 +107,7 @@ class DispatchTest(unittest.TestCase):
                                   side_effect=lambda b, w: {k: v[1] for k, v in w.items()}) as dispatch:
             self.assertEqual(m._process(), "error")
             self.assertEqual(dispatch.call_args.args[1], {})
-            m.spare = {RTW: 2}
+            m.spare = Spare({RTW: 2})
             self.assertEqual(m._process(), "sent")
         self.assertEqual([v[1] for v in dispatch.call_args.args[1].values()], [2])
         self.assertTrue(log.call_args.args[1].startswith("Verband: Brand"))

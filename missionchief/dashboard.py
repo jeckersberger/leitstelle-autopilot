@@ -11,7 +11,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import account, activity, area_map, balance, control, updater
+from . import account, activity, area_map, control, updater
 from .capacity import AMOUNT_LABELS
 from .placement import EXPAND_KM
 
@@ -116,12 +116,10 @@ class Handler(BaseHTTPRequestHandler):
         elif url.path == "/api/summary":
             hours = max(1, min(72, int(query.get("hours", ["24"])[0] or 24)))
             entries = activity.read_recent(activity.MAX_LINES_KEPT)
-            state = activity.read_state()
-            today = state.get("today")
+            today = activity.read_state().get("today")
             if today and today["date"] != time.strftime("%d.%m.%Y"):  # from yesterday, the bot was off
                 today = None
-            profit = balance.profit(balance.read(), entries, hours, current=state.get("credits"))
-            self._json({**summarize(entries, hours), "balance": profit, "today": today})
+            self._json({**summarize(entries, hours), "today": today})
         else:
             self._send("not found", "text/plain", 404)
 

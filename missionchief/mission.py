@@ -15,7 +15,7 @@ from selenium.webdriver.common.by import By
 
 from . import activity, unknown
 from .alerts import alerts
-from .alliance_missions import limit_to_spare
+from .alliance_missions import Spare, limit_to_spare
 from .capacity import capacity_needs
 from .mission_info import findInfo
 from .recall import out_of_reach
@@ -198,7 +198,7 @@ class Mission:
         self.type_id = None
         self.list_name = ""
         self.alliance = False     # mission of another alliance member
-        self.spare = {}           # {type id: vehicles the alliance may get}, set before process()
+        self.spare = Spare()      # {type id: vehicles the alliance may get}, set before process()
         self.red_since = None     # when the mission list first showed it red (for the dashboard)
         self.medical = False      # ambulance mission without other vehicles (from the game's mission data)
         self.certain_patients = 0  # patients this mission type has for sure (same source)
