@@ -8,6 +8,7 @@ Automatisiert [leitstellenspiel.de](https://www.leitstellenspiel.de) mit Seleniu
 - **Fahrzeugmangel messen** – wie viele Fahrzeuge einer Art gleichzeitig gefehlt haben
 - **Ausbildung & Ausbau** – Lehrgänge für fehlendes Fachpersonal, Klassenräume/Schulen nach Bedarf, Personalwerbung; Neubauten nur rund um den eigenen Kern
 - **Neue Wachen** – an echten Standorten rund um das eigene Gebiet, mit Tageslimit und Credit-Reserve, nie mit Coins
+- **Krankenhäuser** – mehr Betten für volle Häuser und fehlende Fachrichtungen, höchstens drei Ausbauten am Tag
 - **Verbandseinsätze** – ein fester Anteil (jeder fünfte Platz pro Durchlauf, bis zu 10 % jeder Fahrzeugart) hilft immer im Verband, dazu alles, was gerade übrig ist (Schalter im Dashboard)
 - **Im Verband teilen** – per Schalter im Dashboard
 - **Selbstheilung** – meldet sich nach Browserabsturz, Abmeldung oder Verbindungsverlust neu an
@@ -127,6 +128,7 @@ missionchief/
   staff.py               Personalliste einer Wache
   station_builder.py     neue Wachen bauen und ausstatten
   station_upgrades.py    Erweiterungen und Ausbaustufen
+  hospital_upgrades.py   Betten und Fachrichtungen der Krankenhäuser
   placement.py           Standortwahl für Neubauten
   build_zone.py          Kern, Randzone und ihre Erweiterung
   real_stations.py       echte Wachen der eigenen Region (OpenStreetMap)
@@ -141,6 +143,7 @@ missionchief/
   launcher.py            Start als Anwendung, Fenster, Desktop-Symbol
   control.py             Schalter des Dashboards
   game_api.py            JSON-Schnittstellen des Spiels im eingeloggten Browser
+  balance.py             Kontostand im Verlauf, Gewinn der letzten 24 Stunden
   activity.py            Aktivitätslog und Live-Status
   dashboard.py, web/     lokales Dashboard
   paths.py               alle Dateipfade

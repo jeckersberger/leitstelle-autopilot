@@ -43,6 +43,7 @@ EXTENSIONS = [
     (17, "MEK: 2. Zug", 0, 81),                  # MEK - ZF
     (9, "2. Technischer Zug: Zugtrupp", 0, 40),  # MTW-TZ
     (9, "Fachgruppe Elektroversorgung", 15, 112),  # NEA200
+    (0, "Netzersatzanlage 50", 15, 111),         # NEA50
 ]
 
 _LEVEL_RE = re.compile(r'href="(/buildings/\d+/expand_do/credits\?level=(\d+))"[^>]*>\s*Ausbauen \(([\d.]+) Credits\)')

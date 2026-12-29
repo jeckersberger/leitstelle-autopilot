@@ -11,7 +11,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import account, activity, area_map, control, updater
+from . import account, activity, area_map, balance, control, updater
 from .capacity import AMOUNT_LABELS
 from .placement import EXPAND_KM
 
@@ -115,7 +115,9 @@ class Handler(BaseHTTPRequestHandler):
             self._json(updater.status())
         elif url.path == "/api/summary":
             hours = max(1, min(72, int(query.get("hours", ["24"])[0] or 24)))
-            self._json(summarize(activity.read_recent(activity.MAX_LINES_KEPT), hours))
+            entries = activity.read_recent(activity.MAX_LINES_KEPT)
+            profit = balance.profit(balance.read(), entries, hours, current=activity.read_state().get("credits"))
+            self._json({**summarize(entries, hours), "balance": profit})
         else:
             self._send("not found", "text/plain", 404)
 

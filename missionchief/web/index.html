@@ -71,12 +71,13 @@ h2 small{font:400 14px var(--sans);color:var(--ink3)}
 .job em{font-style:normal;grid-column:1/-1;color:#ff9d95;font-size:15px}
 
 /* figures of the last 24 hours */
-.figures{display:flex;flex-wrap:wrap;margin:24px 0;gap:18px 0}
-.fig{flex:1 1 170px;padding:0 24px;border-left:1px solid var(--line)}
+.figures{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:24px 0;gap:18px 0}
+.fig{padding:0 24px;border-left:1px solid var(--line)}
 .fig:first-child{padding-left:0;border:0}
 .fig b{display:block;font:600 34px/1.1 var(--display)}
 .fig span{color:var(--ink2);font-size:15px;display:block}
 .fig small{color:var(--ink3);font-size:14px}
+@media(max-width:1400px){.figures{grid-template-columns:repeat(3,minmax(0,1fr))}.fig:nth-child(3n+1){padding-left:0;border:0}}
 .up{color:var(--green)!important}.down{color:#ff9d95!important}
 
 main{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:20px;align-items:start}
@@ -204,6 +205,7 @@ footer{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--ink3);font-size:14px
 
   <div class="figures">
     <div class="fig"><b id="credits">–</b><span>Credits</span><small id="creditsDelta"></small></div>
+    <div class="fig"><b id="fProfit">–</b><span id="fProfitLabel">Gewinn in 24 h</span><small id="fEarned"></small></div>
     <div class="fig"><b id="fAlarms">–</b><span>Alarmierungen in 24 h</span><small id="fVehicles"></small></div>
     <div class="fig"><b id="fRadio">–</b><span>Sprechwünsche in 24 h</span><small id="fDone"></small></div>
     <div class="fig"><b id="fSpent">–</b><span>investiert in 24 h</span><small id="fBuilt"></small></div>
@@ -344,11 +346,18 @@ function renderTraining(demand, s){
   $("trainFoot").textContent = s.schools != null ? `${s.trainings_pending || 0} Lehrgänge laufen in ${s.schools} Schulen` : "";
 }
 
+function renderProfit(b){
+  const box = $("fProfit"); box.className = !b || !b.profit ? "" : b.profit > 0 ? "up" : "down";
+  box.textContent = b ? `${b.profit < 0 ? "−" : "+"}${fmt(Math.abs(b.profit))}` : "–";
+  $("fProfitLabel").textContent = !b || b.hours >= 23.5 ? "Gewinn in 24 h" : b.hours < 1 ? "Gewinn in der letzten Stunde" : `Gewinn in ${Math.round(b.hours)} h`;
+  $("fEarned").textContent = b ? `${fmt(b.earned)} verdient, ${fmt(b.spent)} ausgegeben` : "wird ab jetzt gemessen";
+}
 function renderSummary(sum){
   summary = sum; const c = sum.counts, bars = $("bars"), data = sum.alarms_per_hour, max = Math.max(1, ...data);
   $("fAlarms").textContent = fmt(c.alarm); $("fVehicles").textContent = `mindestens ${fmt(sum.vehicles_sent)} Fahrzeuge`;
   $("fRadio").textContent = fmt(c.sprechwunsch); $("fErrors").textContent = fmt(c.error);
   $("fErrorNote").textContent = c.error ? "Details im Protokoll unter Fehler" : "Alles läuft rund"; $("fErrors").className = c.error ? "down" : "";
+  renderProfit(sum.balance);
   $("fSpent").textContent = fmt(sum.spent); $("fBuilt").textContent = `${fmt(c.station)} neue Wachen, ${fmt(c.purchase)} Fahrzeuge`;
   const tip = el("div","tip"); tip.hidden = true; bars.replaceChildren(tip);
   data.forEach((v, i) => {

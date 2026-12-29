@@ -167,6 +167,7 @@ def main_loop(browser, pool, game_api, mission_manager):
                     credits_now = game_api.credits()
                     credits_start = credits_start if credits_start is not None else credits_now
                     activity.set_state(credits=credits_now, credits_start=credits_start)
+                    balance.record(credits_now)
                 except Exception as e:
                     print(f"Credits not readable: {e}")
 

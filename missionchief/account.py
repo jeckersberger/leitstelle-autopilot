@@ -17,7 +17,7 @@ from .session import LoginRejected
 
 MAX_LENGTH = 200
 # measurements and plans that belong to one account; wrong for another one (it would buy the wrong things)
-ACCOUNT_FILES = ("builds.json", "classroom_fill.json", "purchases.json", "rewards.json", "shortages.json",
+ACCOUNT_FILES = ("balance.json", "builds.json", "classroom_fill.json", "purchases.json", "rewards.json", "shortages.json",
                  "trainings_pending.json", "upgrade_last_run.json", "vehicle_plans.json")
 
 _lock = threading.Lock()

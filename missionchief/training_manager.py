@@ -14,6 +14,7 @@ import time
 from . import activity, area_map, build_zone, placement, vehicle_data
 from .classroom_fill import ClassroomFill
 from .fleet import unserved_demand
+from .hospital_upgrades import HospitalUpgrades
 from .paths import TRAININGS_PENDING_FILE
 from .special_vehicles import SpecialVehicles
 from .station_builder import StationBuilder
@@ -376,4 +377,5 @@ class TrainingManager:
         buildings = self.api.buildings()
         area_map.save(buildings)
         StationUpgrades(builder).run(buildings, vehicles, special)
+        HospitalUpgrades(builder).run(buildings)
         activity.set_state(credits=self.credits)
