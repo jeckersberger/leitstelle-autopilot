@@ -182,8 +182,7 @@ class MissionManager:
                 mission = self.missions[mid] = Mission(self.browser, entry["href"])
                 added += 1
             mission.list_state = entry.get("state", "unknown")
-            mission.list_missing = entry.get("missing", "")
-            mission.list_patients = entry.get("patients", "")
+            mission.list_news(entry.get("missing", ""), entry.get("patients", ""))
             mission.type_id = entry.get("type_id")
             mission.list_name = entry.get("name") or ""
             mission.alliance = bool(entry.get("alliance"))

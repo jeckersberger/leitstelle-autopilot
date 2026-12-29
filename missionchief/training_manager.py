@@ -11,7 +11,7 @@ import math
 import re
 import time
 
-from . import activity, area_map, build_zone, placement, vehicle_data
+from . import activity, area_map, balance, build_zone, placement, vehicle_data
 from .classroom_fill import ClassroomFill
 from .fleet import unserved_demand
 from .hospital_upgrades import HospitalUpgrades
@@ -103,6 +103,7 @@ class TrainingManager:
         self.api = api
         self.shortages = shortages
         self.reserve = reserve
+        self.budget = float("inf")  # what may still be spent today, read at the start of a run
         self.dry_run = dry_run
         self.vehicle_types = vehicle_types or load_vehicle_types()
         self.pending = self._load_pending()
@@ -129,7 +130,8 @@ class TrainingManager:
     # ---------- spending ----------
 
     def _can_spend(self, amount):
-        return self.credits - amount >= self.reserve
+        """Keeps the reserve and never spends more than today brought in (balance.py)."""
+        return self.credits - amount >= self.reserve and amount <= self.budget
 
     def _act(self, kind, message, path, method="POST", fields=None, cost=0, **data):
         """Does one paid or free action and logs it; in a trial run (dry_run) it is only logged. True if it worked."""
@@ -143,6 +145,7 @@ class TrainingManager:
             ok = 200 <= response["status"] < 400
         if ok:
             self.credits -= cost
+            self.budget -= cost
             activity.log(kind, message, cost=cost, **data)
         else:
             activity.log("error", f"{message} fehlgeschlagen (HTTP {response['status']})", **data)
@@ -335,6 +338,7 @@ class TrainingManager:
         with open(LAST_RUN_FILE, "w", encoding="utf-8") as file:  # survives restarts
             file.write(str(time.time()))
         self.credits = self.api.credits()
+        self.budget = balance.left_to_spend(balance.today(self.api.get_html(balance.DAY_PAGE)))
         buildings = self.api.buildings()
         build_zone.fix_core(buildings)
         vehicles = self.api.vehicles()
@@ -353,7 +357,8 @@ class TrainingManager:
         summary = {f"{key}": sum(m for _, m in needs) for (_, key), needs in demand.items()}
         activity.set_state(credits=self.credits, training_demand=summary,
                            schools=len(schools), trainings_pending=len(self.pending))
-        activity.log("info", f"Ausbildungsbedarf: {summary or 'keiner'} | Credits {self.credits:,}".replace(",", "."))
+        activity.log("info", f"Ausbildungsbedarf: {summary or 'keiner'} | Credits {self.credits:,} | "
+                             f"heute noch für den Ausbau frei: {self.budget:,}".replace(",", "."))
 
         rooms_short = self.start_courses(demand, schools)
         if rooms_short:

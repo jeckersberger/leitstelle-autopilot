@@ -96,7 +96,7 @@ python -m missionchief.dashboard
 | `upgrade_bot` | Ausbildung/Ausbau an (1) oder aus (0) |
 | `verband_alert` | 1 = eigene Einsätze im Verband teilen; der Schalter „Im Verband teilen“ im Dashboard geht vor |
 | `dry_run` | 1 = Probelauf: Ausbau wird nur geplant und im Dashboard angezeigt, nichts gekauft |
-| `credit_reserve` | Diese Credits werden nie ausgegeben |
+| `credit_reserve` | Diese Credits werden nie ausgegeben. Außerdem gibt der Bot pro Tag höchstens 90 % der Tageseinnahmen aus, deine eigenen Käufe zählen mit |
 | `upgrade_interval_minutes` | Wie oft Ausbildung/Ausbau geprüft wird |
 | `headless_mode` | Browser unsichtbar |
 | `dashboard`, `dashboard_port`, `dashboard_open` | Live-Dashboard |
@@ -122,6 +122,7 @@ missionchief/
   own_use.py             wie viele Fahrzeuge eigene Einsätze gleichzeitig brauchen
   workers.py             mehrere Browser gleichzeitig
   utils.py               Seitenhelfer, Fahrzeuge anhaken und alarmieren
+  needs.py               Bedarfstexte in Fahrzeugtypen übersetzen
   prisoners.py           Gefangene in die Zelle bringen
   alerts.py              Patientenbedarf (RTW, NEF, LNA, OrgL)
   vehicle_manager.py     Fahrzeugnamen -> Fahrzeugtyp-IDs

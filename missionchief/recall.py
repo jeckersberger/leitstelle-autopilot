@@ -8,6 +8,8 @@ from collections import Counter
 
 from . import activity, planned
 
+MASS_NEED = 10    # one mission asking for more of a kind than this ...
+KEEP_BACK = 0.2   # ... leaves this part of the fleet at home
 AT_SCENE = 4  # FMS 4 = am Einsatzort
 RECENT_SECONDS = 180  # /api/vehicles still shows a called back vehicle at the scene for a while
 _called = {}  # vehicle id -> time called back
@@ -22,6 +24,14 @@ def set_fleet(vehicles):
 def out_of_reach(ids, amount):
     """True if the player owns fewer than `amount` vehicles of these types (False while unknown)."""
     return _owned is not None and sum(_owned.get(i, 0) for i in ids) < amount
+
+
+def most_for_one(ids, amount, free):
+    """`amount` cut down so that a mass casualty mission leaves KEEP_BACK of these vehicles for the others."""
+    if amount <= MASS_NEED or not free or _owned is None:
+        return amount
+    spare = sum(free.get(i, 0) for i in ids) - int(sum(_owned.get(i, 0) for i in ids) * KEEP_BACK)
+    return min(amount, max(MASS_NEED // 2, spare))
 
 
 def stranded(missions, needs_of, vehicles, free):

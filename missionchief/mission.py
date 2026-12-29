@@ -19,9 +19,10 @@ from .alliance_missions import AT_SCENE, DRIVING, JOIN_WITH, Spare, limit_to_spa
     without_coming
 from .capacity import capacity_needs
 from .mission_info import findInfo
-from .recall import out_of_reach
+from .needs import merge_by_type, translate_special, vehicle_manager
+from .recall import most_for_one, out_of_reach
 from .paths import LEARNED_MISSIONS_FILE, MISSIONS_HISTORY_FILE
-from .vehicle_manager import SUBSTITUTES, VehicleManager
+from .vehicle_manager import SUBSTITUTES
 from .utils import BASE_URL, dispatch, parse_vehicle_list, wait_for_page
 
 HISTORY_FILE = LEARNED_MISSIONS_FILE
@@ -35,11 +36,6 @@ DEFAULT_REQUIREMENTS = {"RTW": 1}
 # 'Gefangene sollen abtransportiert werden' -> one prisoner vehicle per check (GefKw, else FuStW)
 PRISONER_LABEL = "Gefangenentransport"
 
-# Non-vehicle requirements from 'Fehlende ...' texts, converted to Löschfahrzeuge
-LF_LABEL = "Löschfahrzeug (LF)"
-PERSONNEL_PER_LF = 9
-WATER_PER_LF = 2000  # litres
-
 # Missions that always need exactly one specific vehicle type
 SINGLE_VEHICLE_MISSIONS = {
     "KRANKENTRANSPORT": ("KTW", [38]),
@@ -47,8 +43,9 @@ SINGLE_VEHICLE_MISSIONS = {
 }
 
 HANDOVER = "ÜBERGABEORT"  # mountain rescue brings the patient there, the ambulance has to come from us
-MAX_FIRST_RTW = 10  # sent with the first alarm; more only when the patients ask
-MAX_FIRST_NEF = 5
+MAX_FIRST_RTW = 30  # sent with the first alarm; more only when the patients ask
+MAX_FIRST_NEF = 10
+PATIENTS_PER_NEF = 4  # guess for patients of missions the game publishes no data for
 LNA_FROM, ORGL_FROM = 5, 10  # patients from which the game asks for these two
 # Mass casualty missions get rescue helicopters on top of what is asked for: one per 5 patients
 MASS_CASUALTY_FROM = 5
@@ -56,8 +53,9 @@ MAX_EXTRA_RTH = 3
 RTH_LABEL = "RTH (MANV)"
 # Seconds until a mission is looked at again, by result of the last check
 RECHECK_AFTER = {"sent": 20, "waiting": 30, "done": 90, "error": 60}
+CONFIRM_AFTER = 3      # second look at something missing while others drive, see _still_missing
+NEWS_AFTER = 5         # the mission list shows other needs than before: at least this long after the last look
 
-vehicle_manager = VehicleManager()
 _history_lock = threading.Lock()  # several browsers may learn at the same time
 
 
@@ -133,40 +131,6 @@ def replace_requirements(title, requirements):
         save_history(history)
 
 
-def translate_special(needs):
-    """Turns personnel ('Feuerwehrleute') and water ('l. Wasser') needs into Löschfahrzeuge."""
-    result = {}
-    for name, amount in needs.items():
-        if "Feuerwehrleute" in name:
-            name, amount = LF_LABEL, -(-amount // PERSONNEL_PER_LF)
-        elif "Wasser" in name and name.strip().startswith("l"):
-            name, amount = LF_LABEL, -(-amount // WATER_PER_LF)
-        result[name] = max(result.get(name, 0), amount)
-    return result
-
-
-def merge_by_type(needs):
-    """
-    Maps vehicle names to type ids. Different spellings of the same vehicle
-    ('Löschfahrzeug (LF)', 'Löschfahrzeuge') resolve to the same ids and are
-    merged with the maximum amount instead of being added up.
-    """
-    wanted = {}
-    label_for = {}
-    for vehicle, amount in needs.items():
-        ids = vehicle_manager.getID(vehicle)
-        if not ids:
-            continue
-        key = tuple(sorted(ids))
-        if key in label_for:
-            label = label_for[key]
-            wanted[label] = (ids, max(wanted[label][1], amount))
-        else:
-            label_for[key] = vehicle
-            wanted[vehicle] = (ids, amount)
-    return wanted
-
-
 class Mission:
     """
     One mission, identified by its ID. All state lives in memory per ID, so
@@ -182,6 +146,7 @@ class Mission:
         self.next_check = 0.0     # timestamp, see RECHECK_AFTER
         self.last_status = None
         # state from the main page mission list (set by MissionManager.build_missions)
+        self.checked_at = 0.0
         self.list_state = "unknown"
         self.list_missing = ""
         self.list_patients = ""
@@ -281,8 +246,16 @@ class Mission:
             print(f"   error on mission {self.title or self.id}: {e}")
             status = "error"
         self.last_status = status
-        self.next_check = time.time() + RECHECK_AFTER[status]
+        self.checked_at = time.time()
+        self.next_check = self.checked_at + (CONFIRM_AFTER if self.seen_missing else RECHECK_AFTER[status])
         return status
+
+    def list_news(self, missing, patients):
+        """Takes over the needs shown in the mission list; new ones are looked at soon instead of at the next check."""
+        changed = (missing, patients) != (self.list_missing, self.list_patients)
+        self.list_missing, self.list_patients = missing, patients
+        if changed and (missing or "benötigen" in patients):
+            self.next_check = min(self.next_check, self.checked_at + NEWS_AFTER)
 
     def _collect_event_item(self):
         """Clicks the seasonal event item (Ostereier, Weihnachts-Objekte ...) if the mission page shows one."""
@@ -331,9 +304,13 @@ class Mission:
         # Never stack alerts: while vehicles are on their way, only what they do not bring along is sent (below).
         # Before the first one is there the page does not say what is missing, so complete the last alarm.
         coming = types_on_page(self.browser, DRIVING) if driving else {}
-        if driving and not at_scene and not self.alliance:
+        if not driving:
+            self.seen_missing = {}
+        elif not at_scene and not self.alliance:
             self.unmet = {}  # vehicles are on their way; the next check shows what is still missing
-            return self._send_owed()
+            status = self._send_owed()
+            if status == "sent" or not alerts(self.browser):  # patients others left behind may ask already
+                return status
         self.owed = {}  # everybody arrived: the page itself says what is missing now
 
         single = next((v for k, v in SINGLE_VEHICLE_MISSIONS.items() if k in self.title.upper()), None)
@@ -356,10 +333,8 @@ class Mission:
             needs = missing
         elif not at_scene and not self.alarmed:
             needs = self._known_requirements()
-            if self.medical:  # one ambulance per patient, each takes only one along
-                needs["RTW"] = max(needs.get("RTW", 0), self._patient_count())
-            elif self.certain_patients and not any("Berg" in k for k in needs):  # mountain rescue brings them down
-                # the game shows them only once a vehicle is there; an ambulance sent then arrives much later
+            if not any("Berg" in k for k in needs):  # mountain rescue brings them down
+                # patients ask only once a vehicle is there; an ambulance sent then arrives much later
                 for vehicle, amount in self._first_medical_needs().items():
                     needs[vehicle] = max(needs.get(vehicle, 0), amount)
         elif not at_scene and self._patient_count() and "Bergrettungsfahrzeug" not in patients:
@@ -395,6 +370,9 @@ class Mission:
             print(f"   no known vehicle types for {needs}")
             return self._join("error")
 
+        for label in PATIENT_VEHICLES & wanted.keys():  # one mission never gets all of them
+            ids, amount = wanted[label]
+            wanted[label] = (ids, most_for_one(ids, amount, self.helicopters.free))
         extra.update(expected)  # not counted as a shortage: they may turn out not to be needed
 
         print(f"   needs: { {k: v for k, (_, v) in wanted.items()} }"
@@ -438,9 +416,11 @@ class Mission:
         return "sent"
 
     def _first_medical_needs(self):
-        """What the certain patients will ask for, known before the first vehicle is there."""
-        count = self.certain_patients
-        needs = {"RTW": min(count, MAX_FIRST_RTW), "NEF": min(self.expected_doctors, MAX_FIRST_NEF),
+        """What the certain patients and those already on the page will ask for once a vehicle is there."""
+        seen = self._patient_count()
+        count = max(self.certain_patients, seen)
+        doctors = max(self.expected_doctors, seen // PATIENTS_PER_NEF if seen > self.certain_patients else 0)
+        needs = {"RTW": min(count, MAX_FIRST_RTW), "NEF": min(doctors, MAX_FIRST_NEF),
                  "KdoW-LNA": int(count >= LNA_FROM), "KdoW-OrgL": int(count >= ORGL_FROM)}
         return {vehicle: amount for vehicle, amount in needs.items() if amount}
 

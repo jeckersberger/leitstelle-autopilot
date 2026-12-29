@@ -1,10 +1,11 @@
 """
-Profit for the dashboard: today's figures from the game's own finance page.
+Today's figures from the game's own finance page: the profit for the dashboard and what may still be spent.
 """
 import re
 import time
 
 DAY_PAGE = "/credits/overview"  # one row per day: sum, expenses, income, date
+KEEP_PROFIT = 0.1  # part of each day's income that is never spent, so every day ends with a profit
 
 
 def today(page, now=None):
@@ -21,3 +22,8 @@ def today(page, now=None):
         return None
     total, spent, earned = days.get(date, (0, 0, 0))
     return {"date": date, "profit": total, "earned": earned, "spent": abs(spent)}
+
+
+def left_to_spend(day):
+    """Credits the bot may spend today; what the player spends counts as well. 0 if the figures are not known."""
+    return max(0, int(day["earned"] * (1 - KEEP_PROFIT)) - day["spent"]) if day else 0

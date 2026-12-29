@@ -122,6 +122,7 @@ class HandoverTest(unittest.TestCase):
         m.list_name = "Übergabeort, 91227 Leinburg"
         self.assertTrue(mission_manager.needs_attention(m))
         m.browser.execute_script.return_value = []
+        m.browser.find_elements.return_value = []
         with mock.patch.multiple(m, _open=mock.DEFAULT, _collect_event_item=mock.DEFAULT, _transport_prisoners=mock.DEFAULT,
                                  _exists=mock.Mock(side_effect=lambda i: i == "mission_vehicle_driving"), _patient_count=mock.Mock(return_value=0),
                                  _read_title=mock.Mock(return_value="ÜBERGABEORT")), mock.patch.object(activity, "log"), \

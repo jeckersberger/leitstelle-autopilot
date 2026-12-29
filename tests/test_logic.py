@@ -390,7 +390,7 @@ class MissionDecisionTest(unittest.TestCase):
         m.certain_patients, m.expected_doctors = 35, 7
         _, disp = self.run_process(m)
         wanted = {k: v[1] for k, v in disp.call_args[0][1].items()}
-        self.assertEqual(wanted, {"ELW 1": 1, "RTW": 10, "NEF": 5, "KdoW-LNA": 1, "KdoW-OrgL": 1})
+        self.assertEqual(wanted, {"ELW 1": 1, "RTW": 30, "NEF": 7, "KdoW-LNA": 1, "KdoW-OrgL": 1})
         m = self.make_mission("UNFALL")
         m.certain_patients = 5
         self.assertEqual(m._first_medical_needs(), {"RTW": 5, "KdoW-LNA": 1})
@@ -423,6 +423,45 @@ class MissionDecisionTest(unittest.TestCase):
         status, disp = self.run_process(m)
         self.assertEqual(status, "done")
         disp.assert_not_called()
+
+    def test_patients_already_on_the_page_count_for_the_first_alarm(self):
+        m = self.make_mission("ANSCHLAG AM VOLKSFEST")  # the game publishes no data for it
+        m._patient_count.return_value = 74
+        _, disp = self.run_process(m)
+        self.assertEqual({k: v[1] for k, v in disp.call_args[0][1].items()},
+                         {"ELW 1": 1, "RTW": 30, "NEF": 10, "KdoW-LNA": 1, "KdoW-OrgL": 1})
+
+    def test_one_mission_never_gets_all_vehicles_of_a_kind(self):
+        from missionchief import recall
+        with mock.patch.object(recall, "_owned", {28: 100}):
+            self.assertEqual(recall.most_for_one([28], 60, {28: 50}), 30)
+            self.assertEqual(recall.most_for_one([28], 9, {28: 5}), 9)
+            self.assertEqual(recall.most_for_one([28], 60, {28: 10}), 5)
+            m = self.make_mission("MASSENANFALL", driving=True, at_scene=True, patients={"RTW": 60})
+            m.browser.execute_script.return_value = [28] * 20  # those on their way are taken off first
+            m.helicopters.free = {28: 50}
+            self.run_process(m)
+            self.assertEqual(self.run_process(m)[1].call_args[0][1]["RTW"][1], 30)
+
+    def test_new_needs_are_looked_at_within_seconds(self):
+        now = time.time()
+        m = self.make_mission("BRAND", driving=True, at_scene=True, missing={"RTW": 3})
+        self.run_process(m)
+        self.assertLess(m.next_check - now, 5)  # the second look follows at once
+        m.checked_at, m.next_check = now, now + 90
+        m.list_news("", "3 Patienten")
+        self.assertEqual(m.next_check, now + 90)  # nobody asks for anything
+        m.list_news("", "3x Wir benötigen: RTW")
+        self.assertEqual(m.next_check, now + mission_module.NEWS_AFTER)
+        m.next_check = now + 90
+        m.list_news("", "3x Wir benötigen: RTW")
+        self.assertEqual(m.next_check, now + 90)
+
+    def test_patients_ask_while_everybody_is_driving(self):
+        m = self.make_mission("MASSENANFALL", driving=True, patients={"RTW": 4})
+        self.run_process(m)
+        status, disp = self.run_process(m, sent={"RTW": 4})
+        self.assertEqual((status, disp.call_args[0][1]["RTW"][1]), ("sent", 4))
 
     def test_yellow_missions_are_no_shortage(self):
         from missionchief import mission_manager as mm

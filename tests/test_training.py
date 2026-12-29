@@ -2,6 +2,7 @@
 import os
 import sys
 import tempfile
+import time
 import unittest
 import unittest.mock
 
@@ -14,7 +15,7 @@ _tmp = tempfile.mkdtemp()
 activity.LOG_FILE = os.path.join(_tmp, "activity.jsonl")
 activity.STATE_FILE = os.path.join(_tmp, "state.json")
 
-from missionchief import training_manager as tm  # noqa: E402
+from missionchief import balance, training_manager as tm  # noqa: E402
 from missionchief.shortage_tracker import ShortageTracker  # noqa: E402
 
 from missionchief import classroom_fill, special_vehicles, station_builder, vehicle_buyer  # noqa: E402
@@ -52,6 +53,8 @@ SCHOOL_HTML = ('<form action="/buildings/900/education" method="post">'
 
 
 class FakeApi:
+    earned, spent = 90_000_000, 0  # today
+
     extra_staff = ""
 
     def __init__(self, credits=5_000_000, school_html=SCHOOL_HTML):
@@ -83,6 +86,9 @@ class FakeApi:
             return '<tr data-filterable-by="[&quot;notarzt&quot;]"><td>A</td><td>Verfügbar</td></tr>' + self.extra_staff
         if path == "/buildings/900":
             return self.school_html
+        if path == balance.DAY_PAGE:
+            day = time.strftime("%d.%m.%Y")
+            return f"<tr><td>0</td><td>-{self.spent}</td><td>{self.earned}</td><td>{day}</td></tr>"
         return ""
 
     def post(self, path, fields=None):
@@ -212,6 +218,17 @@ class TrainingManagerTest(unittest.TestCase):
         poor = FakeApi(credits=1_200_000, school_html=no_rooms)
         self.manager(poor).run()
         self.assertFalse([p for p, _ in poor.posts if "/extension/" in p])
+
+    def test_every_day_ends_with_a_profit(self):
+        api = FakeApi()
+        api.earned, api.spent = 1_000_000, 600_000
+        m = self.manager(api)
+        m.run()
+        self.assertEqual(m.budget, 300_000)  # a tenth of the income always stays
+        self.assertFalse(m._can_spend(300_001))
+        self.assertTrue(m._act("station", "x", "/buildings", cost=200_000))
+        self.assertFalse(m._can_spend(100_001))
+        self.assertEqual([balance.left_to_spend(d) for d in (None, {"earned": 5, "spent": 9})], [0, 0])
 
     def test_hires_where_crew_is_missing(self):
         api = FakeApi()
