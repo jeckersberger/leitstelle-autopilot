@@ -364,6 +364,10 @@ class TrainingManager:
             activity.log("error", f"Freie Klassenräume füllen fehlgeschlagen: {e}")
         self.hire(buildings, with_plans)
         try:
+            special.crew_parked(vehicles)
+        except Exception as e:
+            activity.log("error", f"Besatzung zuweisen fehlgeschlagen: {e}")
+        try:
             special.buy_ready(buildings, vehicles)
         except Exception as e:
             activity.log("error", f"Kauf Sonderfahrzeuge fehlgeschlagen: {e}")

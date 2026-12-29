@@ -105,6 +105,11 @@ class BuyTest(unittest.TestCase):
         self.assertEqual(vehicle_buyer.crew_on_page(bound, 99), 1)
         self.assertNotIn("/vehicles/99/zuweisungDo/1", available_people(bound))
 
+    def test_people_bound_to_another_vehicle_stay_there(self):
+        other = ASSIGN_PAGE.replace('btn btn-success" href="/vehicles/99/zuweisungDo/1"',
+                                    'btn btn-warning" href="/vehicles/99/zuweisungDo/1"')
+        self.assertNotIn("/vehicles/99/zuweisungDo/1", available_people(other))
+
     def test_course_filter_for_the_crew(self):
         self.assertEqual(available_people(ASSIGN_PAGE, "Dienstgruppenleitung"), ["/vehicles/99/zuweisungDo/3"])
 

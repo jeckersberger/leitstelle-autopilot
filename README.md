@@ -2,8 +2,8 @@
 
 Automatisiert [leitstellenspiel.de](https://www.leitstellenspiel.de) mit Selenium:
 
-- **Einsätze abarbeiten** – rote Einsätze zuerst, fehlende Fahrzeuge werden gezielt nachalarmiert, ohne Doppelalarmierung
-- **MANV** – ab fünf Patienten fliegen zusätzlich bis zu drei RTH mit; drei bleiben immer für Patienten frei, die einen anfordern
+- **Einsätze abarbeiten** – rote Einsätze zuerst; was fehlt, wird schon nachalarmiert, während andere noch anfahren. Was unterwegs ist, zählt mit, damit nichts doppelt fährt
+- **MANV** – ab fünf Patienten fliegen zusätzlich bis zu drei RTH mit; drei bleiben immer für Patienten frei, die einen anfordern. LNA und OrgL fahren mit dem ersten Alarm mit, sobald fünf bzw. zehn Patienten möglich sind
 - **Geplante Einsätze** – Fahrzeuge fahren erst eine halbe Stunde vor Beginn los und sind bis dahin für andere Einsätze frei
 - **Sprechwünsche** – Patienten ins Krankenhaus, Gefangene in die Zelle
 - **Event-Objekte** einsammeln (z. B. saisonale Sonderobjekte)
@@ -122,6 +122,7 @@ missionchief/
   own_use.py             wie viele Fahrzeuge eigene Einsätze gleichzeitig brauchen
   workers.py             mehrere Browser gleichzeitig
   utils.py               Seitenhelfer, Fahrzeuge anhaken und alarmieren
+  prisoners.py           Gefangene in die Zelle bringen
   alerts.py              Patientenbedarf (RTW, NEF, LNA, OrgL)
   vehicle_manager.py     Fahrzeugnamen -> Fahrzeugtyp-IDs
   mission_info.py        Einsatzanforderungen aus der Hilfe-Seite

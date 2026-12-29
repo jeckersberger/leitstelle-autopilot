@@ -28,6 +28,7 @@ _ASSIGN_RE = re.compile(r'href="(/vehicles/\d+/zuweisungDo/\d+)"')
 
 # button of people already bound to this vehicle; its link has the same address but removes them again
 BOUND = "btn-assigned"
+BOUND_ELSEWHERE = "btn-warning"  # people bound to another vehicle; clicking would take them away from there
 
 
 def buy_link(page, type_id):
@@ -42,7 +43,9 @@ def available_people(page, course=None):
     """Assign links of free people ('Verfügbar'), untrained first; with a course only people who have it."""
     untrained, trained = [], []
     for trainings, row in _ROW_RE.findall(page or ""):
-        if "Verfügbar" not in row or BOUND in row or (course and f"&quot;{course}&quot;" not in trainings):
+        if "Verfügbar" not in row or BOUND in row or BOUND_ELSEWHERE in row:
+            continue
+        if course and f"&quot;{course}&quot;" not in trainings:
             continue
         link = _ASSIGN_RE.search(row)
         if link:

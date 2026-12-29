@@ -13,13 +13,15 @@ from .fleet import free_by_type
 from .paths import RUNTIME_DIR
 from .placement import main_area
 from .staff import load_staff, usable_people
-from .vehicle_buyer import VehicleBuyer, buy_link, free_personnel
+from .no_crew import AT_STATION
+from .vehicle_buyer import VehicleBuyer, available_people, buy_link, crew_on_page, free_personnel
 
 PLANS_FILE = RUNTIME_DIR / "vehicle_plans.json"
 MAX_OPEN_PLANS = 10
 MAX_PLANS_PER_TYPE = 3
 ENOUGH_IDLE = 3  # do not buy a planned vehicle while this many of its type stand idle
 PLAN_MAX_AGE = 14 * 86400  # give up when the slot or the people never become available
+MAX_CREWED_PER_RUN = 10  # parked vehicles whose crew is looked at per run
 MAX_STATIONS_CHECKED = 8  # purchase pages opened per run while looking for a free slot
 
 
@@ -118,6 +120,31 @@ class SpecialVehicles:
         own = [v for v in vehicles if v["building_id"] == building_id and self.courses.get(v["vehicle_type"]) == course]
         people = usable_people(load_staff(self.api, building_id), course, {v.get("id") for v in own})
         return len(people) - sum(self._crew(v["vehicle_type"]) for v in own)
+
+    def crew_parked(self, vehicles):
+        """
+        Binds trained people to parked vehicles that have too few to leave; otherwise they ride along on other
+        vehicles. Only empty seats, nobody is taken from another vehicle. Returns the number of vehicles crewed.
+        """
+        short = [v for v in vehicles if v["vehicle_type"] in self.courses and v.get("fms_real") == AT_STATION
+                 and (v.get("assigned_personnel_count") or 0) < (self.types[v["vehicle_type"]]["staff"].get("min") or 1)]
+        crewed = 0
+        for v in short:
+            if crewed >= MAX_CREWED_PER_RUN:
+                break
+            staff, course = self.types[v["vehicle_type"]]["staff"], self.courses[v["vehicle_type"]]
+            page = self.api.get_html(f"/vehicles/{v['id']}/zuweisung")
+            on_board, free = crew_on_page(page, v["id"]), len(available_people(page, course))
+            least = staff.get("min") or 1
+            if on_board >= least or on_board + free < least:
+                continue  # crewed already, or not enough trained people: a course has to come first
+            seats = v.get("max_personnel_override") or staff["max"]
+            prefix = "[Probelauf] " if self.manager.dry_run else ""
+            bound = min(seats, on_board + free) if self.manager.dry_run else self.buyer.assign_crew(v["id"], seats, course)
+            crewed += 1
+            activity.log("plan" if prefix else "info", f"{prefix}Besatzung fest zugewiesen: {v.get('caption') or v['id']} "
+                                                       f"{bound}/{seats}", vehicle=v["id"])
+        return crewed
 
     def buy_ready(self, buildings, vehicles):
         """Buys every planned vehicle whose full crew is trained and free; returns their number."""

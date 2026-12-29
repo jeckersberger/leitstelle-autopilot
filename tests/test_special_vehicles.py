@@ -127,6 +127,24 @@ class SpecialVehicleTest(unittest.TestCase):
         special.plan(NEED, town + [station(1, 0, 50, lat=49.4)], [])
         self.assertEqual(special.plans, [])
 
+    def test_parked_vehicle_without_a_crew_gets_trained_people(self):
+        person = ('<tr id="personal_{0}" data-filterable-by="[&quot;%s&quot;]"><td>Verfügbar</td><td><a class="btn {1}" '
+                  'href="/vehicles/7/zuweisungDo/{0}">x</a></td></tr>' % COURSE)
+        page = person.format(1, "btn-warning") + person.format(2, "btn-success")
+        self.manager.api.get_html.side_effect = lambda path: page
+        self.manager.api.post.return_value = (True, {})
+        parked = {"id": 7, "building_id": 1, "vehicle_type": HEIGHT, "fms_real": 2, "assigned_personnel_count": 0}
+        special = self.special()
+        self.assertEqual(special.crew_parked([{**parked, "fms_real": 6}, {**parked, "assigned_personnel_count": 1}]), 0)
+        self.manager.dry_run = True
+        self.assertEqual(special.crew_parked([parked]), 1)
+        self.manager.api.post.assert_not_called()
+        self.manager.dry_run = False
+        self.assertEqual(special.crew_parked([parked]), 1)
+        self.manager.api.post.assert_called_once_with("/vehicles/7/zuweisungDo/2")  # 1 belongs to another vehicle
+        special.types = {HEIGHT: {**TYPES[HEIGHT], "staff": {**TYPES[HEIGHT]["staff"], "min": 2}}}
+        self.assertEqual(special.crew_parked([parked]), 0)  # one is not enough to leave
+
     def test_trial_run_and_reserve_buy_nothing(self):
         self.staff = row(COURSE) * 3
         self.manager._can_spend.return_value = False

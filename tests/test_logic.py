@@ -397,6 +397,45 @@ class MissionDecisionTest(unittest.TestCase):
         m.certain_patients = 4
         self.assertEqual(m._first_medical_needs(), {"RTW": 4})
 
+    def test_leaders_leave_with_the_first_alarm_when_many_patients_are_possible(self):
+        m = self.make_mission("VERKEHRSUNFALL MIT LINIENBUS")
+        m.likely_patients = 20
+        self.run_process(m)
+        self.assertEqual(set(m.unmet), {"ELW 1"})  # never a shortage
+        m = self.make_mission("BRENNENDER BUS")
+        m.likely_patients = 11
+        _, disp = self.run_process(m, sent={"ELW 1": 1, "KdoW-LNA": 1, "KdoW-OrgL": 1})
+        self.assertEqual({k: v[1] for k, v in disp.call_args[0][1].items()}, {"ELW 1": 1, "KdoW-LNA": 1, "KdoW-OrgL": 1})
+        self.assertEqual(self.run_process(m)[0], "done")
+        self.assertEqual(set(m._likely_leaders({"KdoW-LNA": 1})), {"KdoW-OrgL"})
+
+    def test_the_rest_is_sent_while_others_drive(self):
+        m = self.make_mission("BRENNENDE WALDHÜTTE", driving=True, at_scene=True, missing={"RTW": 3},
+                              patients={"RTW": 3, "KdoW-LNA": 1, "KdoW-OrgL": 1})
+        m.browser.execute_script.return_value = [56, 28]  # OrgL and one RTW are on their way
+        status, disp = self.run_process(m)
+        self.assertEqual(status, "waiting")  # one more look first: a vehicle may just be leaving or arriving
+        disp.assert_not_called()
+        status, disp = self.run_process(m, sent={"KdoW-LNA": 1})
+        self.assertEqual((status, {k: v[1] for k, v in disp.call_args[0][1].items()}), ("sent", {"KdoW-LNA": 1, "RTW": 2}))
+        self.assertEqual(m.unmet, {})  # no shortage while it is being worked on
+        m.browser.execute_script.return_value = [55, 56, 28, 28, 28]
+        status, disp = self.run_process(m)
+        self.assertEqual(status, "done")
+        disp.assert_not_called()
+
+    def test_yellow_missions_are_no_shortage(self):
+        from missionchief import mission_manager as mm
+        m = self.make_mission("BRAND")
+        m.list_state, m.list_missing = "yellow", "Fehlende Fahrzeuge: 1 RTW"
+        self.assertTrue(mm.needs_attention(m))
+        manager = mm.MissionManager(mock.Mock())
+        manager.missions, manager.shortages = {"1": m}, mock.Mock()
+        with mock.patch.object(manager, "_free_vehicles", return_value={}), mock.patch.object(mm.activity, "set_state"), \
+                mock.patch.object(manager, "_sample_shortages"):
+            manager.process_missions(5)
+        manager.shortages.report.assert_called_once_with(m.id, {})
+
     def test_mass_casualty_gets_extra_helicopters(self):
         from missionchief.alliance_missions import free_helicopters
         label = mission_module.RTH_LABEL
@@ -425,7 +464,7 @@ class MissionDecisionTest(unittest.TestCase):
         m.certain_patients = 4
         self.run_process(m, sent={"ELW 1": 1, "RTW": 1})
         self.assertEqual({k: v[1] for k, v in m.owed.items()}, {"RTW": 3})
-        m._exists = mock.Mock(return_value=True)  # driving
+        m._exists = mock.Mock(side_effect=lambda i: i == "mission_vehicle_driving")
         status, disp = self.run_process(m, sent={"RTW": 2})
         self.assertEqual((status, disp.call_args[0][1]["RTW"][1], list(disp.call_args[0][1])), ("sent", 3, ["RTW"]))
         self.run_process(m, sent={"RTW": 1})

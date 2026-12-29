@@ -121,8 +121,9 @@ class HandoverTest(unittest.TestCase):
         m = make(7, state="yellow")
         m.list_name = "Übergabeort, 91227 Leinburg"
         self.assertTrue(mission_manager.needs_attention(m))
+        m.browser.execute_script.return_value = []
         with mock.patch.multiple(m, _open=mock.DEFAULT, _collect_event_item=mock.DEFAULT, _transport_prisoners=mock.DEFAULT,
-                                 _exists=mock.Mock(return_value=True), _patient_count=mock.Mock(return_value=0),
+                                 _exists=mock.Mock(side_effect=lambda i: i == "mission_vehicle_driving"), _patient_count=mock.Mock(return_value=0),
                                  _read_title=mock.Mock(return_value="ÜBERGABEORT")), mock.patch.object(activity, "log"), \
                 mock.patch.object(mission_module, "dispatch", return_value={"RTW": 1}) as dispatch:
             self.assertEqual((m._process(), m._process()), ("sent", "waiting"))
@@ -149,6 +150,8 @@ class OthersTest(unittest.TestCase):
                 mock.patch.object(activity, "log"), mock.patch.object(mission_module, "alerts", return_value={}), \
                 mock.patch.object(mission_module, "learn_requirements"), \
                 mock.patch.object(mission_module, "dispatch", return_value={"RTW": 1}) as dispatch:
+            self.assertEqual(m._process(), "waiting")  # it may just be leaving or arriving
+            dispatch.assert_not_called()
             self.assertEqual(m._process(), "sent")
         self.assertEqual([v[1] for v in dispatch.call_args.args[1].values()], [1])
 
@@ -159,7 +162,7 @@ class OthersTest(unittest.TestCase):
         m.list_missing = "Fehlende Fahrzeuge: 1 RTW"
         self.assertTrue(mission_manager.needs_attention(m))
         m.alliance = False
-        self.assertFalse(mission_manager.needs_attention(m))
+        self.assertTrue(mission_manager.needs_attention(m))
 
 
 class JoinTest(unittest.TestCase):

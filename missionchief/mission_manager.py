@@ -5,7 +5,8 @@ from . import activity
 from .capacity import set_crew
 from . import no_crew, planned, recall
 from .alliance_missions import JOIN_WITH, Spare, free_helicopters, share_places, spare_vehicles, wants_to_join
-from .fleet import free_by_type, free_count, load_certain_patients, load_expected_doctors, load_medical_types, load_mission_credits
+from .fleet import free_by_type, free_count, load_certain_patients, load_expected_doctors, load_likely_patients, \
+    load_medical_types, load_mission_credits
 from .mission import Mission, merge_by_type, translate_special
 from .own_use import OwnUse, at_missions
 from .shortage_tracker import ShortageTracker
@@ -55,11 +56,11 @@ CREDITS_FALLBACK = 0
 def needs_attention(mission):
     """
     Decides from the main page alone whether opening the mission page is worth it.
-    Yellow = vehicles on the way -> wait (alliance: they may not bring everything). Green without missing/patient needs -> nothing to do.
+    Green or yellow (vehicles on the way) without missing/patient needs -> nothing to do.
     """
     if wants_to_join(mission) or mission.is_handover() and not mission.alarmed:
         return True
-    if planned.can_wait(mission) or mission.list_state == "yellow" and not mission.alliance:
+    if planned.can_wait(mission):
         return False
     if mission.list_state in ("green", "yellow"):
         return bool(mission.list_missing) or "benötigen" in mission.list_patients
@@ -148,6 +149,7 @@ class MissionManager:
         self.own_use = OwnUse()
         self.spare = Spare()  # vehicles the alliance may get, see alliance_missions.py
         self.patients = {}  # mission type id -> certain patients, same source
+        self.likely = {}  # mission type id -> patients at most, same source
         self.doctors = {}  # mission type id -> doctors to expect, same source
         self.stats = {"opened": 0, "skipped_hopeless": 0}
 
@@ -232,9 +234,10 @@ class MissionManager:
             mission.spare = self.spare
             mission.helicopters = helicopters
             mission.certain_patients = self.patients.get(str(mission.type_id), 0)
+            mission.likely_patients = self.likely.get(str(mission.type_id), 0)
             mission.expected_doctors = self.doctors.get(str(mission.type_id), 0)
         for mission in skipped:  # still counts as a shortage, just not worth a page load
-            if mission.list_missing:
+            if mission.list_missing and mission.list_state != "yellow":  # yellow: it may be on the way
                 mission.unmet = list_needs(mission)
             self._report_shortage(mission)
         self.stats["skipped_hopeless"] += len(skipped)
@@ -293,6 +296,7 @@ class MissionManager:
                 self.credits = load_mission_credits(self.api)
                 self.medical = load_medical_types(self.api)
                 self.patients = load_certain_patients(self.api)
+                self.likely = load_likely_patients(self.api)
                 self.doctors = load_expected_doctors(self.api)
             except Exception as e:
                 print(f"Mission credits not readable: {e}")

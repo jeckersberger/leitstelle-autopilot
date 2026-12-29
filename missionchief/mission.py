@@ -13,7 +13,7 @@ import time
 from selenium.common.exceptions import NoSuchElementException
 from selenium.webdriver.common.by import By
 
-from . import activity, unknown
+from . import activity, prisoners, unknown
 from .alerts import alerts
 from .alliance_missions import AT_SCENE, DRIVING, JOIN_WITH, Spare, limit_to_spare, types_on_page, wants_to_join, \
     without_coming
@@ -22,7 +22,7 @@ from .mission_info import findInfo
 from .recall import out_of_reach
 from .paths import LEARNED_MISSIONS_FILE, MISSIONS_HISTORY_FILE
 from .vehicle_manager import SUBSTITUTES, VehicleManager
-from .utils import BASE_URL, dispatch, parse_vehicle_list, wait_for_page, wait_until
+from .utils import BASE_URL, dispatch, parse_vehicle_list, wait_for_page
 
 HISTORY_FILE = LEARNED_MISSIONS_FILE
 BASE_HISTORY_FILE = MISSIONS_HISTORY_FILE
@@ -167,22 +167,6 @@ def merge_by_type(needs):
     return wanted
 
 
-PRISONERS_TEXT = "Gefangene sollen abtransportiert werden"
-# first green cell button per vehicle; '/-1' = release the prisoners (never wanted)
-PRISONER_LINKS_JS = """
-var first = {};
-document.querySelectorAll('a.btn-success').forEach(function (a) {
-    var m = (a.getAttribute('href') || '').match(/^\\/vehicles\\/(\\d+)\\/gefangener\\/(\\d+)/);
-    if (m && !first[m[1]]) { first[m[1]] = a.getAttribute('href'); }
-});
-return Object.keys(first).map(function (k) { return first[k]; });
-"""
-FETCH_OK_JS = """
-var done = arguments[arguments.length - 1];
-fetch(arguments[0], {credentials: 'same-origin'}).then(function (r) { done(r.ok); }).catch(function () { done(false); });
-"""
-
-
 class Mission:
     """
     One mission, identified by its ID. All state lives in memory per ID, so
@@ -213,6 +197,8 @@ class Mission:
         self.red_since = None     # when the mission list first showed it red (for the dashboard)
         self.medical = False      # ambulance mission without other vehicles (from the game's mission data)
         self.certain_patients = 0  # patients this mission type has for sure (same source)
+        self.likely_patients = 0  # patients it may have at most (same source)
+        self.seen_missing = {}    # {label: amount} still missing at the last check while others were driving
         self.expected_doctors = 0  # emergency doctors to expect for them (same source)
         # {type ids: free vehicles in the game} when the last check could send nothing
         self.free_at_failure = {}
@@ -313,21 +299,9 @@ class Mission:
         return False
 
     def _transport_prisoners(self):
-        """
-        'Gefangene sollen abtransportiert werden': the police cars at the scene get cell buttons
-        (filled in by the page's JavaScript). Per car the first green button = nearest free cell.
-        """
-        if PRISONERS_TEXT not in (self.browser.page_source or ""):
-            return 0
-        wait_until(lambda: self.browser.execute_script(PRISONER_LINKS_JS), timeout=4)
-        hrefs = self.browser.execute_script(PRISONER_LINKS_JS) or []
-        sent = 0
-        for href in hrefs:
-            response = self.browser.execute_async_script(FETCH_OK_JS, href)
-            sent += 1 if response else 0
+        """Sends the police cars at the scene to their cells; returns their number."""
+        sent = prisoners.transport(self.browser, self.title or self.id, self.id)
         if sent:
-            print(f"   prisoners: {sent} car(s) sent to a cell")
-            activity.log("sprechwunsch", f"{self.title or self.id}: {sent}x Gefangene in Zelle", mission=self.id)
             self._open()  # page changed
         return sent
 
@@ -354,10 +328,10 @@ class Mission:
             wanted = {"RTW": ([28], max(1, self._patient_count()))}
             return self._after_dispatch(wanted, dispatch(self.browser, wanted))
 
-        # Never stack alerts while vehicles are still on their way, only complete the last one.
-        # At alliance missions somebody is nearly always driving: there it counts what they bring along.
-        coming = types_on_page(self.browser, DRIVING) if driving and self.alliance else {}
-        if driving and not self.alliance:
+        # Never stack alerts: while vehicles are on their way, only what they do not bring along is sent (below).
+        # Before the first one is there the page does not say what is missing, so complete the last alarm.
+        coming = types_on_page(self.browser, DRIVING) if driving else {}
+        if driving and not at_scene and not self.alliance:
             self.unmet = {}  # vehicles are on their way; the next check shows what is still missing
             return self._send_owed()
         self.owed = {}  # everybody arrived: the page itself says what is missing now
@@ -399,22 +373,29 @@ class Mission:
 
         for vehicle, amount in patients.items():
             needs[vehicle] = max(needs.get(vehicle, 0), amount)
-        extra = self._read_capacity()  # also when only litres/crew are missing (no vehicle line)
+        expected = {} if at_scene or driving or self.alarmed else self._likely_leaders(needs)
+        extra = dict(self._read_capacity())  # also when only litres/crew are missing (no vehicle line)
 
         if not needs and not extra:
             self.unmet = {}
             return self._join("done")
 
         wanted = merge_by_type(translate_special(needs)) if needs else {}
-        if coming and (wanted or extra):
+        if driving and (wanted or extra):
+            self.unmet = {}
             wanted, extra = without_coming(wanted, coming), without_coming(extra, coming)
             if not wanted and not extra:
-                print("   the others have everything on the way")
-                self.unmet = {}
+                print("   everything is on the way")
+                self.seen_missing = {}
                 return self._join("done")
+            wanted, extra = self._still_missing(wanted, extra)
+            if not wanted and not extra:
+                return self._join("waiting")
         if not wanted and not extra:
             print(f"   no known vehicle types for {needs}")
             return self._join("error")
+
+        extra.update(expected)  # not counted as a shortage: they may turn out not to be needed
 
         print(f"   needs: { {k: v for k, (_, v) in wanted.items()} }"
               + (f" + { {k: v[1] for k, v in extra.items()} }" if extra else ""))
@@ -426,7 +407,21 @@ class Mission:
         if self.alliance:
             possible, extra = limit_to_spare({**wanted, **extra}, self.spare), {}
         # capacity needs are sent too, but not counted as vehicle shortages (litres are no vehicles)
-        return self._join(self._after_dispatch(wanted, dispatch(self.browser, {**possible, **extra})))
+        status = self._after_dispatch(wanted, dispatch(self.browser, {**possible, **extra}))
+        if driving:
+            self.unmet = {}  # not a shortage yet, the mission is being worked on
+            status = "sent" if status == "sent" else "waiting"
+        return self._join(status)
+
+    def _still_missing(self, *needs):
+        """
+        What was missing at the last check as well. A vehicle that just left or arrived may be in neither the
+        list of driving ones nor taken off what is missing, and would be sent twice.
+        """
+        seen = self.seen_missing
+        self.seen_missing = {label: spec[1] for part in needs for label, spec in part.items() if label not in seen}
+        return [{label: (ids, min(amount, seen[label]), *weight) for label, (ids, amount, *weight) in part.items()
+                 if label in seen} for part in needs]
 
     def is_handover(self):
         return not self.alliance and HANDOVER in (self.title or self.list_name).upper()
@@ -458,6 +453,13 @@ class Mission:
         there = types_on_page(self.browser, DRIVING, AT_SCENE) if amount > 0 else {}
         amount -= max(self.rth_sent, sum(there.get(i, 0) for i in SUBSTITUTES["RTH"]))
         return limit_to_spare({RTH_LABEL: (SUBSTITUTES["RTH"], amount)}, self.helicopters) if amount > 0 else {}
+
+    def _likely_leaders(self, needs):
+        """LNA/OrgL for the first alarm if there may be so many patients; asked for later they come far too late."""
+        if any("Berg" in k for k in needs):
+            return {}
+        return {label: (vehicle_manager.getID(label), 1) for label, limit in
+                (("KdoW-LNA", LNA_FROM), ("KdoW-OrgL", ORGL_FROM)) if self.likely_patients >= limit and label not in needs}
 
     def _send_owed(self):
         """Sends what the last alarm could not get, while the others are still driving. 'sent' or 'waiting'."""
