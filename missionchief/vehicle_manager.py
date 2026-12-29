@@ -140,6 +140,12 @@ class VehicleManager:
             return [130, 131, 133]
         elif vehiclename.find('MEK') > -1:
             return [81, 82]
+        elif vehiclename.find('Drohne') > -1:
+            return [126, 127, 125, 128, 129]  # MTF Drohne, GW-UAS, MTW-Tr UL, ELW Drohne, ELW 2 Drohne
+        elif vehiclename.find('Wasserwerfer') > -1:
+            return [72]  # WaWe 10
+        elif vehiclename.find('Rettungstreppe') > -1:
+            return [76]
         # Bergrettung / Luftrettung
         elif vehiclename.find('Höhenrettung (Bergrettung)') > -1:
             return [158, 155]

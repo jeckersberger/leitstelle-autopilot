@@ -161,7 +161,7 @@ def merge_by_type(needs):
     return wanted
 
 
-_reported_unknown = set()  # each unknown kind of personnel is reported once per start
+_reported_unknown = set()  # each unknown vehicle or kind of personnel is reported once per start
 
 PRISONERS_TEXT = "Gefangene sollen abtransportiert werden"
 # first green cell button per vehicle; '/-1' = release the prisoners (never wanted)
@@ -246,10 +246,14 @@ class Mission:
     def _read_capacity(self):
         """Water, crew, foam, pumps ... from 'Uns fehlt' / 'Fehlendes Personal' (see capacity.py)."""
         text = "\n".join(e.text for e in self.browser.find_elements(By.ID, "missing_text") if e.text)
-        for name in set(unknown_people(text)) - _reported_unknown:
-            _reported_unknown.add(name)
-            activity.log("error", f"Das Spiel verlangt Personal, das der Bot noch nicht kennt: {name} ({self.title})", mission=self.id)
+        self._report_unknown(unknown_people(text))
         return capacity_needs(text) if text else {}
+
+    def _report_unknown(self, names):
+        """What the game asks for and the bot cannot match goes to the dashboard, else the mission just stays red."""
+        for name in set(names) - _reported_unknown:
+            _reported_unknown.add(name)
+            activity.log("error", f"Das Spiel verlangt etwas, das der Bot noch nicht kennt: {name} ({self.title})", mission=self.id)
 
     def _patient_count(self):
         return len(self.browser.find_elements(By.CSS_SELECTOR, ".mission_patient"))
@@ -364,6 +368,7 @@ class Mission:
 
         if missing:
             learn_requirements(self.title, missing)
+            self._report_unknown([n for n in missing if n not in _reported_unknown and not vehicle_manager.getID(n)])
             needs = missing
         elif not at_scene and not self.alarmed:
             needs = self._known_requirements()
