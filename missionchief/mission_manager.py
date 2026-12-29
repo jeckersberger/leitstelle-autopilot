@@ -4,7 +4,7 @@ import time
 from . import activity
 from .capacity import set_crew
 from . import no_crew, planned, recall
-from .alliance_missions import Spare, share_places, spare_vehicles
+from .alliance_missions import JOIN_WITH, Spare, free_helicopters, share_places, spare_vehicles, wants_to_join
 from .fleet import free_by_type, free_count, load_certain_patients, load_expected_doctors, load_medical_types, load_mission_credits
 from .mission import Mission, merge_by_type, translate_special
 from .own_use import OwnUse, at_missions
@@ -36,6 +36,7 @@ return Array.from(document.querySelectorAll('div.missionSideBarEntry')).filter(f
         type_id: e.getAttribute('mission_type_id'),
         alliance: !!list && list.id.indexOf('alliance') >= 0,
         planned: !!list && list.id.indexOf('sicherheitswache') >= 0,
+        joined: !!e.querySelector('.glyphicon-user:not(.hidden)'),
         starts: starts[e.getAttribute('mission_id')] || null,
         name: caption ? caption.innerText.trim() : '',
         state: pc.indexOf('mission_panel_red') >= 0 ? 'red'
@@ -54,11 +55,13 @@ CREDITS_FALLBACK = 0
 def needs_attention(mission):
     """
     Decides from the main page alone whether opening the mission page is worth it.
-    Yellow = vehicles on the way -> wait. Green without missing/patient needs -> nothing to do.
+    Yellow = vehicles on the way -> wait (alliance: they may not bring everything). Green without missing/patient needs -> nothing to do.
     """
-    if mission.list_state == "yellow" or planned.can_wait(mission):
+    if wants_to_join(mission) or mission.is_handover() and not mission.alarmed:
+        return True
+    if planned.can_wait(mission) or mission.list_state == "yellow" and not mission.alliance:
         return False
-    if mission.list_state == "green":
+    if mission.list_state in ("green", "yellow"):
         return bool(mission.list_missing) or "benötigen" in mission.list_patients
     return True
 
@@ -87,6 +90,8 @@ def is_hopeless(mission, free, now=None):
     Missions with unknown needs or patient requests are never hopeless.
     """
     if free is None or "benötigen" in mission.list_patients:
+        return False
+    if wants_to_join(mission) and free_count(free, JOIN_WITH):
         return False
     now = now or time.time()
     if mission.last_status == "error" and mission.free_at_failure:
@@ -180,6 +185,7 @@ class MissionManager:
             mission.type_id = entry.get("type_id")
             mission.list_name = entry.get("name") or ""
             mission.alliance = bool(entry.get("alliance"))
+            mission.joined = mission.joined or bool(entry.get("joined"))
             mission.starts_at = planned.start_time(entry, mission.starts_at)
             waits = planned.can_wait(mission)
             if waits:
@@ -214,12 +220,17 @@ class MissionManager:
     def process_missions(self, batch):
         """Opens up to `batch` missions that need something, red ones first."""
         free = self._free_vehicles()
+        lf_wanted = any(set(ids) & set(JOIN_WITH) for m in self.own_missions() for ids, _ in m.unmet.values())
+        for mission in self.missions.values():
+            mission.may_join = not lf_wanted
         parallel = len(self.pool) if self.pool else 1
         due, skipped = select_due(list(self.missions.values()), time.time(), batch * parallel,
                                   free, self._mission_credits())
+        helicopters = free_helicopters(free)
         for mission in due:
             mission.medical = str(mission.type_id) in self.medical
             mission.spare = self.spare
+            mission.helicopters = helicopters
             mission.certain_patients = self.patients.get(str(mission.type_id), 0)
             mission.expected_doctors = self.doctors.get(str(mission.type_id), 0)
         for mission in skipped:  # still counts as a shortage, just not worth a page load

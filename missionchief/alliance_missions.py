@@ -4,13 +4,18 @@ Missions of other alliance members. They get two things:
   each larger vehicle type, and
 - beyond that whatever the player does not need right now. Of types own missions hardly ever use (RARE_UP_TO)
   only as many stay as were really used at once, and always one of all types that do the same job.
+What other players have on the way there is not sent a second time (without_coming).
+Every one of them gets at least one vehicle (a fire engine if nothing else is needed): only those who take part
+are paid for it.
 What is missing there does not count as a shortage (nothing is bought for it).
 """
 import math
 import threading
 from collections import Counter
 
+from . import planned
 from .own_use import at_missions
+from .vehicle_manager import SUBSTITUTES
 
 GUARANTEED_PLACES = 0.2    # of the missions opened per cycle
 GUARANTEED_VEHICLES = 0.1  # of every vehicle type may always be out for the alliance ...
@@ -18,7 +23,12 @@ SCARCE_BELOW = 10          # ... but not of types the player owns fewer of
 KEEP_SHARE = 0.5           # beyond the guaranteed share, this part of each type stays free for own missions
 KEEP_AT_LEAST = 2
 RARE_UP_TO = 2             # never more than this many at own missions at once: rarely needed
+KEEP_RTH = 3               # rescue helicopters that stay free when mass casualty missions get extra ones
 KEEP_RARE = 1              # of all types that fit the same need
+JOIN_WITH = [0, 1, 6, 7, 8, 9, 30, 37, 88, 89, 90]  # fire engines, no tankers
+DRIVING, AT_SCENE = "mission_vehicle_driving", "mission_vehicle_at_mission"  # tables on the mission page
+TYPES_JS = """return Array.from(document.querySelectorAll('#' + arguments[0] + ' a[vehicle_type_id]'))
+    .map(function (a) { return parseInt(a.getAttribute('vehicle_type_id')); });"""
 _lock = threading.Lock()  # the browsers work in parallel on the same stock
 
 
@@ -66,6 +76,22 @@ def spare_vehicles(vehicles, free, own_missions, alliance_ids=(), peaks=None):
     return spare
 
 
+def free_helicopters(free):
+    """Rescue helicopters that may go to mass casualty missions; KEEP_RTH stay for patients asking for one."""
+    ids = SUBSTITUTES["RTH"]
+    left = sum((free or {}).get(i, 0) for i in ids) - KEEP_RTH
+    spare = Spare(free=free or {})
+    for type_id in ids:
+        spare[type_id] = max(0, min(left, spare.free.get(type_id, 0)))
+        left -= spare[type_id]
+    return spare
+
+
+def wants_to_join(mission):
+    """True for a mission of the alliance the player has no vehicle at, unless it only begins later."""
+    return mission.alliance and mission.may_join and not mission.joined and not planned.can_wait(mission)
+
+
 def share_places(due, batch):
     """
     The missions to open this cycle from the sorted list `due`. The alliance has its guaranteed places, first
@@ -76,6 +102,34 @@ def share_places(due, batch):
     places = max(1, int(batch * GUARANTEED_PLACES))
     first, rest = alliance[:places], alliance[places:]
     return (first + own + rest)[:batch]
+
+
+def types_on_page(browser, *tables):
+    """Counter {vehicle type: number} in these tables of the open mission page, vehicles of all players."""
+    return Counter(t for table in tables for t in browser.execute_script(TYPES_JS, table) or [])
+
+
+def without_coming(wanted, coming):
+    """
+    Dispatch needs {label: (ids, amount[, weight])} less what the vehicles on their way bring along. The game
+    keeps listing them as missing until they arrive. A vehicle counts for one vehicle need (the one with the
+    fewest alternatives first), but for its water and crew as well.
+    """
+    coming = Counter(coming)
+    left, result = coming.copy(), dict(wanted)
+    for label, (ids, amount, *weight) in sorted(wanted.items(), key=lambda item: len(set(item[1][0]))):
+        if weight:
+            amount -= sum(weight[0](type_id, None) * coming[type_id] for type_id in set(ids))
+        else:
+            for type_id in ids:
+                used = min(amount, left[type_id])
+                left[type_id] -= used
+                amount -= used
+        if amount > 0:
+            result[label] = (ids, amount, *weight)
+        else:
+            del result[label]
+    return result
 
 
 def limit_to_spare(wanted, spare):

@@ -1,8 +1,9 @@
 import unittest
 from unittest import mock
 
-from missionchief import activity, mission as mission_module, mission_manager
-from missionchief.alliance_missions import Spare, limit_to_spare, share_places, spare_vehicles
+from missionchief import activity, planned, mission as mission_module, mission_manager
+from missionchief.alliance_missions import JOIN_WITH, Spare, limit_to_spare, share_places, spare_vehicles, wants_to_join, \
+    without_coming
 
 LF, AP, RTW = 30, 184, 28
 
@@ -105,12 +106,103 @@ class DispatchTest(unittest.TestCase):
                 mock.patch.object(mission_module, "learn_requirements"), mock.patch.object(activity, "log") as log, \
                 mock.patch.object(mission_module, "dispatch",
                                   side_effect=lambda b, w: {k: v[1] for k, v in w.items()}) as dispatch:
+            self.assertEqual(m._process(), "sent")  # nothing to spare, but one fire engine takes part
+            self.assertEqual([list(c.args[1]) for c in dispatch.call_args_list], [[], ["LF"]])
             self.assertEqual(m._process(), "error")
-            self.assertEqual(dispatch.call_args.args[1], {})
+            self.assertEqual(dispatch.call_args.args[1], {})  # only once
             m.spare = Spare({RTW: 2})
             self.assertEqual(m._process(), "sent")
         self.assertEqual([v[1] for v in dispatch.call_args.args[1].values()], [2])
         self.assertTrue(log.call_args.args[1].startswith("Verband: Brand"))
+
+
+class HandoverTest(unittest.TestCase):
+    def test_ambulance_leaves_while_the_mountain_rescue_is_on_its_way(self):
+        m = make(7, state="yellow")
+        m.list_name = "Übergabeort, 91227 Leinburg"
+        self.assertTrue(mission_manager.needs_attention(m))
+        with mock.patch.multiple(m, _open=mock.DEFAULT, _collect_event_item=mock.DEFAULT, _transport_prisoners=mock.DEFAULT,
+                                 _exists=mock.Mock(return_value=True), _patient_count=mock.Mock(return_value=0),
+                                 _read_title=mock.Mock(return_value="ÜBERGABEORT")), mock.patch.object(activity, "log"), \
+                mock.patch.object(mission_module, "dispatch", return_value={"RTW": 1}) as dispatch:
+            self.assertEqual((m._process(), m._process()), ("sent", "waiting"))
+        dispatch.assert_called_once_with(m.browser, {"RTW": ([RTW], 1)})
+        self.assertFalse(mission_manager.needs_attention(m))
+
+
+class OthersTest(unittest.TestCase):
+    def test_what_the_others_have_on_the_way_is_taken_off(self):
+        water = lambda type_id, vehicle_id: 2000  # noqa: E731
+        wanted = {"LF oder RTW": ([LF, RTW], 2), "RTW": ([RTW], 2), "Wasser (l)": ([LF], 6000, water)}
+        self.assertEqual(without_coming(wanted, {RTW: 3, LF: 2}), {"Wasser (l)": ([LF], 2000, water)})
+        self.assertEqual(without_coming(wanted, {RTW: 1}),
+                         {"LF oder RTW": ([LF, RTW], 2), "RTW": ([RTW], 1), "Wasser (l)": ([LF], 6000, water)})
+
+    def test_the_rest_is_sent_while_they_drive(self):
+        m = make(5, alliance=True, state="yellow")
+        m.joined, m.spare = True, Spare({RTW: 9})
+        m.browser.execute_script.side_effect = lambda js, table: [RTW, RTW, LF]
+        with mock.patch.multiple(m, _open=mock.DEFAULT, _collect_event_item=mock.DEFAULT, _transport_prisoners=mock.DEFAULT,
+                                 _read_missing=mock.Mock(return_value=({"RTW": 3}, True)),
+                                 _read_capacity=mock.Mock(return_value={}), _patient_count=mock.Mock(return_value=0),
+                                 _exists=mock.Mock(return_value=True), _read_title=mock.Mock(return_value="Brand")), \
+                mock.patch.object(activity, "log"), mock.patch.object(mission_module, "alerts", return_value={}), \
+                mock.patch.object(mission_module, "learn_requirements"), \
+                mock.patch.object(mission_module, "dispatch", return_value={"RTW": 1}) as dispatch:
+            self.assertEqual(m._process(), "sent")
+        self.assertEqual([v[1] for v in dispatch.call_args.args[1].values()], [1])
+
+    def test_opened_while_they_drive_only_if_something_is_missing(self):
+        m = make(5, alliance=True, state="yellow")
+        m.joined = True
+        self.assertFalse(mission_manager.needs_attention(m))
+        m.list_missing = "Fehlende Fahrzeuge: 1 RTW"
+        self.assertTrue(mission_manager.needs_attention(m))
+        m.alliance = False
+        self.assertFalse(mission_manager.needs_attention(m))
+
+
+class JoinTest(unittest.TestCase):
+    def test_only_alliance_missions_without_an_own_vehicle(self):
+        m = make(1, alliance=True, state="yellow")
+        self.assertTrue(wants_to_join(m) and mission_manager.needs_attention(m))
+        self.assertFalse(wants_to_join(make(2, state="yellow")))
+        m.may_join = False  # an own mission waits for a fire engine
+        self.assertFalse(mission_manager.needs_attention(m))
+        m.may_join, m.starts_at = True, planned.time.time() + 5000  # begins much later
+        self.assertFalse(mission_manager.needs_attention(m))
+        m.starts_at, m.joined = None, True
+        self.assertFalse(mission_manager.needs_attention(m))
+
+    def test_opened_although_what_it_lacks_is_not_there(self):
+        m = make(1, alliance=True)
+        m.list_missing = "Fehlende Fahrzeuge: 1 RTW"
+        self.assertFalse(mission_manager.is_hopeless(m, {JOIN_WITH[0]: 1, RTW: 0}))
+        self.assertTrue(mission_manager.is_hopeless(m, {JOIN_WITH[0]: 0, RTW: 0}))
+
+    def test_joins_while_the_others_are_on_their_way(self):
+        m = make(5, alliance=True, state="yellow")
+        m.browser.execute_script.return_value = [RTW]
+        with mock.patch.multiple(m, _open=mock.DEFAULT, _collect_event_item=mock.DEFAULT, _transport_prisoners=mock.DEFAULT,
+                                 _read_missing=mock.Mock(return_value=({"RTW": 1}, True)),
+                                 _read_capacity=mock.Mock(return_value={}), _patient_count=mock.Mock(return_value=0),
+                                 _exists=mock.Mock(return_value=True), _read_title=mock.Mock(return_value="Brand")), \
+                mock.patch.object(activity, "log"), mock.patch.object(mission_module, "alerts", return_value={}), \
+                mock.patch.object(mission_module, "learn_requirements"), \
+                mock.patch.object(mission_module, "dispatch", return_value={"LF": 1}) as dispatch:
+            self.assertEqual(m._process(), "sent")
+            self.assertEqual(m._process(), "done")
+        dispatch.assert_called_once()
+        self.assertFalse(m.alarmed)  # what it needs itself is still looked at later
+
+    def test_the_game_list_says_who_takes_part(self):
+        browser = mock.Mock()
+        entry = {"href": "https://x/missions/2", "state": "green", "alliance": True, "joined": True}
+        browser.execute_script.side_effect = lambda js, *a: [entry] if "map(" in js else 2
+        manager = mission_manager.MissionManager(browser)
+        with mock.patch.object(activity, "set_state"), mock.patch.object(mission_manager, "wait_for_page"):
+            manager.build_missions()
+        self.assertTrue(manager.missions["2"].joined)
 
 
 if __name__ == "__main__":

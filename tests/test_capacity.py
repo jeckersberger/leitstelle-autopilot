@@ -96,6 +96,15 @@ class ParseTest(unittest.TestCase):
         # the same words as vehicles are no personnel
         self.assertEqual(needs.parse("Fehlende Fahrzeuge: 1 THW-Einsatzleitung (MTW-TZ)"), {})
 
+    def test_dekon_p_people_come_with_their_vehicle(self):
+        needs = CapacityNeeds({**TYPES, 53: {"caption": "Dekon-P", "staff": {"min": 1, "max": 6}}})
+        people = "Fehlendes Personal: 6 Personen mit Dekon-P-Ausbildung"
+        ids, amount, weight = needs.parse(people)["Dekon-P-Personal"]
+        self.assertEqual((ids, amount, weight(53, "1")), ([53], 6, 6))
+        # the missing vehicle is sent anyway, a second one would be too many
+        self.assertEqual(needs.parse("Fehlende Fahrzeuge: 1 Dekon-P " + people), {})
+        self.assertEqual(needs.parse(people + " Fehlende Fahrzeuge: 1 ELW 1, 1 Dekon-P"), {})
+
     def test_missing_water_rescue_vehicle_is_no_personnel(self):
         self.assertEqual(CapacityNeeds().parse("Fehlende Fahrzeuge: 1 GW-Wasserrettung"), {})
 

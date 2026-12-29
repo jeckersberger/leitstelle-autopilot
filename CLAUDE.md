@@ -30,4 +30,11 @@ Ablauf bei einer neuen Version:
    `Version 2.1.0: Hilft jetzt auch bei Verbandseinsätzen`. Das Dashboard zeigt diese Commit-Titel an.
 4. Den Commit mit `v2.1.0` markieren (`git tag v2.1.0`) und die Markierung mit hochladen. Erst dadurch baut GitHub die
    Setup-Datei und veröffentlicht das Release, aus dem sich installierte Bots aktualisieren.
-5. Fertige und getestete Änderungen direkt hochladen, auch kleine (Wunsch des Nutzers vom 29.12.2026).
+
+Wann veröffentlichen (Wunsch des Nutzers vom 29.12.2026, ersetzt "alles sofort hochladen"):
+
+- Neue Funktionen und Kleinigkeiten sammeln und höchstens einmal am Tag zusammen als eine Version veröffentlichen.
+  Bis dahin nur lokal committen, ohne neue Nummer.
+- Fehler, die den Bot stören, sofort veröffentlichen, nur die letzte Stelle erhöhen (z. B. 2.7.1). Gesammelte neue
+  Funktionen gehen dabei nicht mit hinaus.
+- Will der Nutzer etwas gleich haben, sofort veröffentlichen.

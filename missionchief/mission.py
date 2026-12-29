@@ -15,12 +15,13 @@ from selenium.webdriver.common.by import By
 
 from . import activity, unknown
 from .alerts import alerts
-from .alliance_missions import Spare, limit_to_spare
+from .alliance_missions import AT_SCENE, DRIVING, JOIN_WITH, Spare, limit_to_spare, types_on_page, wants_to_join, \
+    without_coming
 from .capacity import capacity_needs
 from .mission_info import findInfo
 from .recall import out_of_reach
 from .paths import LEARNED_MISSIONS_FILE, MISSIONS_HISTORY_FILE
-from .vehicle_manager import VehicleManager
+from .vehicle_manager import SUBSTITUTES, VehicleManager
 from .utils import BASE_URL, dispatch, parse_vehicle_list, wait_for_page, wait_until
 
 HISTORY_FILE = LEARNED_MISSIONS_FILE
@@ -45,9 +46,14 @@ SINGLE_VEHICLE_MISSIONS = {
     "INTENSIVVERLEGUNG": ("ITW", [97]),
 }
 
+HANDOVER = "ÜBERGABEORT"  # mountain rescue brings the patient there, the ambulance has to come from us
 MAX_FIRST_RTW = 10  # sent with the first alarm; more only when the patients ask
 MAX_FIRST_NEF = 5
 LNA_FROM, ORGL_FROM = 5, 10  # patients from which the game asks for these two
+# Mass casualty missions get rescue helicopters on top of what is asked for: one per 5 patients
+MASS_CASUALTY_FROM = 5
+MAX_EXTRA_RTH = 3
+RTH_LABEL = "RTH (MANV)"
 # Seconds until a mission is looked at again, by result of the last check
 RECHECK_AFTER = {"sent": 20, "waiting": 30, "done": 90, "error": 60}
 
@@ -198,7 +204,11 @@ class Mission:
         self.type_id = None
         self.list_name = ""
         self.alliance = False     # mission of another alliance member
+        self.joined = False       # the player has a vehicle there (alliance missions only)
+        self.may_join = True      # False while own missions wait for a fire engine
         self.spare = Spare()      # {type id: vehicles the alliance may get}, set before process()
+        self.helicopters = Spare()  # {type id: rescue helicopters free for mass casualty missions}, shared
+        self.rth_sent = 0
         self.starts_at = None     # planned missions only, see planned.py
         self.red_since = None     # when the mission list first showed it red (for the dashboard)
         self.medical = False      # ambulance mission without other vehicles (from the game's mission data)
@@ -339,16 +349,24 @@ class Mission:
         at_scene = self._exists("mission_vehicle_at_mission") or self._exists("h2_vehicles_at_mission")
         print(f" --- {self.title} ({self.id}) driving={driving} at_scene={at_scene}")
 
-        # Never stack alerts while vehicles are still on their way, only complete the last one
-        if driving:
+        if self.is_handover() and not self.alarmed:  # do not wait until the patient is there and asks
+            self.unmet = {}
+            wanted = {"RTW": ([28], max(1, self._patient_count()))}
+            return self._after_dispatch(wanted, dispatch(self.browser, wanted))
+
+        # Never stack alerts while vehicles are still on their way, only complete the last one.
+        # At alliance missions somebody is nearly always driving: there it counts what they bring along.
+        coming = types_on_page(self.browser, DRIVING) if driving and self.alliance else {}
+        if driving and not self.alliance:
             self.unmet = {}  # vehicles are on their way; the next check shows what is still missing
             return self._send_owed()
         self.owed = {}  # everybody arrived: the page itself says what is missing now
 
         single = next((v for k, v in SINGLE_VEHICLE_MISSIONS.items() if k in self.title.upper()), None)
         if single:
+            self.joined = True  # a transport takes this one vehicle, nothing to join
             # still red with nobody on the way: the vehicle never left, so alarm another one
-            if at_scene or (self.alarmed and self.list_state != "red"):
+            if driving or at_scene or (self.alarmed and self.list_state != "red"):
                 self.unmet = {}
                 return "done"
             label, ids = single
@@ -373,7 +391,7 @@ class Mission:
         elif not at_scene and self._patient_count() and "Bergrettungsfahrzeug" not in patients:
             # the ambulance left with one patient, the others only ask again once a vehicle is there
             needs = {"RTW": self._patient_count()}
-        elif not at_scene and not patients and self.list_state == "red":
+        elif not at_scene and not driving and not patients and self.list_state == "red":
             # alerted, but nobody is on the way or there (vehicle recalled, alarm lost): start again
             needs = self._known_requirements()
         else:
@@ -385,12 +403,18 @@ class Mission:
 
         if not needs and not extra:
             self.unmet = {}
-            return "done"
+            return self._join("done")
 
         wanted = merge_by_type(translate_special(needs)) if needs else {}
+        if coming and (wanted or extra):
+            wanted, extra = without_coming(wanted, coming), without_coming(extra, coming)
+            if not wanted and not extra:
+                print("   the others have everything on the way")
+                self.unmet = {}
+                return self._join("done")
         if not wanted and not extra:
             print(f"   no known vehicle types for {needs}")
-            return "error"
+            return self._join("error")
 
         print(f"   needs: { {k: v for k, (_, v) in wanted.items()} }"
               + (f" + { {k: v[1] for k, v in extra.items()} }" if extra else ""))
@@ -398,10 +422,25 @@ class Mission:
         possible = {k: v for k, v in wanted.items() if not out_of_reach(*v)}
         for label in wanted.keys() - possible.keys():
             print(f"   {label}: needs {wanted[label][1]}, more than the fleet has - not sent")
+        extra.update(self._extra_helicopters(needs))
         if self.alliance:
             possible, extra = limit_to_spare({**wanted, **extra}, self.spare), {}
         # capacity needs are sent too, but not counted as vehicle shortages (litres are no vehicles)
-        return self._after_dispatch(wanted, dispatch(self.browser, {**possible, **extra}))
+        return self._join(self._after_dispatch(wanted, dispatch(self.browser, {**possible, **extra})))
+
+    def is_handover(self):
+        return not self.alliance and HANDOVER in (self.title or self.list_name).upper()
+
+    def _join(self, status):
+        """Sends the nearest fire engine to an alliance mission the player has no part in yet; else `status` stays."""
+        if status == "sent" or not wants_to_join(self):
+            return status
+        if not dispatch(self.browser, {"LF": (JOIN_WITH, 1, lambda type_id, vehicle_id: 1)})["LF"]:
+            return status
+        self.joined = True
+        print("   joined with one fire engine")
+        activity.log("alarm", f"Verband: {self.title}: 1x LF (Beteiligung)", mission=self.id, sent={"LF": 1}, missing={})
+        return "sent"
 
     def _first_medical_needs(self):
         """What the certain patients will ask for, known before the first vehicle is there."""
@@ -409,6 +448,16 @@ class Mission:
         needs = {"RTW": min(count, MAX_FIRST_RTW), "NEF": min(self.expected_doctors, MAX_FIRST_NEF),
                  "KdoW-LNA": int(count >= LNA_FROM), "KdoW-OrgL": int(count >= ORGL_FROM)}
         return {vehicle: amount for vehicle, amount in needs.items() if amount}
+
+    def _extra_helicopters(self, needs):
+        """{label: (ids, amount)} of helicopters to add while patients of a mass casualty mission need help."""
+        count = max(self.certain_patients, self._patient_count())
+        if count < MASS_CASUALTY_FROM or not PATIENT_VEHICLES & needs.keys():
+            return {}
+        amount = min(count // MASS_CASUALTY_FROM, MAX_EXTRA_RTH) - needs.get("RTH", 0)
+        there = types_on_page(self.browser, DRIVING, AT_SCENE) if amount > 0 else {}
+        amount -= max(self.rth_sent, sum(there.get(i, 0) for i in SUBSTITUTES["RTH"]))
+        return limit_to_spare({RTH_LABEL: (SUBSTITUTES["RTH"], amount)}, self.helicopters) if amount > 0 else {}
 
     def _send_owed(self):
         """Sends what the last alarm could not get, while the others are still driving. 'sent' or 'waiting'."""
@@ -425,8 +474,9 @@ class Mission:
                       if amount - sent.get(label, 0) > 0}
         self.owed = dict(self.unmet)
         total = sum(sent.values())
+        self.rth_sent += sent.get(RTH_LABEL, 0) + sent.get("RTH", 0)
         if total:
-            self.alarmed = True
+            self.alarmed = self.joined = True
             sent_now = {k: v for k, v in sent.items() if v}
             print(f"   sent: {sent_now}")
             activity.log("alarm", f"{'Verband: ' if self.alliance else ''}{self.title}: " + ", ".join(f"{v}x {k}" for k, v in sent_now.items()),

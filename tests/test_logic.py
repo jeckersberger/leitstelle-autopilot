@@ -351,6 +351,7 @@ class MissionDecisionTest(unittest.TestCase):
         present = {"mission_vehicle_driving": driving, "mission_vehicle_at_mission": at_scene,
                    "h2_vehicles_at_mission": False}
         m._open = mock.Mock()
+        m.browser.execute_script.return_value = []  # no vehicles in the tables
         m._collect_event_item = mock.Mock(return_value=False)
         m._transport_prisoners = mock.Mock(return_value=0)
         m._read_capacity = mock.Mock(return_value={})
@@ -395,6 +396,29 @@ class MissionDecisionTest(unittest.TestCase):
         self.assertEqual(m._first_medical_needs(), {"RTW": 5, "KdoW-LNA": 1})
         m.certain_patients = 4
         self.assertEqual(m._first_medical_needs(), {"RTW": 4})
+
+    def test_mass_casualty_gets_extra_helicopters(self):
+        from missionchief.alliance_missions import free_helicopters
+        label = mission_module.RTH_LABEL
+        m = self.make_mission("MASSENANFALL")
+        m.certain_patients, m.helicopters = 12, free_helicopters({157: 10})
+        _, disp = self.run_process(m, sent={"RTW": 10, label: 2})
+        self.assertEqual(disp.call_args[0][1][label], ([157], 2))
+        self.assertNotIn(label, m.unmet)  # an extra, never a shortage to buy for
+        self.assertEqual(m._extra_helicopters({"NEF": 1}), {})  # not again
+        self.assertEqual(m.helicopters[157], 5)  # 3 of 10 stay free, 2 are gone
+
+        m = self.make_mission("MASSENANFALL")
+        m.certain_patients, m.helicopters = 40, free_helicopters({157: 4})
+        self.assertEqual(m._extra_helicopters({"RTW": 1}), {label: ([157], 1)})
+        m.helicopters = free_helicopters({31: 5, 157: 5})
+        self.assertEqual(m._extra_helicopters({"RTW": 1, "RTH": 1})[label][1], 2)  # one is asked for anyway
+        self.assertEqual(m._extra_helicopters({"Drehleiter": 1}), {})  # the patients are cared for
+        for free in ({157: 3}, None):
+            m.helicopters = free_helicopters(free)
+            self.assertEqual(m._extra_helicopters({"RTW": 1}), {})
+        m.certain_patients, m.helicopters = 4, free_helicopters({157: 10})
+        self.assertEqual(m._extra_helicopters({"RTW": 1}), {})
 
     def test_partial_alarm_is_completed_while_the_others_drive(self):
         m = self.make_mission("MASSENANFALL")

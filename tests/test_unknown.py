@@ -23,7 +23,7 @@ class UnknownTest(unittest.TestCase):
 
     def test_real_texts_the_bot_understands(self):
         for text in ("Fehlende Fahrzeuge: 1\xa0Drehleiter\xa0(DLK\xa023), 5\xa0GW-Atemschutz, 1\xa0ELW\xa02, 4\xa0Schlauchwagen\xa0(GW-L2\xa0Wasser\xa0oder\xa0SW)",
-                     "Fehlende Fahrzeuge: 3\xa0Wasserwerfer\nFehlendes Personal: 23 THW-Einsatzkräfte, 1 Einsatzleiter 2 und 4 Polizisten",
+                     "Fehlende Fahrzeuge: 3\xa0Wasserwerfer\nFehlendes Personal: 23 THW-Einsatzkräfte, 6 Personen mit Dekon-P-Ausbildung, 1 Einsatzleiter 2 und 4 Polizisten",
                      "Uns fehlt: 8500\xa0l.\xa0Wasser\nUns fehlt: 2.000\xa0l/min\xa0Pumpenleistung", "Uns fehlt: 1\xa0Feuerlöschpumpe\xa0(z.\xa0B.\xa0LF)",
                      "Gefangene sollen abtransportiert werden: 3", "", None):
             self.assertEqual(self.missing(text), [], text)

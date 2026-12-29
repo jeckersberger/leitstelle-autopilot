@@ -20,7 +20,7 @@ CLIENT = "vehicle-data/1.0"
 MAX_AGE = 86400
 
 _PEOPLE = re.compile(r"Feuerwehr(?:leute|mann|männer|frau)|GW-Wasserrettung|Polizist|THW|Rettungs(?:dienst|kr[aä]ft|sanit)"
-                     r"|Reiterstaffel|Einsatzleiter 2|Betreuungshelfer|Verpflegungshelfer")
+                     r"|Reiterstaffel|Dekon-P|Einsatzleiter 2|Betreuungshelfer|Verpflegungshelfer")
 _MATERIAL = re.compile(r"Wasser|Sonderlöschmittel|Pumpenleistung|Feuerlöschpumpe")
 _NOTICES = ("Gefangene sollen abtransportiert werden", "Sprechwunsch")  # handled elsewhere, contain no list
 _AMOUNT = re.compile(r"^\d[\d.]*\s*x?\s+(?=\D)")
