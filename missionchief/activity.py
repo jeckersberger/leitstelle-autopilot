@@ -4,14 +4,17 @@ Every module reports what it did here; the dashboard reads both files.
 """
 import json
 import os
+import sys
 import threading
 import time
+import traceback
 
 from .paths import ACTIVITY_LOG_FILE, STATE_FILE
 
 LOG_FILE = str(ACTIVITY_LOG_FILE)
 STATE_FILE = str(STATE_FILE)
 MAX_LINES_KEPT = 20000
+MAX_TRACE = 3000  # characters, the end says most
 
 _lock = threading.Lock()
 _state = {"started": time.time(), "status": "starting", "counters": {}}
@@ -25,7 +28,10 @@ def log(kind, message, **data):
     """
     kind: short category, e.g. 'alarm', 'sprechwunsch', 'event_item', 'training',
           'classroom', 'school', 'hire', 'purchase', 'reward', 'error', 'info'
+    An error logged while an exception is handled also gets the place in the code, for the report (error_report.py).
     """
+    if kind == "error" and sys.exc_info()[0]:
+        data.setdefault("trace", traceback.format_exc()[-MAX_TRACE:])
     entry = {"ts": time.time(), "kind": kind, "msg": message}
     if data:
         entry["data"] = data

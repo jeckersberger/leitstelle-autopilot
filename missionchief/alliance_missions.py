@@ -17,10 +17,11 @@ from . import planned
 from .own_use import at_missions
 from .vehicle_manager import SUBSTITUTES
 
-GUARANTEED_PLACES = 0.2    # of the missions opened per cycle
+GUARANTEED_PLACES = 0.34   # of the missions opened per cycle
 GUARANTEED_VEHICLES = 0.1  # of every vehicle type may always be out for the alliance ...
 SCARCE_BELOW = 10          # ... but not of types the player owns fewer of
-KEEP_SHARE = 0.5           # beyond the guaranteed share, this part of each type stays free for own missions
+KEEP_SHARE = 0.5           # beyond the guaranteed share, at most this part of each type stays for own missions ...
+PEAK_MARGIN = 1.2          # ... and no more than own missions ever used at once, with this margin
 KEEP_AT_LEAST = 2
 RARE_UP_TO = 2             # never more than this many at own missions at once: rarely needed
 KEEP_RTH = 3               # rescue helicopters that stay free when mass casualty missions get extra ones
@@ -66,6 +67,9 @@ def spare_vehicles(vehicles, free, own_missions, alliance_ids=(), peaks=None):
         if peaks is not None and peaks.get(type_id, 0) <= RARE_UP_TO:
             spare.rare.add(type_id)
             keep = min(keep, max(0, peaks.get(type_id, 0) - at_own[type_id]))
+        elif peaks is not None:
+            still_needed = math.ceil(peaks[type_id] * PEAK_MARGIN) - at_own[type_id]
+            keep = min(keep, max(KEEP_AT_LEAST, still_needed))
         surplus = count - keep
         if type_id in wanted:
             surplus = 0

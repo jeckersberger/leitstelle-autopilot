@@ -131,6 +131,8 @@ section{background:var(--panel);border-radius:10px;padding:20px 24px;min-width:0
 .ev i{width:9px;height:9px;border-radius:50%;margin-top:7px;background:var(--c,#5b6a79)}
 .ev b{font-weight:600;color:var(--vest)}
 .ev.fresh{animation:fresh 2s}
+.acts{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:4px;font-size:14px}
+.errhead{padding:4px 0 12px;border-bottom:1px solid var(--line);color:var(--ink3);font-size:14px}
 @keyframes fresh{from{background:#dcf04526}}
 .link{color:var(--ink2);text-decoration:underline;text-underline-offset:3px}
 
@@ -392,13 +394,15 @@ function grouped(entries){
   return groups;
 }
 function renderFeed(){
-  const key = filter + (feedCache[0]?.ts || 0); if (key === feedKey) return; feedKey = key;
-  const kinds = FILTERS[filter], box = $("feed"), shown = grouped(feedCache.filter(e => !kinds || kinds.includes(e.kind))).slice(0,120); box.replaceChildren();
+  const errors = filter === "Fehler" ? window.errorList?.() || [] : null, source = errors || feedCache;
+  const key = filter + (source[0]?.ts || 0) + (errors ? "/" + errors.reduce((n, e) => n + e.n, 0) : ""); if (key === feedKey) return; feedKey = key;
+  const kinds = FILTERS[filter], box = $("feed"), shown = errors || grouped(feedCache.filter(e => !kinds || kinds.includes(e.kind))).slice(0,120); box.replaceChildren();
+  if (errors?.length) box.append(errorHead());
   if (!shown.length) box.append(el("p","empty","Dazu gibt es noch keine Einträge."));
   for (const e of shown) {
     const row = el("div","ev" + (lastTop && e.ts > lastTop ? " fresh" : "")), t = el("time",null,clock(e.ts)), dot = el("i"), text = el("span",null,(e.kind === "plan" ? "Geplant: " : "") + tidy(e.msg));
     t.title = new Date(e.ts*1000).toLocaleString("de-DE"); if (COLOR[e.kind]) dot.style.setProperty("--c", COLOR[e.kind]);
-    if (e.n > 1) text.append(" ", el("b",null,`${e.n}×`)); row.append(t, dot, text); box.append(row);
+    if (e.n > 1) text.append(" ", el("b",null,`${e.n}×`)); if (errors) text.append(errorActions(e)); row.append(t, dot, text); box.append(row);
   }
   lastTop = feedCache[0]?.ts || 0;
 }
@@ -468,11 +472,12 @@ async function tick(){
 async function tickSlow(){
   try { renderSummary(await get("/api/summary?hours=24")); } catch {}
   try { renderUpdate(await get("/api/update")); } catch {}
-  window.loadArea?.();
+  window.loadArea?.(); window.loadErrors?.();
 }
 renderChips(); tick(); tickSlow(); setTimeout(tickSlow, 5000);
 setInterval(tick, 3000); setInterval(tickSlow, 30000);
 </script>
 <script src="map.js"></script>
+<script src="errors.js"></script>
 </body>
 </html>

@@ -11,13 +11,14 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import account, activity, area_map, control, updater
+from . import account, activity, area_map, control, error_report, updater
 from .capacity import AMOUNT_LABELS
 from .placement import EXPAND_KM
 
 HTML_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web", "index.html")
 # further files of the page: address -> (file, type)
-ASSETS = {"/favicon.ico": ("bot.ico", "image/x-icon"), "/map.js": ("map.js", "text/javascript; charset=utf-8")}
+ASSETS = {"/favicon.ico": ("bot.ico", "image/x-icon"), "/map.js": ("map.js", "text/javascript; charset=utf-8"),
+          "/errors.js": ("errors.js", "text/javascript; charset=utf-8")}
 SUMMARY_KINDS = ("alarm", "sprechwunsch", "event_item", "training", "classroom", "school",
                  "hire", "purchase", "reward", "plan", "error", "share", "station", "extension", "recall")
 BUILD_KINDS = ("station", "extension", "purchase", "school", "classroom", "training", "hire")
@@ -109,6 +110,8 @@ class Handler(BaseHTTPRequestHandler):
         elif url.path == "/api/activity":
             limit = max(1, min(1000, int(query.get("limit", ["200"])[0] or 200)))
             self._json(activity.read_recent(limit))
+        elif url.path == "/api/errors":
+            self._json(error_report.view(activity.read_recent(activity.MAX_LINES_KEPT)))
         elif url.path == "/api/control":
             self._json(control.read())
         elif url.path == "/api/update":

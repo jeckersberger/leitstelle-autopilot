@@ -1,8 +1,14 @@
-"""Sends police cars with prisoners from a mission to the nearest free cell."""
+"""Police cars for the prisoners of a mission: how many are needed, and sending them to the nearest free cell."""
+import re
+
 from . import activity
+from .fleet import free_count
 from .utils import wait_until
 
 PRISONERS_TEXT = "Gefangene sollen abtransportiert werden"
+WAITING_JS = "return (document.getElementById('h2_prisoners') || {}).textContent || '';"  # "32 Gefangene"
+MAX_CARS = 20    # on their way to one mission at the same time
+FREE_SHARE = 4   # at most every fourth free car, other missions need police as well
 # first green cell button per vehicle; '/-1' = release the prisoners (never wanted)
 PRISONER_LINKS_JS = """
 var first = {};
@@ -16,6 +22,15 @@ FETCH_OK_JS = """
 var done = arguments[arguments.length - 1];
 fetch(arguments[0], {credentials: 'same-origin'}).then(function (r) { done(r.ok); }).catch(function () { done(false); });
 """
+
+
+def cars_needed(browser, ids, free):
+    """
+    Cars to have on the way for the prisoners waiting at the mission of the open page, one for each. At least 1:
+    the number may be missing on the page. free: {vehicle type: free vehicles}.
+    """
+    waiting = re.search(r"\d+", str(browser.execute_script(WAITING_JS)))
+    return max(1, min(int(waiting.group()) if waiting else 1, MAX_CARS, free_count(free, ids) // FREE_SHARE))
 
 
 def transport(browser, title, mission_id):

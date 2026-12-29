@@ -95,6 +95,8 @@ def is_hopeless(mission, free, now=None):
     if wants_to_join(mission) and free_count(free, JOIN_WITH):
         return False
     now = now or time.time()
+    if mission.alliance and mission.last_status == "error":
+        return False  # what may be given away changes all the time, not only what is free
     if mission.last_status == "error" and mission.free_at_failure:
         if now - mission.failed_at >= FORCED_RECHECK:
             return False

@@ -280,6 +280,7 @@ class MergeByTypeTest(unittest.TestCase):
         self.assertEqual(vm.getID("Bergrettungsfahrzeuge"), [150, 149])
         self.assertEqual(vm.getID("Hubschrauber mit Winde"), [157, 156])
         self.assertEqual(vm.getID("Radlader (BRmG R)"), [43])
+        self.assertEqual(vm.getID("Bahnrettungsfahrzeug"), [162, 163, 164])
 
     def test_rescue_at_sea(self):
         ids = mission_module.vehicle_manager.getID
@@ -378,6 +379,21 @@ class MissionDecisionTest(unittest.TestCase):
         status, disp = self.run_process(m, sent={"Wasser (l)": 6000})
         self.assertEqual(status, "sent")
         self.assertEqual(disp.call_args[0][1], water)
+
+    def test_number_of_prisoners_is_not_learned_and_cars_on_the_way_count(self):
+        label = mission_module.PRISONER_LABEL
+        m = self.make_mission("ANSCHLAG", at_scene=True, missing={label: 9})
+        with mock.patch.object(mission_module, "dispatch", return_value={label: 9}) as disp, \
+                mock.patch.object(mission_module, "alerts", return_value={}), \
+                mock.patch.object(mission_module, "learn_requirements") as learn:
+            m.process()
+        self.assertEqual(disp.call_args[0][1], {label: ([52, 32], 9)})
+        learn.assert_called_once_with("ANSCHLAG", {label: 1})
+        m = self.make_mission("ANSCHLAG", driving=True, at_scene=True, missing={label: 9})
+        with mock.patch.object(mission_module, "types_on_page", return_value={32: 9}):
+            status, disp = self.run_process(m)
+        self.assertEqual(status, "waiting")  # looked at again after 30 s, not 90
+        disp.assert_not_called()
 
     def test_waits_while_vehicles_are_driving(self):
         m = self.make_mission("BRAND", driving=True)

@@ -33,7 +33,7 @@ PATIENT_VEHICLES = {"RTW", "NEF", "RTH", "KdoW-OrgL", "KdoW-LNA"}
 # Rettungsdienst missions, whose patients only show up after arrival.
 DEFAULT_REQUIREMENTS = {"RTW": 1}
 
-# 'Gefangene sollen abtransportiert werden' -> one prisoner vehicle per check (GefKw, else FuStW)
+# 'Gefangene sollen abtransportiert werden' -> one vehicle per prisoner (GefKw, else FuStW), see prisoners.py
 PRISONER_LABEL = "Gefangenentransport"
 
 # Missions that always need exactly one specific vehicle type
@@ -200,7 +200,8 @@ class Mission:
         # the prisoner notice is not part of the vehicle requirement block
         full_text = "\n".join(e.text for e in self.browser.find_elements(By.ID, "missing_text") if e.text)
         if "Gefangene sollen abtransportiert werden" in full_text:
-            missing[PRISONER_LABEL] = max(missing.get(PRISONER_LABEL, 0), 1)
+            missing[PRISONER_LABEL] = prisoners.cars_needed(
+                self.browser, vehicle_manager.getID(PRISONER_LABEL), self.helicopters.free)
         return missing, bool(elements)
 
     def _read_capacity(self):
@@ -329,7 +330,7 @@ class Mission:
         patients = alerts(self.browser)
 
         if missing:
-            learn_requirements(self.title, missing)
+            learn_requirements(self.title, {k: 1 if k == PRISONER_LABEL else v for k, v in missing.items()})
             needs = missing
         elif not at_scene and not self.alarmed:
             needs = self._known_requirements()
@@ -362,7 +363,7 @@ class Mission:
             if not wanted and not extra:
                 print("   everything is on the way")
                 self.seen_missing = {}
-                return self._join("done")
+                return self._join("waiting" if PRISONER_LABEL in needs else "done")  # to a cell soon after arrival
             wanted, extra = self._still_missing(wanted, extra)
             if not wanted and not extra:
                 return self._join("waiting")

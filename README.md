@@ -11,10 +11,10 @@ Automatisiert [leitstellenspiel.de](https://www.leitstellenspiel.de) mit Seleniu
 - **Ausbildung & Ausbau** – Lehrgänge für fehlendes Fachpersonal, Klassenräume/Schulen nach Bedarf, Personalwerbung; Neubauten nur rund um den eigenen Kern
 - **Neue Wachen** – an echten Standorten rund um das eigene Gebiet, mit Tageslimit und Credit-Reserve, nie mit Coins
 - **Krankenhäuser** – mehr Betten für volle Häuser und fehlende Fachrichtungen, höchstens drei Ausbauten am Tag; sind alle voll ausgebaut und belegt, höchstens ein neues pro Woche
-- **Verbandseinsätze** – ein fester Anteil (jeder fünfte Platz pro Durchlauf, bis zu 10 % jeder Fahrzeugart) hilft immer im Verband, dazu alles, was gerade übrig ist. Was andere Spieler schon hingeschickt haben, wird angerechnet. Jeder Verbandseinsatz bekommt mindestens ein Fahrzeug (im Zweifel ein LF), denn nur wer beteiligt ist, verdient mit; von selten gebrauchten Fahrzeugen bleiben nur so viele zurück, wie eigene Einsätze zuletzt wirklich brauchten (Schalter im Dashboard)
+- **Verbandseinsätze** – ein fester Anteil (jeder dritte Platz pro Durchlauf, bis zu 10 % jeder Fahrzeugart) hilft immer im Verband, dazu alles, was eigene Einsätze nach den letzten drei Tagen nicht brauchen. Was andere Spieler schon hingeschickt haben, wird angerechnet. Jeder Verbandseinsatz bekommt mindestens ein Fahrzeug (im Zweifel ein LF), denn nur wer beteiligt ist, verdient mit; von selten gebrauchten Fahrzeugen bleiben nur so viele zurück, wie eigene Einsätze zuletzt wirklich brauchten (Schalter im Dashboard)
 - **Im Verband teilen** – per Schalter im Dashboard
 - **Selbstheilung** – meldet sich nach Browserabsturz, Abmeldung oder Verbindungsverlust neu an
-- **Neues im Spiel** – was der Bot nicht kennt (Fahrzeuge, Personal, Material, Patientenwünsche, Gebäude, Erweiterungen), steht als Fehler im Dashboard
+- **Neues im Spiel** – was der Bot nicht kennt (Fahrzeuge, Personal, Material, Patientenwünsche, Gebäude, Erweiterungen), steht als Fehler im Dashboard. Fehler lassen sich dort kopieren oder direkt auf GitHub melden
 - **Updates** – prüft beim Start und dann einmal am Tag GitHub; ein Klick im Dashboard installiert die neue Version und startet den Bot neu. Bei einer neuen Versionsnummer erscheint eine Windows-Benachrichtigung
 - **Live-Dashboard** – öffnet sich beim Start unter <http://127.0.0.1:8765/>
 

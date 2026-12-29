@@ -73,6 +73,16 @@ class PrisonerTest(unittest.TestCase):
         self.assertEqual(hrefs, ["/vehicles/1/gefangener/9?x=1", "/vehicles/2/gefangener/9?x=1"])
         m._open.assert_called_once()
 
+    def test_one_car_for_each_prisoner_but_not_all_police(self):
+        from missionchief import prisoners
+        def cars(text, free):
+            return prisoners.cars_needed(mock.Mock(**{"execute_script.return_value": text}), [52, 32], free)
+        self.assertEqual(cars(" 9 Gefangene ", {32: 100, 52: 3}), 9)
+        self.assertEqual(cars("32 Gefangene", {32: 189}), prisoners.MAX_CARS)
+        self.assertEqual(cars("32 Gefangene", {32: 12}), 3)
+        self.assertEqual(cars("32 Gefangene", {}), 1)
+        self.assertEqual(cars("", {32: 100}), 1)
+
     def test_nothing_without_prisoners(self):
         m = self.mission("<div>Fehlende Fahrzeuge: 1 FuStW</div>", [])
         self.assertEqual(m._transport_prisoners(), 0)

@@ -40,6 +40,20 @@ class SpareTest(unittest.TestCase):
         waiting = [make(1, unmet=need)]
         self.assertEqual(spare_vehicles(fleet, free, waiting, peaks={LF: 8}), {LF: 5})
 
+    def test_only_as_many_stay_as_own_missions_used_at_once(self):
+        fleet = [{"vehicle_type": LF}] * 100
+        self.assertEqual(spare_vehicles(fleet, {LF: 100}, [], peaks={LF: 20}), {LF: 76})  # 20 and a margin
+        self.assertEqual(spare_vehicles(fleet, {LF: 100}, [], peaks={LF: 90}), {LF: 50})  # never more than half
+        there = [{"vehicle_type": LF, "target_type": "mission", "target_id": 1}] * 20 + [{"vehicle_type": LF}] * 80
+        self.assertEqual(spare_vehicles(there, {LF: 80}, [make(1)], peaks={LF: 20}), {LF: 76})  # they are out already
+
+    def test_alliance_mission_is_tried_again_after_a_minute(self):
+        m = make(1, alliance=True)
+        m.joined, m.last_status, m.free_at_failure, m.failed_at = True, "error", {(RTW,): 5}, planned.time.time()
+        self.assertFalse(mission_manager.is_hopeless(m, {RTW: 5}))
+        m.alliance = False
+        self.assertTrue(mission_manager.is_hopeless(m, {RTW: 5}))
+
     def test_a_rare_vehicle_already_at_an_own_mission_is_not_kept_twice(self):
         fleet = [{"vehicle_type": AP, "target_type": "mission", "target_id": 1}] + [{"vehicle_type": AP}] * 3
         self.assertEqual(spare_vehicles(fleet, {AP: 3}, [make(1)], peaks={AP: 1}), {AP: 3})
@@ -47,7 +61,7 @@ class SpareTest(unittest.TestCase):
 
     def test_guaranteed_places_with_hundreds_of_own_missions(self):
         due = [make(i) for i in range(300)] + [make(1000 + i, alliance=True) for i in range(20)]
-        self.assertEqual([m.alliance for m in share_places(due, 15)], [True] * 3 + [False] * 12)
+        self.assertEqual([m.alliance for m in share_places(due, 15)], [True] * 5 + [False] * 10)
         few = due[:4] + due[300:]
         self.assertEqual(sum(m.alliance for m in share_places(few, 15)), 11)  # free places are used
 

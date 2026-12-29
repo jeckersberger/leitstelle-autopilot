@@ -82,6 +82,8 @@ class VehicleManager:
                   "SEK-Fahrzeuge": [79, 80],
                   "Boot": [70, 66, 71],                   # MZB, Anh MzB, AB-MZB (the game adds the towing vehicle)
                   "Boote": [70, 66, 71],
+                  "Bahnrettungsfahrzeug": [162, 163, 164],    # RW-Schiene, HLF Schiene, AB-Schiene
+                  "Bahnrettungsfahrzeuge": [162, 163, 164],
                   "R": [43]}.get(vehiclename)             # rest of "Radlader (BRmG R)" from the help page
         if id is None:
             id = self.tryNameTable(vehiclename)
