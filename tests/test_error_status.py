@@ -1,4 +1,6 @@
+import itertools
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -55,6 +57,10 @@ class ErrorStatusTest(unittest.TestCase):
         self.assertEqual(self.view(error("Sitzung beendet: weg"))[0]["status"], "open")
 
     def test_a_part_must_run_several_times(self):
+        clock = itertools.count(time.time())  # the real one may show the same time twice in a row
+        patcher = mock.patch("time.time", side_effect=lambda: next(clock))
+        patcher.start()
+        self.addCleanup(patcher.stop)
         with error_status.step("Fahrzeugkauf 1", "Fahrzeugkauf"):
             raise ValueError("kaputt")
         entry = activity.read_recent()[0]
