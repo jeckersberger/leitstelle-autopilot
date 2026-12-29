@@ -143,7 +143,7 @@ missionchief/
   launcher.py            Start als Anwendung, Fenster, Desktop-Symbol
   control.py             Schalter des Dashboards
   game_api.py            JSON-Schnittstellen des Spiels im eingeloggten Browser
-  balance.py             Kontostand im Verlauf, Gewinn der letzten 24 Stunden
+  balance.py             Gewinn heute (Finanzseite des Spiels) und in den letzten 24 Stunden
   activity.py            Aktivitätslog und Live-Status
   dashboard.py, web/     lokales Dashboard
   paths.py               alle Dateipfade

@@ -1,18 +1,36 @@
 """
-Credit balance over time, for the profit of the last 24 hours in the dashboard.
+Profit for the dashboard: today's figures from the game's own finance page, and the last 24 hours from the balance.
 
 Profit = balance now - balance then, so it contains everything: missions, bonuses, purchases of the bot and
 purchases the player made. What was earned = profit + what the bot spent in that time.
 """
 import json
 import os
+import re
 import time
 
 from .paths import BALANCE_FILE
 
 INTERVAL = 10 * 60  # seconds between two samples
 KEEP = 4 * 86400
+DAY_PAGE = "/credits/overview"  # one row per day: sum, expenses, income, date
 LATE = 2 * 3600     # a sample this much older than the window still stands for its start
+
+
+def today(page, now=None):
+    """
+    {date, profit, earned, spent} of today from the game's finance page, exactly as the game shows it.
+    Zeros while nothing was booked today, None if the page is not the expected one.
+    """
+    date, days = time.strftime("%d.%m.%Y", time.localtime(now)), {}
+    for row in re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", page or ""):
+        cells = [re.sub(r"<[^>]+>|\s", "", c) for c in re.findall(r"(?s)<td[^>]*>(.*?)</td>", row)]
+        if len(cells) == 4 and all(re.fullmatch(r"-?[\d.]+", c) for c in cells[:3]):
+            days[cells[3]] = [int(c.replace(".", "")) for c in cells[:3]]
+    if not days:
+        return None
+    total, spent, earned = days.get(date, (0, 0, 0))
+    return {"date": date, "profit": total, "earned": earned, "spent": abs(spent)}
 
 
 def read(path=None):

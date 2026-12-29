@@ -1,4 +1,5 @@
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -26,6 +27,13 @@ class BalanceTest(unittest.TestCase):
         entries = [{"ts": NOW - 60, "kind": "purchase", "data": {"cost": 300}}]
         result = balance.profit([[NOW - 24 * HOUR, 1000], [NOW - 500, 1200]], entries, now=NOW, current=900)
         self.assertEqual((result["profit"], result["earned"], result["spent"]), (-100, 200, 300))
+
+    def test_today_as_the_game_shows_it(self):
+        row = '<tr><td class="text-danger">-109.579</td><td> -1.520.000 </td><td> 1.410.421 </td><td> 29.12.2026 </td></tr>'
+        noon = time.mktime((2026, 12, 29, 12, 0, 0, 0, 0, -1))
+        self.assertEqual(balance.today(row, noon), {"date": "29.12.2026", "profit": -109579, "earned": 1410421, "spent": 1520000})
+        self.assertEqual(balance.today(row, noon + 24 * HOUR)["earned"], 0)  # nothing booked yet
+        self.assertIsNone(balance.today("<html>Anmelden</html>", noon))
 
     def test_samples_are_spaced_and_old_ones_dropped(self):
         with tempfile.TemporaryDirectory() as folder:

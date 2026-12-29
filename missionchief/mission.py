@@ -16,7 +16,7 @@ from selenium.webdriver.common.by import By
 from . import activity
 from .alerts import alerts
 from .alliance_missions import limit_to_spare
-from .capacity import capacity_needs
+from .capacity import capacity_needs, unknown_people
 from .mission_info import findInfo
 from .recall import out_of_reach
 from .paths import LEARNED_MISSIONS_FILE, MISSIONS_HISTORY_FILE
@@ -161,6 +161,8 @@ def merge_by_type(needs):
     return wanted
 
 
+_reported_unknown = set()  # each unknown kind of personnel is reported once per start
+
 PRISONERS_TEXT = "Gefangene sollen abtransportiert werden"
 # first green cell button per vehicle; '/-1' = release the prisoners (never wanted)
 PRISONER_LINKS_JS = """
@@ -244,6 +246,9 @@ class Mission:
     def _read_capacity(self):
         """Water, crew, foam, pumps ... from 'Uns fehlt' / 'Fehlendes Personal' (see capacity.py)."""
         text = "\n".join(e.text for e in self.browser.find_elements(By.ID, "missing_text") if e.text)
+        for name in set(unknown_people(text)) - _reported_unknown:
+            _reported_unknown.add(name)
+            activity.log("error", f"Das Spiel verlangt Personal, das der Bot noch nicht kennt: {name} ({self.title})", mission=self.id)
         return capacity_needs(text) if text else {}
 
     def _patient_count(self):

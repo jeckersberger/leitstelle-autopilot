@@ -115,7 +115,7 @@ def main_loop(browser, pool, game_api, mission_manager):
                                reserve=CREDIT_RESERVE, dry_run=dry_run) if UPGRADE_BOT else None
     # give the shortage tracker a few cycles first; a restart does not trigger an extra run
     next_upgrade = max(time.time() + 120, TrainingManager.last_run() + UPGRADE_INTERVAL)
-    next_credits = 0
+    next_credits = next_finance = 0
     next_rewards = 0  # right after start
     next_types = 0
     rewards = Rewards(game_api)
@@ -168,6 +168,9 @@ def main_loop(browser, pool, game_api, mission_manager):
                     credits_start = credits_start if credits_start is not None else credits_now
                     activity.set_state(credits=credits_now, credits_start=credits_start)
                     balance.record(credits_now)
+                    if time.time() >= next_finance:
+                        next_finance = time.time() + 300
+                        activity.set_state(today=balance.today(game_api.get_html(balance.DAY_PAGE)))
                 except Exception as e:
                     print(f"Credits not readable: {e}")
 

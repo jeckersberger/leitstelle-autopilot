@@ -14,6 +14,9 @@ from .paths import VEHICLES_FILE
 
 FIRE_STATION = 0  # building type that hosts normal fire engines
 FUSTW, GRUKW, GW_WATER_RESCUE = 32, 50, 64
+THW_CREW = [39, 41, 93, 124]  # GKW, MzGW (FGr N), MTW-O, MTW-OV: many seats, no course needed
+RESCUE_CREW = [150, 60]        # GW-Bergrettung, GW-San: asked for at searches in the mountains
+HORSES = 134                  # Pferdetransporter klein: at least two riders on board
 CREW_CARRIERS = {9, 36}  # LF 16-TS, MTW: bring firefighters although they have no water tank
 
 _crew_lock = threading.Lock()
@@ -89,7 +92,7 @@ class CapacityNeeds:
         add("Sonderlöschmittel (l)", r"(\d[\d.]*)\s*l?\.?\s*Sonderlöschmittel", self.foam)
         add("Pumpenleistung (l/min)", r"(\d[\d.]*)\s*l/min\s*Pumpenleistung", self.sewage_pumps)
         add("Feuerlöschpumpe", r"(\d+)\s*Feuerlöschpumpe", ids=self.pumps, weight=lambda tid, vid: 1)
-        add("Feuerwehrleute", r"(\d+)\s*Feuerwehr(?:leute|mann|männer|frauen?)", self.fire_crew,
+        add("Feuerwehrleute", r"(\d[\d.]*)\s*Feuerwehr(?:leute|mann|männer|frauen?)", self.fire_crew,
             weight=lambda tid, vid: crew_of(vid, self.fire_crew.get(tid, 0)))
         # 'Fehlendes Personal' names people by their course; the same word can also be a vehicle
         # ('Fehlende Fahrzeuge: 1 GW-Wasserrettung'), so only the personnel part is searched
@@ -102,21 +105,37 @@ class CapacityNeeds:
                 needs[label] = (ids(_number(match.group(1))), _number(match.group(1)),
                                 lambda tid, vid: crew_of(vid, self._seats(tid)))
 
-        add_people("Wasserretter", r"(\d+)x?\s*GW-Wasserrettung", lambda n: [GW_WATER_RESCUE])
+        add_people("Wasserretter", r"(\d[\d.]*)x?\s*GW-Wasserrettung", lambda n: [GW_WATER_RESCUE])
         # a GruKw brings nine people, too many when only a few are missing
-        add_people("Polizisten", r"(\d+)x?\s*Polizist", lambda n: [FUSTW, GRUKW] if n >= 9 else [FUSTW])
+        add_people("Polizisten", r"(\d[\d.]*)x?\s*Polizist", lambda n: [FUSTW, GRUKW] if n >= 9 else [FUSTW])
+        add_people("THW-Kräfte", r"(\d[\d.]*)x?\s*THW", lambda n: THW_CREW)
+        add_people("Rettungskräfte", r"(\d[\d.]*)x?\s*Rettungs(?:dienst|kr[aä]ft|sanit)", lambda n: RESCUE_CREW)
+        match = re.search(r"(\d[\d.]*)x?\s*Reiterstaffel", personnel)
+        if match:
+            needs["Reiter"] = ([HORSES], _number(match.group(1)), lambda tid, vid: 2)
         # Bt-Kombi: everybody is a Betreuungshelfer; GW-Bt / Bt LKW: one of three
-        add("Betreuungshelfer", r"(\d+)x?\s*Betreuungshelfer", ids=[131, 130, 133],
+        add("Betreuungshelfer", r"(\d[\d.]*)x?\s*Betreuungshelfer", ids=[131, 130, 133],
             weight=lambda tid, vid: crew_of(vid, 9) if tid == 131 else 1)
         # GW-Bt, Bt LKW, GW-Verpflegung, GW-Küche, LKW 7 Lbw: two Verpflegungshelfer each
-        add("Verpflegungshelfer", r"(\d+)x?\s*Verpflegungshelfer", ids=[130, 133, 138, 139, 176],
+        add("Verpflegungshelfer", r"(\d[\d.]*)x?\s*Verpflegungshelfer", ids=[130, 133, 138, 139, 176],
             weight=lambda tid, vid: 2)
         return needs
 
 
 # labels whose amounts are litres or people, not a number of vehicles
 AMOUNT_LABELS = frozenset({"Wasser (l)", "Sonderlöschmittel (l)", "Pumpenleistung (l/min)", "Feuerwehrleute",
-                           "Wasserretter", "Polizisten", "Betreuungshelfer", "Verpflegungshelfer"})
+                           "Wasserretter", "Polizisten", "THW-Kräfte", "Rettungskräfte", "Reiter",
+                           "Betreuungshelfer", "Verpflegungshelfer"})
+
+_KNOWN_PEOPLE = re.compile(r"Feuerwehr(?:leute|mann|männer|frau)|GW-Wasserrettung|Polizist|THW|Rettungs(?:dienst|kr[aä]ft|sanit)"
+                           r"|Reiterstaffel|Betreuungshelfer|Verpflegungshelfer")
+
+
+def unknown_people(text):
+    """Names in 'Fehlendes Personal' that parse() does not understand, so that a new one does not go unnoticed."""
+    lines = re.findall(r"Fehlendes Personal:([^\n]*)", text or "")
+    names = [m.strip(" .") for line in lines for m in re.findall(r"\d[\d.]*x?\s+(.+?)(?=,|\s+und\s+\d|$)", line)]
+    return [name for name in names if name and not _KNOWN_PEOPLE.search(name)]
 
 _default = None
 

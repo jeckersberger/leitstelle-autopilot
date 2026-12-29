@@ -116,8 +116,12 @@ class Handler(BaseHTTPRequestHandler):
         elif url.path == "/api/summary":
             hours = max(1, min(72, int(query.get("hours", ["24"])[0] or 24)))
             entries = activity.read_recent(activity.MAX_LINES_KEPT)
-            profit = balance.profit(balance.read(), entries, hours, current=activity.read_state().get("credits"))
-            self._json({**summarize(entries, hours), "balance": profit})
+            state = activity.read_state()
+            today = state.get("today")
+            if today and today["date"] != time.strftime("%d.%m.%Y"):  # from yesterday, the bot was off
+                today = None
+            profit = balance.profit(balance.read(), entries, hours, current=state.get("credits"))
+            self._json({**summarize(entries, hours), "balance": profit, "today": today})
         else:
             self._send("not found", "text/plain", 404)
 

@@ -87,6 +87,21 @@ class ParseTest(unittest.TestCase):
         self.assertEqual((ids, amount, weight(32, "x")), ([32], 1, 2))
         self.assertEqual(needs.parse("Fehlendes Personal: 20 Polizisten")["Polizisten"][0], [32, 50])
 
+    def test_thw_and_rescue_people(self):
+        needs = CapacityNeeds()
+        ids, amount, weight = needs.parse("Fehlendes Personal: 23 THW-Einsatzkräfte")["THW-Kräfte"]
+        self.assertEqual((ids[0], amount, weight(39, "x")), (39, 23, 9))
+        result = needs.parse("Fehlendes Personal: 1.040 Rettungsdienstler, 2x Reiterstaffel")
+        self.assertEqual({k: v[1] for k, v in result.items()}, {"Rettungskräfte": 1040, "Reiter": 2})
+        # the same words as vehicles are no personnel
+        self.assertEqual(needs.parse("Fehlende Fahrzeuge: 1 THW-Einsatzleitung (MTW-TZ)"), {})
+
+    def test_unknown_people_are_noticed(self):
+        text = "Fehlendes Personal: 23 THW-Einsatzkräfte, 4x Höhlenretter und 2 Polizisten\nFehlende Fahrzeuge: 1 Drohneneinheit"
+        self.assertEqual(capacity.unknown_people(text), ["Höhlenretter"])
+        self.assertEqual(capacity.unknown_people("Fehlendes Personal: 37 Feuerwehrleute"), [])
+        self.assertEqual(capacity.unknown_people(""), [])
+
     def test_missing_water_rescue_vehicle_is_no_personnel(self):
         self.assertEqual(CapacityNeeds().parse("Fehlende Fahrzeuge: 1 GW-Wasserrettung"), {})
 
