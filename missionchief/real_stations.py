@@ -22,10 +22,11 @@ MAX_AGE = 60 * 86400      # seconds; then a tile is fetched again, new stations 
 TIMEOUT = 60              # seconds per request
 SAME_STATION_KM = 0.4     # the same kind this close is one station with several entries
 MAX_NAME = 60
+QUERY_VERSION = 2         # raised when QUERY finds more kinds: tiles fetched before are fetched again
 
 QUERY = """[out:json][timeout:50][bbox:{box}];
 (
- nwr["amenity"~"^(fire_station|police|rescue_station)$"];
+ nwr["amenity"~"^(fire_station|police|rescue_station|hospital)$"];
  nwr["emergency"~"^(ambulance_station|water_rescue|mountain_rescue|disaster_response|air_rescue_service)$"];
  nwr["emergency_service"];
  nwr["name"~"Bergwacht|Wasserwacht|DLRG|Rettungswache|Technisches Hilfswerk|^THW|Bereitschaftspolizei|Rettungshund|Autobahnpolizei|Verkehrspolizei|Rotes Kreuz|^[BD]RK|Johanniter|Malteser|Arbeiter-Samariter"];
@@ -35,12 +36,17 @@ out center tags;"""
 _NO_STATION = re.compile(r"hütte|Kleider|Gebraucht|Alten|Senior|Pflege|heim\b|Museum|Jugend", re.I)
 _NO_PLACE_IN_NAME = re.compile(r"(FF|Feuerwehr)?[ -]*(Geräte?haus|Feuerwehrgerätehaus|Feuerwehrhaus|Feuerwache)?|Wasserwacht|THW"
                                r"|DLRG|Bergwacht|Malteser Hilfsdienst( e\. ?V\.)?|Rettungswache|Polizei\w*")
+# clinics without an emergency department
+_NO_HOSPITAL = re.compile(r"Reha|Psych|Bezirksk|Health Clinic|Tagesklinik|Tierklinik|Tierärzt|Praxis|Kurklinik|Fachklinik|Schönheit|Ästheti|Augen|Zahn|Schlaf|Sucht|Hospiz|ehemalig"
+                          r"|Ambulan|Medizinisches Versorgungszentrum|\bMVZ\b|Dialyse", re.I)
 _OTHER_USE = {"kindergarten", "childcare", "social_facility", "pharmacy", "parking", "shelter"}
 
 
 def building_type(tags):
     """Building type of the game for an OpenStreetMap entry, None if it is no station."""
     name, amenity = tags.get("name") or "", tags.get("amenity")
+    if amenity == "hospital":
+        return 4 if name and not _NO_HOSPITAL.search(name) and tags.get("emergency") != "no" else None
     if not name or amenity in _OTHER_USE or _NO_STATION.search(name):
         return None
     if amenity == "fire_station":
@@ -138,7 +144,7 @@ def load(buildings, path=None, reach=None, core=None):
     known = _read(path)
     wanted = tiles_for(buildings, reach, core)
     for tile in wanted:
-        if tile in known and time.time() - known[tile]["ts"] < MAX_AGE:
+        if tile in known and time.time() - known[tile]["ts"] < MAX_AGE and known[tile].get("version", 1) == QUERY_VERSION:
             continue
         try:
             stations = fetch(tile)
@@ -147,6 +153,6 @@ def load(buildings, path=None, reach=None, core=None):
                 continue  # an old list is good enough
             activity.log("error", f"Echte Wachenstandorte noch nicht geladen, neue Wachen warten: {e}")
             return None
-        known[tile] = {"ts": time.time(), "stations": stations}
+        known[tile] = {"ts": time.time(), "version": QUERY_VERSION, "stations": stations}
         path.write_text(json.dumps(known, ensure_ascii=False), encoding="utf-8")
     return _merge([known[tile] for tile in wanted])

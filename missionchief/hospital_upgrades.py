@@ -1,20 +1,27 @@
 """
-Upgrades the player's own hospitals in the allowed area, a few steps per day. Two kinds take turns:
+Upgrades the player's own hospitals in the allowed area, a few steps per day. The kinds take turns:
 
 - Beds: only for full hospitals. A level adds one bed, the extension "Großkrankenhaus" ten; the game allows
   that extension for one in five hospitals.
 - Departments: a patient who needs one that is missing is driven to a hospital further away. The two basic
   ones come first, the others need them.
+- New hospitals: one a week at most, only while all of them are full and none can get more beds. They stand where
+  a real one is; without any real one left at a computed site.
 
 Hospitals have no staff, so nothing has to be hired or trained.
 """
 import time
 
-from . import activity
+from . import activity, placement
+from .station_builder import building_price
 from .station_upgrades import DAY, MAX_PAGES, StationUpgrades, extension_offer, level_offer, _extensions, _under_construction
 
 HOSPITAL = 4
 MAX_PER_DAY = 3
+NEW_EVERY = 7 * DAY
+NEW_GAP = 5.0        # km between hospitals at a computed site
+NEW_REAL_GAP = 1.0   # km to the next own hospital at a real site
+CROWDED = 0.9        # share of all beds in use from which another hospital is worth it
 MAX_LEVEL = 20
 LARGE = "Großkrankenhaus"
 HOSPITALS_PER_LARGE = 5
@@ -67,11 +74,14 @@ class HospitalUpgrades:
             return None
         return self._buy(kind, hospital, f"Ausbau {name} in {hospital['caption']} gebaut (fertig in {offer['days']} Tagen)", offer)
 
+    def _can_grow(self, hospital, all_hospitals):
+        """The hospital can get more beds: a level, or the large extension if the game still allows one."""
+        large_left = len(all_hospitals) // HOSPITALS_PER_LARGE - sum(1 for h in all_hospitals if LARGE in _names(h))
+        return (hospital.get("level") or 0) < MAX_LEVEL or (large_left > 0 and LARGE not in _names(hospital))
+
     def add_beds(self, hospitals, all_hospitals):
         """One step for a full hospital: the next level, at the highest level the large hospital."""
-        large_left = len(all_hospitals) // HOSPITALS_PER_LARGE - sum(1 for h in all_hospitals if LARGE in _names(h))
-        full = [h for h in hospitals if is_full(h) and ((h.get("level") or 0) < MAX_LEVEL or (large_left > 0 and LARGE not in _names(h)))]
-        for h in full[:MAX_PAGES]:
+        for h in [h for h in hospitals if is_full(h) and self._can_grow(h, all_hospitals)][:MAX_PAGES]:
             level = h.get("level") or 0
             if level >= MAX_LEVEL:
                 done = self._extend("beds", h, LARGE)
@@ -94,15 +104,35 @@ class HospitalUpgrades:
                 return done
         return None
 
+    def build_new(self, buildings, inside, all_hospitals):
+        """A new hospital if the beds in the area are used up and the existing ones cannot get more."""
+        if any(e.get("hospital") == "new" and time.time() - e["ts"] < NEW_EVERY for e in self.builder.builds):
+            return None
+        beds_coming = any(LARGE in _names(h) - _names(h, finished=True) for h in inside)
+        if not inside or beds_coming or any(self._can_grow(h, all_hospitals) for h in inside):
+            return None
+        if sum(h.get("patient_count") or 0 for h in inside) < CROWDED * sum(map(beds, inside)):
+            return None
+        site = self.builder._site(buildings, HOSPITAL, {HOSPITAL}, NEW_GAP, NEW_REAL_GAP)
+        if not site and self.builder.real_stations is not None:  # every real one is built already
+            site = placement.station_site(buildings, {HOSPITAL}, NEW_GAP)
+            site = site and (*site, None)
+        price = building_price(self.api.get_html("/buildings/new"), HOSPITAL) if site else None
+        if price is None or not self.manager._can_spend(price):
+            return None
+        return self.builder._build(HOSPITAL, "Krankenhaus", None, site, price, buildings, memory={"hospital": "new"})
+
     def run(self, buildings):
         """At most one step per run; the kind that has waited longer comes first."""
         today = [e for e in self.builder.builds if "hospital" in e and time.time() - e["ts"] < DAY]
         if len(today) >= MAX_PER_DAY:
             return False
         own = [b for b in buildings if b["building_type"] == HOSPITAL]
-        free = [h for h in self.stations._stations(buildings, {HOSPITAL}) if not _under_construction(h)]
+        inside = self.stations._stations(buildings, {HOSPITAL})
+        free = [h for h in inside if not _under_construction(h)]
         last = {e["hospital"]: e["ts"] for e in self.builder.builds if "hospital" in e}
-        steps = {"beds": lambda: self.add_beds(free, own), "department": lambda: self.add_department(free)}
+        steps = {"beds": lambda: self.add_beds(free, own), "department": lambda: self.add_department(free),
+                 "new": lambda: self.build_new(buildings, inside, own)}
         try:
             for kind in sorted(steps, key=lambda k: last.get(k, 0)):
                 done = steps[kind]()

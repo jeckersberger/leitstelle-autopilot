@@ -8,7 +8,7 @@ Automatisiert [leitstellenspiel.de](https://www.leitstellenspiel.de) mit Seleniu
 - **Fahrzeugmangel messen** – wie viele Fahrzeuge einer Art gleichzeitig gefehlt haben
 - **Ausbildung & Ausbau** – Lehrgänge für fehlendes Fachpersonal, Klassenräume/Schulen nach Bedarf, Personalwerbung; Neubauten nur rund um den eigenen Kern
 - **Neue Wachen** – an echten Standorten rund um das eigene Gebiet, mit Tageslimit und Credit-Reserve, nie mit Coins
-- **Krankenhäuser** – mehr Betten für volle Häuser und fehlende Fachrichtungen, höchstens drei Ausbauten am Tag
+- **Krankenhäuser** – mehr Betten für volle Häuser und fehlende Fachrichtungen, höchstens drei Ausbauten am Tag; sind alle voll ausgebaut und belegt, höchstens ein neues pro Woche
 - **Verbandseinsätze** – ein fester Anteil (jeder fünfte Platz pro Durchlauf, bis zu 10 % jeder Fahrzeugart) hilft immer im Verband, dazu alles, was gerade übrig ist (Schalter im Dashboard)
 - **Im Verband teilen** – per Schalter im Dashboard
 - **Selbstheilung** – meldet sich nach Browserabsturz, Abmeldung oder Verbindungsverlust neu an

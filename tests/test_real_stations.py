@@ -17,7 +17,9 @@ class ParseTest(unittest.TestCase):
                            ({"amenity": "police", "name": "Polizeirevier 3"}, 6), ({"amenity": "police", "name": "Autobahnpolizei"}, 29),
                            ({"amenity": "police", "name": "Museum der Polizei"}, None), ({"name": "THW Hamburg"}, 9),
                            ({"emergency": "ambulance_station", "name": "Rettungswache 5"}, 2), ({"name": "DLRG Elbe"}, 15),
-                           ({"name": "Malteser Kleiderkammer"}, None), ({"name": "BRK Seniorenheim"}, None)):
+                           ({"name": "Malteser Kleiderkammer"}, None), ({"name": "BRK Seniorenheim"}, None),
+                           ({"amenity": "hospital", "name": "Klinikum Forchheim"}, 4), ({"amenity": "hospital"}, None),
+                           ({"amenity": "hospital", "name": "Rehaklinik am See"}, None)):
             self.assertEqual(real_stations.building_type(tags), kind, tags)
 
     def test_names(self):
@@ -38,6 +40,14 @@ class LoadTest(unittest.TestCase):
             self.assertEqual(len(real_stations.load(self.town, self.path)), 1)  # both tiles contain it
             real_stations.load(self.town, self.path)
             self.assertEqual(fetch.call_count, 2)
+
+    def test_tiles_from_before_the_hospitals_are_fetched_again(self):
+        old = {"ts": time.time(), "stations": real_stations.parse([FIRE])}
+        self.path.write_text(json.dumps({"106_20": old, "107_20": old}), encoding="utf-8")
+        with mock.patch.object(real_stations, "fetch", return_value=[]) as fetch:
+            real_stations.load(self.town, self.path)
+            real_stations.load(self.town, self.path)
+        self.assertEqual(fetch.call_count, 2)
 
     def test_larger_belt_needs_more_tiles(self):
         with mock.patch.object(placement, "belt_km", 30):

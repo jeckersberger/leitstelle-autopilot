@@ -83,6 +83,36 @@ class HospitalTest(unittest.TestCase):
             self.assertFalse(self.run_once([hospital(1, 0, names=())]))
         self.assertEqual(log.call_args.args[0], "error")
 
+    def new_hospital(self, hospitals, real=({"type": 4, "name": "Klinikum Echt", "lat": 49.05, "lng": 11.0},), **memory):
+        self.manager.api.get_html.side_effect = lambda path: '<input value="Bauen 200.000 Credits" id="build_credits_4">'
+        builder = StationBuilder(self.manager, {}, path=Path(self.tmp.name) / "builds.json")
+        if memory:
+            builder._remember(**memory)
+        builder.real_stations = list(real)
+        self.manager._act.reset_mock()
+        return HospitalUpgrades(builder).run(hospitals)
+
+    def test_new_hospital_at_a_real_site_once_a_week(self):
+        self.assertTrue(self.new_hospital([hospital(1, 30), hospital(2, 30)]))
+        self.assertIn("Neues Krankenhaus gebaut: Klinikum Echt", self.manager._act.call_args.args[1])
+        self.assertEqual(self.manager._act.call_args.kwargs["cost"], 200000)
+        self.assertFalse(self.new_hospital([hospital(1, 30), hospital(2, 30)]))  # remembered
+        builder = StationBuilder(self.manager, {}, path=Path(self.tmp.name) / "builds.json")
+        builder.hire_for_new()  # a hospital has no staff and no vehicle
+        builder.equip([hospital(1)], [])
+        self.manager._act.assert_not_called()
+
+    def test_no_new_hospital_while_beds_are_free_or_can_be_added(self):
+        for hospitals in ([hospital(1, 30), hospital(2, 20)], [hospital(1, 30), hospital(2, 10, level=19)],
+                          [hospital(1, 30, building=(LARGE,))], []):
+            self.assertFalse(self.new_hospital(hospitals))
+            self.manager._act.assert_not_called()
+
+    def test_new_hospital_waits_for_the_real_sites(self):
+        with mock.patch("missionchief.station_builder.real_stations.load", return_value=None):
+            self.manager.api.get_html.side_effect = lambda path: ""
+            self.assertFalse(self.run_once([hospital(1, 30)]))
+
 
 if __name__ == "__main__":
     unittest.main()

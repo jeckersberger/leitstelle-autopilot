@@ -211,10 +211,11 @@ class StationBuilder:
                 return self._build(building_type, label, first_vehicle, site, price, buildings, special=True)
         return False
 
-    def _build(self, building_type, label, first_vehicle, site, price, buildings, special=False):
+    def _build(self, building_type, label, first_vehicle, site, price, buildings, special=False, memory=None):
         """
         Builds one station (credits, never coins) at `site` and remembers it; True if it worked.
         site: (lat, lng, distance to the centre, real name or None)
+        memory: what to remember instead of a station that needs people and a vehicle (hospitals)
         """
         lat, lng, dist, real_name = site
         by_distance = sorted(buildings, key=lambda b: placement._km(lat, lng, b["latitude"], b["longitude"]))
@@ -231,11 +232,13 @@ class StationBuilder:
         if building_type == 0:
             fields.append(("building[start_vehicle_feuerwache]", str(first_vehicle)))
         fields.append(("commit", "Bauen"))
-        ok = self.manager._act("station", f"Neue Wache gebaut: {name}, {dist:.1f} km vom Zentrum, nahe {near.get('caption', '?')}",
+        ok = self.manager._act("station", f"{'Neues Krankenhaus' if memory else 'Neue Wache'} gebaut: {name}, {dist:.1f} km vom Zentrum, nahe {near.get('caption', '?')}",
                                "/buildings", fields=fields, cost=price, building_type=building_type,
                                lat=round(lat, 5), lng=round(lng, 5))
         self.last_name = name
-        if ok:
+        if ok and memory:
+            self._remember(**memory, lat=round(lat, 6), lng=round(lng, 6))
+        elif ok:
             extra = {"special": True, "building_type": building_type} if special else {}
             self._remember(station=name, first_vehicle=first_vehicle, lat=round(lat, 6), lng=round(lng, 6), **extra)
         return ok
