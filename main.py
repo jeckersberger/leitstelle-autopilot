@@ -14,7 +14,7 @@ from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.chrome.service import Service
 
-from missionchief import account, activity, area_map, build_zone, control, dashboard, placement, updater, vehicle_data
+from missionchief import account, activity, area_map, balance, build_zone, control, dashboard, placement, updater, vehicle_data
 from missionchief.alliance_share import AllianceShare
 from missionchief.game_api import GameApi
 from missionchief.launcher import NO_BROWSER, is_running
