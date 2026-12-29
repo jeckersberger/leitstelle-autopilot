@@ -199,6 +199,7 @@ class Mission:
         self.list_name = ""
         self.alliance = False     # mission of another alliance member
         self.spare = Spare()      # {type id: vehicles the alliance may get}, set before process()
+        self.starts_at = None     # planned missions only, see planned.py
         self.red_since = None     # when the mission list first showed it red (for the dashboard)
         self.medical = False      # ambulance mission without other vehicles (from the game's mission data)
         self.certain_patients = 0  # patients this mission type has for sure (same source)

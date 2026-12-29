@@ -6,7 +6,7 @@ a mission, and called back when it is already there and others need it.
 import time
 from collections import Counter
 
-from . import activity
+from . import activity, planned
 
 AT_SCENE = 4  # FMS 4 = am Einsatzort
 RECENT_SECONDS = 180  # /api/vehicles still shows a called back vehicle at the scene for a while
@@ -36,7 +36,7 @@ def stranded(missions, needs_of, vehicles, free):
     result = []
     for mission in missions:
         there = at_mission.get(mission.id, [])
-        if mission.list_state != "red" or not mission.list_missing or not there:
+        if mission.list_state != "red" or planned.can_wait(mission) or not mission.list_missing or not there:
             continue
         for ids, missing in needs_of(mission).values():
             held = [v for v in there if v["vehicle_type"] in ids]

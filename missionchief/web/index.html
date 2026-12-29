@@ -197,6 +197,7 @@ footer{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--ink3);font-size:14px
         <div style="color:var(--yellow)"><b id="nYellow">–</b><span>auf Anfahrt</span></div>
         <div style="color:var(--green)"><b id="nGreen">–</b><span>in Arbeit</span></div>
         <div id="allyBox" style="color:var(--blue)" hidden><b id="nAlly">–</b><span>vom Verband</span></div>
+        <div id="plannedBox" style="color:var(--ink3)" hidden><b id="nPlanned">–</b><span>beginnen später</span></div>
       </div>
       <div class="bar3" aria-hidden="true"><i id="barRed" style="background:var(--red)"></i><i id="barYellow" style="background:var(--yellow)"></i><i id="barGreen" style="background:var(--green)"></i></div>
     </div>
@@ -299,6 +300,7 @@ function renderState(s){
   const m = s.missions || {}, red = m.red || 0;
   for (const [id, key] of [["Red","red"],["Yellow","yellow"],["Green","green"]]) { $("n"+id).textContent = m[key] || 0; $("bar"+id).style.flexGrow = m[key] || 0; }
   $("nAlly").textContent = s.alliance_missions || 0; $("allyBox").hidden = !s.alliance_missions;
+  $("nPlanned").textContent = m.planned || 0; $("plannedBox").hidden = !m.planned;
   $("headline").textContent = off ? "Der Bot läuft gerade nicht." : stopping ? "Der Bot beendet noch den laufenden Durchlauf …" : mode === "paused" ? "Pause: Der Bot alarmiert nichts." :
     !s.missions_total ? "Keine Einsätze offen." : !red ? "Alle Einsätze sind versorgt." :
     `${red} von ${s.missions_total} Einsätzen ${red === 1 ? "wartet" : "warten"} auf Fahrzeuge.`;

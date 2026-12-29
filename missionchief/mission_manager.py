@@ -3,7 +3,7 @@ import time
 
 from . import activity
 from .capacity import set_crew
-from . import no_crew, recall
+from . import no_crew, planned, recall
 from .alliance_missions import Spare, share_places, spare_vehicles
 from .fleet import free_by_type, free_count, load_certain_patients, load_expected_doctors, load_medical_types, load_mission_credits
 from .mission import Mission, merge_by_type, translate_special
@@ -13,7 +13,12 @@ from .utils import BASE_URL, parse_vehicle_list, wait_for_page, wait_until
 
 # Reads the whole mission list of the main page in one call:
 # id, href, panel colour and the 'Fehlende ...' / patient texts.
-READ_MISSION_LIST_JS = """
+READ_MISSION_LIST_JS = r"""
+var starts = {};  // the visible timer is filled in too late, the page data has the start of planned missions
+Array.from(document.scripts).forEach(function (s) {
+    var found, pattern = /"id":(\d+),"sw_start_in":\d+,"sw_start_date":"(\d+)"/g;
+    while ((found = pattern.exec(s.textContent))) { starts[found[1]] = found[2] / 1000; }
+});
 return Array.from(document.querySelectorAll('div.missionSideBarEntry')).filter(function (e) {
     var c = e.className || '';
     return c.indexOf('mission_alliance_distance_hide') < 0 && c.indexOf('mission_deleted') < 0
@@ -30,6 +35,8 @@ return Array.from(document.querySelectorAll('div.missionSideBarEntry')).filter(f
         href: link ? link.href : null,
         type_id: e.getAttribute('mission_type_id'),
         alliance: !!list && list.id.indexOf('alliance') >= 0,
+        planned: !!list && list.id.indexOf('sicherheitswache') >= 0,
+        starts: starts[e.getAttribute('mission_id')] || null,
         name: caption ? caption.innerText.trim() : '',
         state: pc.indexOf('mission_panel_red') >= 0 ? 'red'
              : pc.indexOf('mission_panel_yellow') >= 0 ? 'yellow'
@@ -49,7 +56,7 @@ def needs_attention(mission):
     Decides from the main page alone whether opening the mission page is worth it.
     Yellow = vehicles on the way -> wait. Green without missing/patient needs -> nothing to do.
     """
-    if mission.list_state == "yellow":
+    if mission.list_state == "yellow" or planned.can_wait(mission):
         return False
     if mission.list_state == "green":
         return bool(mission.list_missing) or "benötigen" in mission.list_patients
@@ -59,7 +66,7 @@ def needs_attention(mission):
 def can_complete(mission, free):
     """True if the last alarm lacked vehicles and one of them is free by now, although the others still drive."""
     return bool(free and mission.owed and not mission.alliance and mission.list_state == "yellow"
-                and any(free_count(free, ids) for ids, _ in mission.owed.values()))
+                and not planned.can_wait(mission) and any(free_count(free, ids) for ids, _ in mission.owed.values()))
 
 
 def list_needs(mission):
@@ -116,7 +123,7 @@ MAX_WAITING_SHOWN = 12
 
 def waiting_missions(missions):
     """The red missions for the dashboard, longest waiting first: what they are and what they lack."""
-    red = sorted((m for m in missions if m.list_state == "red"), key=lambda m: m.red_since or 0)
+    red = sorted((m for m in missions if m.list_state == "red" and not planned.can_wait(m)), key=lambda m: m.red_since or 0)
     return [{"id": m.id, "name": m.list_name.split(",")[0].strip(" []") or m.title or "Einsatz",
              "since": m.red_since, "missing": {label: need[1] for label, need in m.unmet.items()}}
             for m in red[:MAX_WAITING_SHOWN]]
@@ -173,11 +180,15 @@ class MissionManager:
             mission.type_id = entry.get("type_id")
             mission.list_name = entry.get("name") or ""
             mission.alliance = bool(entry.get("alliance"))
-            if mission.list_state != "red":
+            mission.starts_at = planned.start_time(entry, mission.starts_at)
+            waits = planned.can_wait(mission)
+            if waits:
+                mission.unmet = {}  # nothing is missing yet
+            if mission.list_state != "red" or waits:
                 mission.red_since = None
             elif mission.red_since is None:
                 mission.red_since = 0 if first_look else time.time()  # 0 = longer than the bot runs
-            if mission.list_state == "yellow":
+            if mission.list_state == "yellow" or waits:
                 # vehicles are on their way; the list still shows them as missing until they
                 # arrive, so a yellow mission says nothing about a shortage
                 self.shortages.report(mid, {})
@@ -185,7 +196,8 @@ class MissionManager:
         states = {}
         own = self.own_missions()
         for m in own:
-            states[m.list_state] = states.get(m.list_state, 0) + 1
+            state = "planned" if m.list_state == "red" and planned.can_wait(m) else m.list_state
+            states[state] = states.get(state, 0) + 1
         print(f"Missions: {len(self.missions)} tracked ({states}), {added} new, {len(removed)} finished")
         self.finished_total = getattr(self, "finished_total", 0) + len(removed)
         activity.set_state(missions=states, missions_total=len(own), missions_finished=self.finished_total,

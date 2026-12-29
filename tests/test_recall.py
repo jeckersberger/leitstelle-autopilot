@@ -8,7 +8,7 @@ AP = 184
 
 def mission(mid, missing=0, unmet=0):
     needs = {"FuStW (AP)": ([AP], missing)} if missing else {}
-    return mock.Mock(id=str(mid), list_state="red", list_missing="x" if missing else "", needs=needs,
+    return mock.Mock(id=str(mid), starts_at=None, list_state="red", list_missing="x" if missing else "", needs=needs,
                      unmet={"FuStW (AP)": ([AP], unmet)} if unmet else {})
 
 

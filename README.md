@@ -3,6 +3,7 @@
 Automatisiert [leitstellenspiel.de](https://www.leitstellenspiel.de) mit Selenium:
 
 - **Einsätze abarbeiten** – rote Einsätze zuerst, fehlende Fahrzeuge werden gezielt nachalarmiert, ohne Doppelalarmierung
+- **Geplante Einsätze** – Fahrzeuge fahren erst eine halbe Stunde vor Beginn los und sind bis dahin für andere Einsätze frei
 - **Sprechwünsche** – Patienten ins Krankenhaus, Gefangene in die Zelle
 - **Event-Objekte** einsammeln (z. B. saisonale Sonderobjekte)
 - **Fahrzeugmangel messen** – wie viele Fahrzeuge einer Art gleichzeitig gefehlt haben
@@ -116,6 +117,7 @@ missionchief/
   no_crew.py             Fahrzeuge erkennen, die nie ausrücken
   alliance_share.py      Einsätze im Verband teilen
   alliance_missions.py   was der Verband abbekommen darf
+  planned.py             geplante Einsätze: wann die Fahrzeuge losfahren
   own_use.py             wie viele Fahrzeuge eigene Einsätze gleichzeitig brauchen
   workers.py             mehrere Browser gleichzeitig
   utils.py               Seitenhelfer, Fahrzeuge anhaken und alarmieren

@@ -58,7 +58,7 @@ class SwitchDisplayTest(unittest.TestCase):
 class WaitingTest(unittest.TestCase):
     def test_red_missions_longest_waiting_first(self):
         def mission(number, state, since, name="", unmet=None):
-            return unittest.mock.Mock(id=str(number), list_state=state, red_since=since, title="BRAND",
+            return unittest.mock.Mock(id=str(number), starts_at=None, list_state=state, red_since=since, title="BRAND",
                                       list_name=name, unmet=unmet or {})
 
         result = waiting_missions([mission(1, "red", 50), mission(2, "green", None),
