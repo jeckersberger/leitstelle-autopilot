@@ -21,7 +21,7 @@ from .alliance_missions import AT_SCENE, DRIVING, JOIN_WITH, Spare, give, limit_
 from .capacity import capacity_needs
 from .mission_info import findInfo
 from .needs import merge_by_type, translate_special, vehicle_manager
-from .recall import most_for_one, out_of_reach
+from .recall import beyond_fleet, most_for_one, out_of_reach
 from .paths import LEARNED_MISSIONS_FILE, MISSIONS_HISTORY_FILE
 from .vehicle_manager import SUBSTITUTES
 from .utils import BASE_URL, dispatch, parse_vehicle_list, wait_for_page
@@ -390,7 +390,11 @@ class Mission:
             print(f"   {label}: needs {wanted[label][1]}, more than the fleet has - not sent")
         extra.update(self._extra_helicopters(needs))
         if self.alliance:
-            possible, extra = give({**wanted, **extra}, self.spare), {}
+            if beyond_fleet({k: v for k, v in wanted.items() if k not in PATIENT_VEHICLES}):  # nobody waits there for days
+                possible, extra = {k: v for k, v in wanted.items() if k in PATIENT_VEHICLES}, {}
+            else:
+                possible = {**wanted, **extra}
+            possible, extra = give(possible, self.spare), {}
         # capacity needs are sent too, but not counted as vehicle shortages (litres are no vehicles)
         status = self._after_dispatch(wanted, dispatch(self.browser, {**possible, **extra}))
         if driving:

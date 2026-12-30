@@ -157,14 +157,16 @@ def nearly_done_first(mission, finishable=False):
 
 def share_places(due, batch):
     """
-    The missions to open this cycle from the sorted list `due`. The alliance has its guaranteed places, first
-    in line so that own missions do not empty the garage before; places one side does not use go to the other.
+    The missions to open this cycle from the sorted list `due`. The alliance has its guaranteed places; places one
+    side does not use go to the other. Both are mixed evenly, own ones first, so that neither waits for the other.
     """
     own = [m for m in due if not m.alliance]
     alliance = [m for m in due if m.alliance]
     places = max(1, int(batch * GUARANTEED_PLACES))
-    first, rest = alliance[:places], alliance[places:]
-    return (first + own + rest)[:batch]
+    places = min(len(alliance), max(places, batch - len(own)))
+    own, alliance = own[:batch - places], alliance[:places]
+    mixed = [((i + 0.5) / len(part), n, m) for n, part in enumerate((own, alliance)) for i, m in enumerate(part)]
+    return [m for _, _, m in sorted(mixed, key=lambda entry: entry[:2])]
 
 
 def types_on_page(browser, *tables):

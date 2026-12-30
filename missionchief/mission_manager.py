@@ -104,6 +104,8 @@ def is_hopeless(mission, free, now=None, spare=None):
     if wants_to_join(mission) and free_count(free, JOIN_WITH):
         return False
     now = now or time.time()
+    if mission.alliance and recall.beyond_fleet(list_needs(mission)):
+        return True  # one vehicle is there, more would only wait
     if mission.alliance and mission.last_status == "error":
         if spare is None or not mission.list_missing:
             return False
@@ -301,7 +303,8 @@ class MissionManager:
             self.own_use.record(at_missions(vehicles, {m.id for m in own}))
             self.spare = spare_vehicles(vehicles, free, own, {m.id for m in self.missions.values() if m.alliance},
                                         self.own_use.peaks())
-            recall.call_back(self.api, recall.stranded(own, list_needs, vehicles, free))
+            recall.call_back(self.api, recall.stranded(own, list_needs, vehicles, free)
+                             + recall.stuck_at_alliance(self.missions.values(), list_needs, vehicles))
             return free
         except Exception as e:  # never block dispatching because of the pre-check
             print(f"Vehicle status not readable: {e}")

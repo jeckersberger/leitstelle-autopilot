@@ -2,15 +2,22 @@
 Scarce vehicles: a mission that needs more vehicles of a kind than the player owns can never be finished.
 A vehicle waiting there is missing at the missions that could be finished with it, so it is not sent to such
 a mission, and called back when it is already there and others need it.
+
+Missions of the alliance that lack something the player does not own only keep one vehicle, for the share in the
+pay. The others would stand there until another player brings what is missing. What the alliance has to gather
+together (more than MASS_NEED of a kind) does not count as lacking.
 """
 import time
 from collections import Counter
 
 from . import activity, planned
+from .alliance_missions import JOIN_WITH
 
 MASS_NEED = 10    # one mission asking for more of a kind than this ...
 KEEP_BACK = 0.2   # ... leaves this part of the fleet at home
 AT_SCENE = 4  # FMS 4 = am Einsatzort
+STUCK_AFTER = 600  # seconds an alliance mission has to be red before vehicles are called back
+MAX_CALLS = 20  # vehicles called back per cycle, one request each
 RECENT_SECONDS = 180  # /api/vehicles still shows a called back vehicle at the scene for a while
 _called = {}  # vehicle id -> time called back
 _owned = None  # vehicle type -> number owned, refreshed from /api/vehicles every cycle
@@ -24,6 +31,30 @@ def set_fleet(vehicles):
 def out_of_reach(ids, amount):
     """True if the player owns fewer than `amount` vehicles of these types (False while unknown)."""
     return _owned is not None and sum(_owned.get(i, 0) for i in ids) < amount
+
+
+def beyond_fleet(needs, there=()):
+    """True if a mission of the alliance lacks some vehicle the player does not have, besides those `there` already."""
+    return any(amount <= MASS_NEED and out_of_reach(ids, amount + sum(there.count(i) for i in ids))
+               for ids, amount in needs.values())
+
+
+def stuck_at_alliance(missions, needs_of, vehicles, now=None):
+    """[(mission, vehicle)]: all but one vehicle at alliance missions the fleet cannot finish. None where patients wait."""
+    now, at_scene, result = now or time.time(), {}, []
+    for v in vehicles:
+        if v.get("target_type") == "mission":
+            at_scene.setdefault(str(v.get("target_id")), []).append(v)
+    for mission in missions:
+        there = at_scene.get(mission.id, [])
+        if (len(there) < 2 or not mission.alliance or mission.list_state != "red" or planned.can_wait(mission)
+                or mission.list_patients or not mission.list_missing or now - (mission.red_since or 0) < STUCK_AFTER
+                or any(v.get("fms_real") != AT_SCENE for v in there)
+                or not beyond_fleet(needs_of(mission), [v["vehicle_type"] for v in there])):
+            continue
+        there.sort(key=lambda v: v["vehicle_type"] not in JOIN_WITH)  # a fire engine stays if there is one
+        result += [(mission, v) for v in there[1:] if now - _called.get(v["id"], 0) >= RECENT_SECONDS]
+    return result[:MAX_CALLS]
 
 
 def most_for_one(ids, amount, free):
@@ -60,7 +91,7 @@ def stranded(missions, needs_of, vehicles, free):
 
 def call_back(api, pairs):
     """Calls the vehicles back; returns how many."""
-    done = 0
+    done, names = 0, {}
     for mission, vehicle in pairs:
         if time.time() - _called.get(vehicle["id"], 0) < RECENT_SECONDS:
             continue
@@ -68,8 +99,11 @@ def call_back(api, pairs):
         if 200 <= response["status"] < 400:
             done += 1
             _called[vehicle["id"]] = time.time()
-            activity.log("recall", f"{vehicle.get('caption', 'Fahrzeug')} zurückgerufen von {mission.title or 'Einsatz'}: "
-                                   f"dort reicht der Fuhrpark nicht, andere Einsätze brauchen es", mission=mission.id)
+            names.setdefault(mission.id, (mission, []))[1].append(vehicle.get("caption", "Fahrzeug"))
+    for mission, called in names.values():
+        what = called[0] if len(called) == 1 else f"{len(called)} Fahrzeuge"
+        activity.log("recall", f"{what} zurückgerufen von {mission.title or mission.list_name or 'Einsatz'}: "
+                               f"dort reicht der Fuhrpark nicht, andere Einsätze brauchen mehr", mission=mission.id)
     if done:
         print(f"Called back {done} vehicle(s) from missions the fleet cannot finish")
     return done

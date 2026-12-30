@@ -61,7 +61,9 @@ class SpareTest(unittest.TestCase):
 
     def test_guaranteed_places_with_hundreds_of_own_missions(self):
         due = [make(i) for i in range(300)] + [make(1000 + i, alliance=True) for i in range(20)]
-        self.assertEqual([m.alliance for m in share_places(due, 15)], [True] * 5 + [False] * 10)
+        chosen = [m.alliance for m in share_places(due, 15)]
+        self.assertEqual((sum(chosen), len(chosen), chosen[0]), (5, 15, False))
+        self.assertTrue(all(sum(chosen[i:i + 3]) == 1 for i in range(0, 15, 3)))  # at the same time, not one after the other
         few = due[:4] + due[300:]
         self.assertEqual(sum(m.alliance for m in share_places(few, 15)), 11)  # free places are used
 
