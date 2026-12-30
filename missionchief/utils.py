@@ -166,6 +166,18 @@ def _best_first(browser, boxes, ids):
     return [box for _, _, box in sorted(zip(km, range(len(boxes)), boxes), key=lambda entry: entry[:2])]
 
 
+LEAVE_OUT_JS = """var far = 0;
+document.querySelectorAll('input.vehicle_checkbox').forEach(function (b) {
+    if (parseFloat((b.getAttribute('data-distance') || '').replace(',', '.')) > arguments_max) { b.disabled = true; far++; }
+});
+return far;"""
+
+
+def _leave_out_far(browser, max_km):
+    """Makes vehicles further away than max_km unavailable; True if there are any (the list is sorted by distance)."""
+    return max_km is not None and bool(browser.execute_script("var arguments_max = arguments[0]; " + LEAVE_OUT_JS, max_km))
+
+
 def _enough_listed(browser, wanted):
     """
     True if every requested label can be covered by the vehicles already listed. Disabled ones (e.g. a
@@ -207,13 +219,14 @@ def _credit_other_capacities(box, label, wanted, sent):
             sent[other] += _box_weight(box, weight)
 
 
-def dispatch(browser, wanted):
+def dispatch(browser, wanted, max_km=None):
     """
     Selects vehicles on the mission page that is currently open and alerts them
     with a single click.
 
     :param wanted: dict  label -> (list of vehicle_type_ids, amount) or, for capacity needs,
                    (type_ids, amount, weight) with weight(type_id, vehicle_id) = contribution
+    :param max_km: vehicles further away stay at home, None = no limit
     :return: dict label -> number of vehicles selected (capacity needs: amount covered)
     """
     sent = {label: 0 for label in wanted}
@@ -226,8 +239,11 @@ def dispatch(browser, wanted):
     if not _find_checkboxes(browser, all_ids):
         _show_all_groups(browser, all_ids)
     for _ in range(MAX_LOAD_MORE):  # only load the long list when it is needed
-        if _enough_listed(browser, wanted) or not _load_missing_vehicles(browser):
+        far = _leave_out_far(browser, max_km)
+        if far or _enough_listed(browser, wanted) or not _load_missing_vehicles(browser):
             break
+    else:
+        _leave_out_far(browser, max_km)
 
     used = set()  # vehicle ids already ticked, so overlapping type groups don't double-count
     wait = WebDriverWait(browser, 5)

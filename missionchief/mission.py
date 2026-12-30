@@ -141,6 +141,7 @@ class Mission:
     One mission, identified by its ID. All state lives in memory per ID, so
     two missions with the same title never share or overwrite each other.
     """
+    position = km = max_km = None  # (lat, lng), distance and limit, see travel.py
 
     def __init__(self, browser, href):
         self.browser = browser
@@ -306,7 +307,7 @@ class Mission:
         if self.is_handover() and not self.alarmed:  # do not wait until the patient is there and asks
             self.unmet = {}
             wanted = {"RTW": ([28], max(1, self._patient_count()))}
-            return self._after_dispatch(wanted, dispatch(self.browser, wanted))
+            return self._after_dispatch(wanted, self._dispatch(wanted))
 
         # Never stack alerts: while vehicles are on their way, only what they do not bring along is sent (below).
         # Before the first one is there the page does not say what is missing, so complete the last alarm.
@@ -330,7 +331,7 @@ class Mission:
             label, ids = single
             wanted = {label: (ids, 1)}
             possible = give(wanted, self.spare) if self.alliance else wanted
-            return self._after_dispatch(wanted, dispatch(self.browser, possible))
+            return self._after_dispatch(wanted, self._dispatch(possible))
 
         missing, has_missing_box = self._read_missing()
         patients = alerts(self.browser)
@@ -399,11 +400,16 @@ class Mission:
             patients_first = {k: v for k, v in possible.items() if k in PATIENT_VEHICLES}
             possible = {**together({k: v for k, v in possible.items() if k not in PATIENT_VEHICLES}), **patients_first}
         # capacity needs are sent too, but not counted as vehicle shortages (litres are no vehicles)
-        status = self._after_dispatch(wanted, dispatch(self.browser, {**possible, **extra}))
+        status = self._after_dispatch(wanted, self._dispatch({**possible, **extra}))
         if driving:
             self.unmet = {}  # not a shortage yet, the mission is being worked on
             status = "sent" if status == "sent" else "waiting"
         return self._join(status)
+
+    def _dispatch(self, wanted):
+        if self.alliance and self.max_km is not None:
+            return dispatch(self.browser, wanted, self.max_km)
+        return dispatch(self.browser, wanted)
 
     def _still_missing(self, *needs):
         """
@@ -422,7 +428,7 @@ class Mission:
         """Sends the nearest fire engine to an alliance mission the player has no part in yet; else `status` stays."""
         if status == "sent" or not wants_to_join(self):
             return status
-        if not dispatch(self.browser, {"LF": (JOIN_WITH, 1, lambda type_id, vehicle_id: 1)})["LF"]:
+        if not self._dispatch({"LF": (JOIN_WITH, 1, lambda type_id, vehicle_id: 1)})["LF"]:
             return status
         self.joined = True
         print("   joined with one fire engine")
@@ -460,7 +466,7 @@ class Mission:
         if not self.owed or self.alliance:
             return "waiting"
         print(f"   still owed: { {k: v for k, (_, v) in self.owed.items()} }")
-        status = self._after_dispatch(self.owed, dispatch(self.browser, self.owed))
+        status = self._after_dispatch(self.owed, self._dispatch(self.owed))
         self.unmet = {}  # not a shortage yet, the mission is being worked on
         return "sent" if status == "sent" else "waiting"
 

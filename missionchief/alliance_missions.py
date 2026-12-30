@@ -145,11 +145,11 @@ def give(needs, spare):
 
 def nearly_done_first(mission, finishable=False):
     """
-    Sort key: first where the player has no part yet, then the ones that can be finished now, then the others, always
+    Sort key: first where the player has no part yet (the nearest one first), then the ones that can be finished now, then the others, always
     those that lack the fewest vehicles first. Where the last try sent nothing comes last, longest waiting first: nobody blocks the others.
     """
     if wants_to_join(mission):
-        return 0, 0
+        return 0, mission.km or 0
     if mission.last_status == "error":
         return 3, mission.next_check
     return 1 if finishable else 2, sum(int(n) for n in re.findall(r"\b\d+(?=\s)", mission.list_missing.split("Uns fehlt")[0]))

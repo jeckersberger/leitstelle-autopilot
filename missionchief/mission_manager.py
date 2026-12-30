@@ -11,6 +11,7 @@ from .fleet import free_by_type, free_count, load_certain_patients, load_expecte
 from .mission import Mission, merge_by_type, translate_special
 from .own_use import OwnUse, at_missions
 from .shortage_tracker import ShortageTracker
+from .travel import Travel, too_far
 from .alliance_needs import AllianceNeeds
 from .capacity import capacity_needs
 from .utils import BASE_URL, parse_vehicle_list, wait_for_page, wait_until
@@ -38,6 +39,7 @@ return Array.from(document.querySelectorAll('div.missionSideBarEntry')).filter(f
     return {
         href: link ? link.href : null,
         type_id: e.getAttribute('mission_type_id'),
+        position: [parseFloat(e.getAttribute('latitude')), parseFloat(e.getAttribute('longitude'))],
         alliance: !!list && list.id.indexOf('alliance') >= 0,
         planned: !!list && list.id.indexOf('sicherheitswache') >= 0,
         joined: !!e.querySelector('.glyphicon-user:not(.hidden)'),
@@ -61,6 +63,8 @@ def needs_attention(mission):
     Decides from the main page alone whether opening the mission page is worth it.
     Green or yellow (vehicles on the way) without missing/patient needs -> nothing to do.
     """
+    if too_far(mission):
+        return False
     if wants_to_join(mission) or mission.is_handover() and not mission.alarmed:
         return True
     if planned.can_wait(mission):
@@ -167,6 +171,7 @@ class MissionManager:
         self.medical = set()  # mission type ids, loaded together with the credits
         self.help_alliance = True  # dashboard switch: also work on missions of alliance members
         self.own_use = OwnUse()
+        self.travel = Travel(api)
         self.spare = Spare()  # vehicles the alliance may get, see alliance_missions.py
         self.patients = {}  # mission type id -> certain patients, same source
         self.likely = {}  # mission type id -> patients at most, same source
@@ -206,6 +211,7 @@ class MissionManager:
             mission.type_id = entry.get("type_id")
             mission.list_name = entry.get("name") or ""
             mission.alliance = bool(entry.get("alliance"))
+            mission.position = entry.get("position") if all(entry.get("position") or [None]) else None
             mission.joined = mission.joined or bool(entry.get("joined"))
             mission.starts_at = planned.start_time(entry, mission.starts_at)
             waits = planned.can_wait(mission)
@@ -296,6 +302,7 @@ class MissionManager:
             self.fleet = Counter(v["vehicle_type"] for v in vehicles)
             set_crew(vehicles)  # crew limits per vehicle, for 'Fehlendes Personal'
             no_crew.update(vehicles)
+            self.travel.update(self.missions.values(), vehicles)
             vehicles = no_crew.usable(vehicles)  # those that never leave do not count
             free = free_by_type(vehicles)
             recall.set_fleet(vehicles, free)
