@@ -61,6 +61,12 @@ Standorte echter Wachen lädt er für das eigene Spielgebiet von OpenStreetMap, 
 - **Wachen** – neue Wachenarten des Spiels baut er mit, sobald es ein passendes Fahrzeug ohne Lehrgang gibt; die Liste
   der echten Wachen erneuert er alle 60 Tage.
 
+## Kleine Accounts
+
+Mit weniger als 10 Wachen ist der Bot in der Aufbauphase: Er füllt freie Stellplätze, erhöht günstige Stufen und spart auf
+Feuer-, Polizei- und Rettungswachen in der Nähe. Sonderwachen und Spezialausbauten kommen erst danach. Bis 50 Wachen darf er
+Erspartes ausgeben (die Reserve bleibt) und kauft nur für eigene Einsätze, ab dann gilt der eingestellte Gewinnanteil.
+
 ## Aus dem Quellcode starten
 
 Für alle, die am Bot mitarbeiten. Nötig sind [Python](https://www.python.org/downloads/) ab 3.10 und
@@ -109,7 +115,7 @@ Reserve und Statistik. Ein neuer Account plant den Ausbau zuerst nur, bis du „
 | `upgrade_bot` | Ausbildung/Ausbau an (1) oder aus (0) |
 | `verband_alert` | 1 = eigene Einsätze im Verband teilen; der Schalter „Im Verband teilen“ im Dashboard geht vor |
 | `dry_run` | 1 = Probelauf: Ausbau wird nur geplant und im Dashboard angezeigt, nichts gekauft |
-| `credit_reserve` | Diese Credits werden nie ausgegeben (Vorgabe 50.000); die „Reserve“ im Dashboard geht vor. Außerdem gibt der Bot pro Tag höchstens 90 % der Tageseinnahmen aus, deine eigenen Käufe zählen mit |
+| `credit_reserve` | Diese Credits werden nie ausgegeben (Vorgabe 50.000); die „Reserve“ im Dashboard geht vor. Außerdem bleibt von jedem Tag ein Gewinnanteil übrig (Vorgabe 10 % der Einnahmen, Regler im Dashboard), deine eigenen Käufe zählen mit |
 | `upgrade_interval_minutes` | Wie oft Ausbildung/Ausbau geprüft wird |
 | `headless_mode` | Browser unsichtbar |
 | `dashboard`, `dashboard_port`, `dashboard_open` | Live-Dashboard |

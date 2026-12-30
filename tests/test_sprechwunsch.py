@@ -52,6 +52,19 @@ class Status5Test(unittest.TestCase):
         bot.sprechwunsch([{"id": 1, "fms_real": 5}])
         self.assertEqual(browser.execute_async_script.call_args[0][1], [1])
 
+    @mock.patch.object(sprechwunsch.activity, "log")
+    def test_stranded_trailer_is_fetched_by_one_vehicle_only(self, log):
+        browser, api = mock.Mock(), mock.Mock()
+        browser.execute_async_script.return_value = {"1": "tow"}
+        bot, trailer = Sprechwunsch(browser, api), [{"id": 1, "fms_real": 5}]
+        with mock.patch.object(sprechwunsch.time, "time", return_value=10_000) as clock:
+            self.assertEqual(bot.sprechwunsch(trailer), {"tow": 1})
+            self.assertIn("Anhänger", log.call_args[0][1])
+            clock.return_value += sprechwunsch.TOW_SECONDS - 1  # the towing vehicle is still on its way
+            self.assertEqual(bot.sprechwunsch(trailer), {})
+            clock.return_value += 2
+            self.assertEqual(bot.sprechwunsch(trailer), {"tow": 1})
+
 
 class PrisonerTest(unittest.TestCase):
     def mission(self, page, links):

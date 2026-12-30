@@ -5,7 +5,7 @@ import re
 import time
 
 DAY_PAGE = "/credits/overview"  # one row per day: sum, expenses, income, date
-KEEP_PROFIT = 0.1  # part of each day's income that is never spent, so every day ends with a profit
+KEEP_PROFIT = 10  # percent of each day's income that is never spent (slider in the dashboard)
 
 
 def today(page, now=None):
@@ -24,6 +24,6 @@ def today(page, now=None):
     return {"date": date, "profit": total, "earned": earned, "spent": abs(spent)}
 
 
-def left_to_spend(day):
+def left_to_spend(day, keep=KEEP_PROFIT):
     """Credits the bot may spend today; what the player spends counts as well. 0 if the figures are not known."""
-    return max(0, int(day["earned"] * (1 - KEEP_PROFIT)) - day["spent"]) if day else 0
+    return max(0, day["earned"] * (100 - keep) // 100 - day["spent"]) if day else 0

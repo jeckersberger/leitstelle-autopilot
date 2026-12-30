@@ -52,6 +52,13 @@ SCHOOL_HTML = ('<form action="/buildings/900/education" method="post">'
                '<option value="fwk:6">Feuerwehrkran Lehrgang (3 Tage)</option></select></form>')
 
 
+def setUpModule():
+    """These tests are about a large account although theirs is tiny; the start has its own, see test_first_stations.py."""
+    patcher = unittest.mock.patch.multiple(tm.first_stations, FIRST_STATIONS=0, SAVING_STATIONS=0)
+    patcher.start()
+    unittest.addModuleCleanup(patcher.stop)
+
+
 class FakeApi:
     earned, spent = 90_000_000, 0  # today
 
@@ -229,6 +236,11 @@ class TrainingManagerTest(unittest.TestCase):
         self.assertTrue(m._act("station", "x", "/buildings", cost=200_000))
         self.assertFalse(m._can_spend(100_001))
         self.assertEqual([balance.left_to_spend(d) for d in (None, {"earned": 5, "spent": 9})], [0, 0])
+        day = {"earned": 3_699_421, "spent": 1_000_000}
+        self.assertEqual([balance.left_to_spend(day, keep) for keep in (0, 30, 90)], [2_699_421, 1_589_594, 0])
+        m.keep_profit = 35  # the slider in the dashboard
+        m.run()
+        self.assertEqual(m.budget, 50_000)
 
     def test_hires_where_crew_is_missing(self):
         api = FakeApi()

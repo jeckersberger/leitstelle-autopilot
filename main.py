@@ -140,6 +140,8 @@ def main_loop(browser, pool, game_api, mission_manager):
             if training and training.reserve != switches.get("credit_reserve", CREDIT_RESERVE):
                 training.reserve = switches.get("credit_reserve", CREDIT_RESERVE)
                 activity.set_state(credit_reserve=training.reserve)
+            if training:
+                training.keep_profit = switches.get("keep_profit", balance.KEEP_PROFIT)
             if switches.get("paused"):
                 activity.set_state(status="paused")
                 time.sleep(3)

@@ -103,6 +103,17 @@ class ControlTest(unittest.TestCase):
         self.assertEqual(shown["credit_reserve"], 50000)
         self.assertNotIn("credit_reserve", dashboard.with_switches({}, control.read()))  # nothing is bought at all
 
+    def test_share_of_profit(self):
+        self.addCleanup(lambda: os.path.exists(control.CONTROL_FILE) and os.remove(control.CONTROL_FILE))
+        self.assertEqual(dashboard.with_switches({"upgrade_bot": True}, {})["keep_profit"], 10)
+        self.assertEqual(self.post({"keep_profit": 30}, self.own())[0], 200)
+        self.assertIn("Gewinnanteil 30 %", activity.read_recent(1)[0]["msg"])
+        self.assertEqual(dashboard.with_switches({"upgrade_bot": True}, control.read())["keep_profit"], 30)
+        self.assertNotIn("keep_profit", dashboard.with_switches({}, control.read()))
+        for share in (-1, 91, 12.5, "30", True):
+            self.assertEqual(self.post({"keep_profit": share}, self.own())[0], 400)
+        self.assertEqual(control.read()["keep_profit"], 30)
+
     def test_update_button(self):
         def update(body, **extra):
             return self.post(body, self.own(**extra), "/api/update")

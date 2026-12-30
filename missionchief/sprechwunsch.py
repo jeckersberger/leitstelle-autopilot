@@ -1,6 +1,7 @@
 """
 Sprechwünsche (status 5): transports patients to a hospital and prisoners to a cell,
 so the vehicles become free again and the missions can finish (credits only come then).
+A trailer left without its towing vehicle also shows status 5: the nearest free one is sent to fetch it.
 
 Status-5 vehicles are taken from /api/vehicles - the radio list on the main page is filled
 by JavaScript after load and was often still empty when the bot read it. The transports run
@@ -14,6 +15,10 @@ from .fleet import STATUS_SPRECHWUNSCH
 MAX_PER_CYCLE = 60   # transports per cycle (2 requests each, run in parallel)
 PARALLEL = 8         # simultaneous requests in the page
 RECENT_SECONDS = 180  # /api/vehicles still reports status 5 for a while after the transport
+TOW_SECONDS = 3600  # time for the towing vehicle to arrive, so that no second one is sent after a trailer
+
+MESSAGES = {"patient": "Patient ins Krankenhaus", "prisoner": "Gefangener in Zelle",
+            "tow": "Zugfahrzeug holt liegengebliebenen Anhänger"}
 
 # For each vehicle: load its page, take the first green 'Anfahren' button (best target first;
 # '/-1' = release without transport is skipped) and request it.
@@ -22,7 +27,8 @@ var ids = arguments[0], parallel = arguments[1], done = arguments[arguments.leng
 var results = {}, next = 0;
 function target(html, id) {
     var doc = new DOMParser().parseFromString(html, 'text/html');
-    var kinds = [['patient', '/vehicles/' + id + '/patient/'], ['prisoner', '/vehicles/' + id + '/gefangener/']];
+    var kinds = [['patient', '/vehicles/' + id + '/patient/'], ['prisoner', '/vehicles/' + id + '/gefangener/'],
+                 ['tow', '/vehicles/' + id + '/alarm?']];
     for (var k = 0; k < kinds.length; k++) {
         var links = doc.querySelectorAll('a.btn-success');
         for (var i = 0; i < links.length; i++) {
@@ -68,12 +74,12 @@ class Sprechwunsch:
     def sprechwunsch(self, vehicles=None):
         """
         :param vehicles: current /api/vehicles list if already loaded this cycle (saves a request)
-        :return: {'patient': n, 'prisoner': n, 'no target': n, 'error': n}
+        :return: {'patient': n, 'prisoner': n, 'tow': n, 'no target': n, 'error': n}
         """
         if vehicles is None:
             vehicles = self.api.vehicles()
         now = time.time()
-        self.recent = {vid: ts for vid, ts in self.recent.items() if now - ts < RECENT_SECONDS}
+        self.recent = {vid: ts for vid, ts in self.recent.items() if now - ts < RECENT_SECONDS}  # a tow lies in the future
         ids = [vid for vid in status5_ids(vehicles) if vid not in self.recent]
         if not ids:
             return {}
@@ -87,8 +93,9 @@ class Sprechwunsch:
         results = {}
         for vehicle_id, kind in per_vehicle.items():
             results[kind] = results.get(kind, 0) + 1
-            if kind in ("patient", "prisoner"):
-                activity.log("sprechwunsch", "Patient ins Krankenhaus" if kind == "patient" else "Gefangener in Zelle",
-                             vehicle=vehicle_id)
+            if kind == "tow":
+                self.recent[int(vehicle_id)] = now + TOW_SECONDS - RECENT_SECONDS
+            if kind in MESSAGES:
+                activity.log("sprechwunsch", MESSAGES[kind], vehicle=vehicle_id)
         print(f"   Sprechwünsche handled: {results}")
         return results

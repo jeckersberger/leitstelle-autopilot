@@ -231,7 +231,8 @@ footer{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--ink3);font-size:14px
     <div class="left">
       <section class="wide"><h2>Alarmierungen pro Stunde</h2><div class="bars" id="bars"></div><div class="axis"><span>vor 24 h</span><span>jetzt</span></div></section>
       <section class="wide"><h2>Gebaut, gekauft, ausgebildet <small>letzte 24 Stunden</small></h2><div id="built"></div><button class="more" id="builtMore" hidden></button>
-        <div class="belt"><label for="reserve">Reserve, die der Bot nie ausgibt</label><input id="reserve" inputmode="numeric" autocomplete="off" maxlength="14" disabled><span>Credits</span></div></section>
+        <div class="belt"><label for="reserve">Reserve, die der Bot nie ausgibt</label><input id="reserve" inputmode="numeric" autocomplete="off" maxlength="14" disabled><span>Credits</span></div>
+        <div class="belt"><label for="profit">Gewinn, der vom Tag übrig bleibt</label><input type="range" id="profit" min="0" max="90" step="5" value="10" aria-describedby="profitNote" disabled><b id="profitText">10 %</b></div><p class="foot" id="profitNote"></p></section>
       <section class="wide"><h2>Wo der Bot baut</h2><p id="mapText"></p>
         <div id="zoneBox" hidden><div class="zonebar"><i id="zoneFill"></i></div><p class="foot" id="zoneCount" style="margin:0"></p></div>
         <p class="newstrip" id="zoneNew" hidden></p>
@@ -319,7 +320,7 @@ function renderState(s){
   $("headline").textContent = off ? "Der Bot läuft gerade nicht." : stopping ? "Der Bot beendet noch den laufenden Durchlauf …" : mode === "paused" ? "Pause: Der Bot alarmiert nichts." :
     !s.missions_total ? "Keine Einsätze offen." : !red ? "Alle Einsätze sind versorgt." :
     `${red} von ${s.missions_total} Einsätzen ${red === 1 ? "wartet" : "warten"} auf Fahrzeuge.`;
-  renderWaiting(s, red, now); window.showBelt?.(s.belt_km); window.showReserve?.(s.credit_reserve);
+  renderWaiting(s, red, now); window.showBelt?.(s.belt_km); window.showReserve?.(s.credit_reserve); window.showProfit?.(s);
 
   $("credits").textContent = s.credits != null ? fmt(s.credits) : "–";
   const delta = s.credits != null && s.credits_start != null ? s.credits - s.credits_start : null;

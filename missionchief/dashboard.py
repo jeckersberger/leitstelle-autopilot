@@ -14,6 +14,7 @@ from urllib.parse import parse_qs, urlparse
 from . import account, accounts, activity, area_map, control, error_report, launcher, updater
 from .capacity import AMOUNT_LABELS
 from .paths import ACCOUNT
+from .balance import KEEP_PROFIT
 from .placement import EXPAND_KM
 
 HTML_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web", "index.html")
@@ -225,6 +226,8 @@ def _described(key, value):
         return f"Randzone {value} km breit"
     if key == "credit_reserve":
         return f"Reserve {value:,} Credits".replace(",", ".")
+    if key == "keep_profit":
+        return f"Gewinnanteil {value} %"
     return f"{SWITCH_NAMES[key]} {'an' if value else 'aus'}"
 
 
@@ -240,6 +243,8 @@ def with_switches(state, switches):
         state["share_alliance"] = switches["share_alliance"]
     if "credit_reserve" in switches and state.get("upgrade_bot"):
         state["credit_reserve"] = switches["credit_reserve"]
+    if state.get("upgrade_bot"):
+        state["keep_profit"] = switches.get("keep_profit", KEEP_PROFIT)
     state["help_alliance"] = switches.get("alliance_missions", True)
     state["belt_km"] = switches.get("belt_km", EXPAND_KM)
     if "paused" in switches and state.get("status") in ("running", "paused"):

@@ -11,10 +11,10 @@ import math
 import re
 import time
 
-from . import activity, area_map, balance, build_zone, placement, vehicle_data
+from . import activity, area_map, balance, build_zone, first_stations, placement, vehicle_data
 from .alliance_needs import with_own
 from .classroom_fill import ClassroomFill
-from .fleet import unserved_demand
+from .fleet import crew_needed, unserved_demand
 from .hospital_upgrades import HospitalUpgrades
 from .paths import TRAININGS_PENDING_FILE
 from .special_vehicles import SpecialVehicles
@@ -95,10 +95,6 @@ def parse_school(html):
     return free, courses
 
 
-def crew_needed(building_vehicles, vehicle_types):
-    return sum(vehicle_types.get(v["vehicle_type"], {}).get("staff", {}).get("max", 0) for v in building_vehicles)
-
-
 class TrainingManager:
     """Runs training and expansion; also the one place where credits are spent (_can_spend, _act)."""
     def __init__(self, api, shortages, reserve=1_000_000, dry_run=True, vehicle_types=None,
@@ -107,6 +103,8 @@ class TrainingManager:
         self.shortages = shortages
         self.alliance_needs = alliance_needs  # None = buy for own missions only
         self.reserve = reserve
+        self.keep_profit = balance.KEEP_PROFIT  # percent of the day's income, set by the dashboard
+        self.own_only = False  # small accounts do not buy for the alliance, see first_stations.py
         self.budget = float("inf")  # what may still be spent today, read at the start of a run
         self.dry_run = dry_run
         self.vehicle_types = vehicle_types or load_vehicle_types()
@@ -134,7 +132,7 @@ class TrainingManager:
     # ---------- spending ----------
 
     def _can_spend(self, amount):
-        """Keeps the reserve and never spends more than today brought in (balance.py)."""
+        """Keeps the reserve and never spends more than today brought in (balance.py), small accounts also their savings."""
         return self.credits - amount >= self.reserve and amount <= self.budget
 
     def _act(self, kind, message, path, method="POST", fields=None, cost=0, **data):
@@ -160,7 +158,7 @@ class TrainingManager:
     def purchase_demand(self, vehicles):
         """What to buy: own shortages without idle kinds, then kinds no alliance mission can be finished without."""
         own = unserved_demand(self.shortages.demand(), vehicles)
-        return with_own(own, self.alliance_needs.demand()) if self.alliance_needs else own
+        return with_own(own, self.alliance_needs.demand()) if self.alliance_needs and not self.own_only else own
 
     def training_demand(self, buildings, vehicles):
         """
@@ -347,10 +345,17 @@ class TrainingManager:
         with open(LAST_RUN_FILE, "w", encoding="utf-8") as file:  # survives restarts
             file.write(str(time.time()))
         self.credits = self.api.credits()
-        self.budget = balance.left_to_spend(balance.today(self.api.get_html(balance.DAY_PAGE)))
+        self.budget = balance.left_to_spend(balance.today(self.api.get_html(balance.DAY_PAGE)), self.keep_profit)
         buildings = self.api.buildings()
         build_zone.fix_core(buildings)
         vehicles = self.api.vehicles()
+        stations = first_stations.count(buildings)
+        self.own_only = stations < first_stations.SAVING_STATIONS
+        activity.set_state(saving=self.own_only)
+        if self.own_only:
+            self.budget = max(0, self.credits - self.reserve)
+        if stations < first_stations.FIRST_STATIONS:
+            return first_stations.FirstStations(self).run(buildings, vehicles)
         schools = [b for b in buildings if b["building_type"] in SCHOOL_TYPES]
 
         special = SpecialVehicles(self, self.vehicle_types)
@@ -376,7 +381,7 @@ class TrainingManager:
         with step("Besatzung zuweisen"):
             special.crew_parked(vehicles)
         with step("Kauf Sonderfahrzeuge"):
-            special.buy_ready(buildings, vehicles, self.alliance_needs.demand() if self.alliance_needs else {})
+            special.buy_ready(buildings, vehicles, self.alliance_needs.demand() if self.alliance_needs and not self.own_only else {})
         with step("Fahrzeugkauf"):  # vehicles for the measured shortages, only where the crew is already there
             buyer = VehicleBuyer(self, self.vehicle_types)
             buyer.run(self.purchase_demand(vehicles), buildings, with_plans)

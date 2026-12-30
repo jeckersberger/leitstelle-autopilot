@@ -83,6 +83,7 @@ class StationUpgrades:
         """builder: StationBuilder (shares its memory file, prices and spending rules)."""
         self.builder = builder
         self.manager, self.api, self.types = builder.manager, builder.api, builder.types
+        self.max_level_price = MAX_LEVEL_PRICE
 
     def _today(self, key):
         return sum(1 for e in self.builder.builds if key in e and time.time() - e["ts"] < DAY)
@@ -160,7 +161,7 @@ class StationUpgrades:
         for b in sorted(full, key=lambda b: b.get("level") or 0)[:MAX_PAGES]:
             level = b.get("level") or 0
             offer = level_offer(self.api.get_html(f"/buildings/{b['id']}/expand"), level)
-            if not offer or offer[1] > MAX_LEVEL_PRICE or not self.manager._can_spend(offer[1]):
+            if not offer or offer[1] > self.max_level_price or not self.manager._can_spend(offer[1]):
                 continue
             if self.manager._act("extension", f"{b['caption']} auf Stufe {level + 1} ausgebaut (war voll)",
                                  offer[0], method="GET", cost=offer[1], building=b["id"]):

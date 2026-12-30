@@ -88,3 +88,8 @@ def _load_mission_types(api, path, now):
     with open(path, "w", encoding="utf-8") as file:
         json.dump({"fetched": now, **types}, file)
     return types
+
+
+def crew_needed(building_vehicles, vehicle_types):
+    """Seats of these vehicles."""
+    return sum(vehicle_types.get(v["vehicle_type"], {}).get("staff", {}).get("max", 0) for v in building_vehicles)

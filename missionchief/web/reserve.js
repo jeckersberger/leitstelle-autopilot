@@ -32,3 +32,37 @@
     show();
   };
 })();
+
+// "Gewinn": percent of the day's income the bot leaves alone
+(() => {
+  const slider = document.getElementById("profit"), note = document.getElementById("profitNote");
+  let dragging = false, state = {};
+  const show = () => {
+    const keep = Number(slider.value), day = state.today;
+    document.getElementById("profitText").textContent = `${keep} %`;
+    slider.setAttribute("aria-valuetext", `${keep} Prozent`);
+    if (slider.disabled) note.textContent = "";
+    else if (state.saving) note.textContent = "Gilt erst ab 50 Wachen. Bis dahin darf der Bot auch Erspartes ausgeben, nur die Reserve bleibt.";
+    else if (!day) note.textContent = "Zählt für den ganzen Tag, deine eigenen Käufe eingerechnet.";
+    else {
+      const allowed = Math.floor(day.earned * (100 - keep) / 100);
+      note.textContent = `Heute eingenommen: ${fmt(day.earned)} Credits, davon sollen ${fmt(day.earned - allowed)} bleiben. ` + (day.spent < allowed
+        ? `Ausgeben darf der Bot heute noch höchstens ${fmt(allowed - day.spent)}.` : "Heute gibt der Bot nichts mehr aus, bis wieder genug hereinkommt.");
+    }
+  };
+
+  // called with every state of the bot
+  window.showProfit = s => {
+    state = s;
+    slider.disabled = s.keep_profit == null;
+    if (!dragging && !slider.disabled) slider.value = s.keep_profit;
+    show();
+  };
+
+  slider.oninput = () => { dragging = true; show(); };
+  slider.onchange = async () => {
+    try { await post("/api/control", {keep_profit: Number(slider.value)}); problem(""); }
+    catch (e) { problem(e.message); }
+    dragging = false;
+  };
+})();
