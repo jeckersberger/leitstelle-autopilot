@@ -5,7 +5,7 @@ from collections import Counter
 from . import activity
 from .capacity import set_crew
 from . import no_crew, planned, recall
-from .alliance_missions import JOIN_WITH, Spare, can_give, free_helicopters, nearly_done_first, share_places, spare_vehicles, wants_to_join
+from .alliance_missions import JOIN_WITH, Spare, can_finish, can_give, free_helicopters, nearly_done_first, share_places, spare_vehicles, wants_to_join
 from .fleet import free_by_type, free_count, load_certain_patients, load_expected_doctors, load_likely_patients, \
     load_medical_types, load_mission_credits
 from .mission import Mission, merge_by_type, translate_special
@@ -82,6 +82,11 @@ def list_needs(mission):
     return merge_by_type(translate_special(parse_vehicle_list(text)))
 
 
+def all_needs(mission):
+    """list_needs and the missing water, people ... of the main page list."""
+    return {**list_needs(mission), **capacity_needs(mission.list_missing)} if mission.list_missing else {}
+
+
 FORCED_RECHECK = 300  # seconds: a skipped mission is opened again at the latest after this
 
 
@@ -102,8 +107,8 @@ def is_hopeless(mission, free, now=None, spare=None):
     if mission.alliance and mission.last_status == "error":
         if spare is None or not mission.list_missing:
             return False
-        needs = {**list_needs(mission), **capacity_needs(mission.list_missing)}
-        return bool(needs) and not can_give(needs, spare)
+        needs = all_needs(mission)
+        return bool(needs) and not can_give(needs, spare) and not can_finish(needs, spare)
     if mission.last_status == "error" and mission.free_at_failure:
         if now - mission.failed_at >= FORCED_RECHECK:
             return False
@@ -131,7 +136,7 @@ def select_due(missions, now, batch, free=None, credits=None, spare=None):
     credits = credits or {}
     due.sort(key=lambda m: (STATE_PRIORITY.get(m.list_state, 1),
                             -credits.get(m.type_id, CREDITS_FALLBACK), m.next_check))
-    helping = sorted((m for m in due if m.alliance), key=nearly_done_first)
+    helping = sorted((m for m in due if m.alliance), key=lambda m: nearly_done_first(m, spare is not None and can_finish(all_needs(m), spare)))
     return share_places([m for m in due if not m.alliance] + helping, batch), skipped
 
 

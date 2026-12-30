@@ -6,7 +6,7 @@ from unittest import mock
 from missionchief import mission_manager as mm, special_vehicles, vehicle_buyer
 from missionchief.alliance_needs import AllianceNeeds, gaps, with_own
 from missionchief.capacity import AMOUNT_LABELS, CapacityNeeds
-from missionchief.alliance_missions import Spare
+from missionchief.alliance_missions import Spare, can_finish, give, spare_vehicles
 from missionchief.mission import Mission, vehicle_manager
 from missionchief.special_vehicles import SpecialVehicles, single_course
 from missionchief.training_manager import load_vehicle_types
@@ -96,6 +96,48 @@ class HopelessTest(unittest.TestCase):
         with mock.patch.object(mm.planned, "can_wait", return_value=False):
             due, _ = mm.select_due([failed, big, older, small, new], 10, 15, {0: 9, 32: 9}, spare=Spare({0: 9, 32: 9}))
         self.assertEqual(due, [new, small, big, older, failed])
+
+
+class FinishTest(unittest.TestCase):
+    LF, DLK = 30, 2
+
+    def spare(self, own=()):
+        fleet = [{"vehicle_type": self.LF}] * 20 + [{"vehicle_type": self.DLK}] * 5
+        return spare_vehicles(fleet, {self.LF: 10, self.DLK: 3}, own, peaks={self.LF: 20, self.DLK: 5})
+
+    def test_everything_for_a_mission_that_gets_finished(self):
+        needs, spare = {"LF": ([self.LF], 4), "DLK": ([self.DLK], 1)}, self.spare()
+        self.assertEqual((spare.get(self.LF, 0), spare.finish), (2, {self.LF: 6, self.DLK: 2}))
+        self.assertEqual(give(needs, spare), needs)
+        self.assertEqual(spare.finish, {self.LF: 2, self.DLK: 1})
+        self.assertEqual(give(needs, spare), {})  # not enough for a second one and the usual share is used up
+
+    def test_only_the_usual_share_when_something_is_missing(self):
+        needs, spare = {"LF": ([self.LF], 4), "GW-Waldbrand": ([190], 1)}, self.spare()
+        self.assertFalse(can_finish(needs, spare))
+        self.assertEqual(give(needs, spare), {"LF": ([self.LF], 2)})
+        self.assertEqual(spare.finish[self.LF], 4)
+
+    def test_own_missions_waiting_for_the_type_come_first(self):
+        own = mock.Mock(id="1", unmet={"LF": ([self.LF], 1)})
+        self.assertNotIn(self.LF, self.spare([own]).finish)
+
+    def test_water_counts_what_a_vehicle_carries(self):
+        spare = self.spare()
+        needs = {"Wasser (l)": ([self.LF], 5000, lambda type_id, vehicle_id: 2000)}
+        self.assertEqual(give(needs, spare)["Wasser (l)"][:2], ([self.LF], 5000))
+        self.assertEqual(spare.finish[self.LF], 3)
+
+    def test_finishable_ones_are_opened_and_come_first(self):
+        spare = self.spare()
+        spare[self.LF] = 0  # the usual share is out
+        make = HopelessTest.mission
+        blocked = make("Fehlende Fahrzeuge: 1 GW-Waldbrand", status="sent")
+        good = make("Fehlende Fahrzeuge: 3 L\u00f6schfahrzeuge (LF)", status="sent")
+        failed = make("Fehlende Fahrzeuge: 3 L\u00f6schfahrzeuge (LF)")
+        with mock.patch.object(mm.planned, "can_wait", return_value=False):
+            due, _ = mm.select_due([failed, blocked, good], 10, 15, {self.LF: 10, 190: 1}, spare=spare)
+        self.assertEqual(due, [good, blocked, failed])
 
 
 class NewNamesTest(unittest.TestCase):

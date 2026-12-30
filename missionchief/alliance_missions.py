@@ -4,6 +4,8 @@ Missions of other alliance members. They get two things:
   each larger vehicle type, and
 - beyond that whatever the player does not need right now. Of types own missions hardly ever use (RARE_UP_TO)
   only as many stay as were really used at once, and always one of all types that do the same job.
+A mission that can be finished completely gets everything it lacks, down to KEEP_TO_FINISH of each type: it is over
+soon and its vehicles come back, while half-served missions hold theirs for hours.
 What other players have on the way there is not sent a second time (without_coming).
 Every one of them gets at least one vehicle (a fire engine if nothing else is needed): only those who take part
 are paid for it.
@@ -24,6 +26,7 @@ SCARCE_BELOW = 10          # ... but not of types the player owns fewer of
 KEEP_SHARE = 0.5           # beyond the guaranteed share, at most this part of each type stays for own missions ...
 PEAK_MARGIN = 1.2          # ... and no more than own missions ever used at once, with this margin
 KEEP_AT_LEAST = 2
+KEEP_TO_FINISH = 0.2       # of each type, stays for own missions when an alliance mission can be finished
 RARE_UP_TO = 2             # never more than this many at own missions at once: rarely needed
 KEEP_RTH = 3               # rescue helicopters that stay free when mass casualty missions get extra ones
 KEEP_RARE = 1              # of all types that fit the same need
@@ -39,6 +42,7 @@ class Spare(dict):
     def __init__(self, amounts=(), free=(), rare=()):
         super().__init__(amounts)
         self.free, self.rare = dict(free), set(rare)
+        self.finish = {}  # {vehicle type: number that may go to missions finished with them}
 
     def limit(self, type_id, ids):
         """How many of the type may go: of rare ones KEEP_RARE stays among all types in `ids`."""
@@ -48,7 +52,8 @@ class Spare(dict):
         return max(0, amount)
 
     def take(self, type_id, amount):
-        self[type_id] -= amount
+        self[type_id] = max(0, self.get(type_id, 0) - amount)
+        self.finish[type_id] = max(0, self.finish.get(type_id, 0) - amount)
         self.free[type_id] = self.free.get(type_id, 0) - amount
 
 
@@ -71,6 +76,8 @@ def spare_vehicles(vehicles, free, own_missions, alliance_ids=(), peaks=None):
         elif peaks is not None:
             still_needed = math.ceil(peaks[type_id] * PEAK_MARGIN) - at_own[type_id]
             keep = min(keep, max(KEEP_AT_LEAST, still_needed))
+        if type_id not in wanted:
+            spare.finish[type_id] = max(0, count - max(1, math.ceil(owned[type_id] * KEEP_TO_FINISH)))
         surplus = count - keep
         if type_id in wanted:
             surplus = 0
@@ -103,16 +110,49 @@ def can_give(needs, spare):
                for ids, _, *weight in needs.values() for type_id in ids)
 
 
-def nearly_done_first(mission):
+def _to_finish(needs, spare):
+    """({vehicle type: number}, {label: usable types}) covering all needs from spare.finish, None if they cannot be."""
+    left, usable = dict(spare.finish), {}
+    for label, (ids, amount, *weight) in needs.items():
+        usable[label] = []
+        for type_id in ids:
+            each = weight[0](type_id, None) if weight else 1
+            if amount <= 0 or each <= 0 or not left.get(type_id):
+                continue
+            take = min(left[type_id], math.ceil(amount / each))
+            left[type_id] -= take
+            amount -= take * each
+            usable[label].append(type_id)
+        if amount > 0:
+            return None
+    return {i: n - left[i] for i, n in spare.finish.items() if n > left[i]}, usable
+
+
+def can_finish(needs, spare):
+    return bool(needs) and _to_finish(needs, spare) is not None
+
+
+def give(needs, spare):
+    """What an alliance mission gets of its needs: everything if that finishes it, else what may be given away."""
+    with _lock:
+        found = _to_finish(needs, spare)
+        if found:
+            for type_id, amount in found[0].items():
+                spare.take(type_id, amount)
+            return {label: (found[1][label], *spec[1:]) for label, spec in needs.items()}
+    return limit_to_spare(needs, spare)
+
+
+def nearly_done_first(mission, finishable=False):
     """
-    Sort key: first where the player has no part yet, then the ones that lack the fewest vehicles, so that they
-    get finished. Where the last try sent nothing comes last, longest waiting first: nobody blocks the others.
+    Sort key: first where the player has no part yet, then the ones that can be finished now, then the others, always
+    those that lack the fewest vehicles first. Where the last try sent nothing comes last, longest waiting first: nobody blocks the others.
     """
     if wants_to_join(mission):
         return 0, 0
     if mission.last_status == "error":
-        return 2, mission.next_check
-    return 1, sum(int(n) for n in re.findall(r"\b\d+(?=\s)", mission.list_missing.split("Uns fehlt")[0]))
+        return 3, mission.next_check
+    return 1 if finishable else 2, sum(int(n) for n in re.findall(r"\b\d+(?=\s)", mission.list_missing.split("Uns fehlt")[0]))
 
 
 def share_places(due, batch):

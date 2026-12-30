@@ -16,7 +16,7 @@ from selenium.webdriver.common.by import By
 
 from . import activity, prisoners, unknown
 from .alerts import alerts
-from .alliance_missions import AT_SCENE, DRIVING, JOIN_WITH, Spare, limit_to_spare, types_on_page, wants_to_join, \
+from .alliance_missions import AT_SCENE, DRIVING, JOIN_WITH, Spare, give, limit_to_spare, types_on_page, wants_to_join, \
     without_coming
 from .capacity import capacity_needs
 from .mission_info import findInfo
@@ -329,7 +329,7 @@ class Mission:
                 return "done"
             label, ids = single
             wanted = {label: (ids, 1)}
-            possible = limit_to_spare(wanted, self.spare) if self.alliance else wanted
+            possible = give(wanted, self.spare) if self.alliance else wanted
             return self._after_dispatch(wanted, dispatch(self.browser, possible))
 
         missing, has_missing_box = self._read_missing()
@@ -390,7 +390,7 @@ class Mission:
             print(f"   {label}: needs {wanted[label][1]}, more than the fleet has - not sent")
         extra.update(self._extra_helicopters(needs))
         if self.alliance:
-            possible, extra = limit_to_spare({**wanted, **extra}, self.spare), {}
+            possible, extra = give({**wanted, **extra}, self.spare), {}
         # capacity needs are sent too, but not counted as vehicle shortages (litres are no vehicles)
         status = self._after_dispatch(wanted, dispatch(self.browser, {**possible, **extra}))
         if driving:
