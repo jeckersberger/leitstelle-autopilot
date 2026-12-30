@@ -297,14 +297,16 @@ class MissionManager:
             set_crew(vehicles)  # crew limits per vehicle, for 'Fehlendes Personal'
             no_crew.update(vehicles)
             vehicles = no_crew.usable(vehicles)  # those that never leave do not count
-            recall.set_fleet(vehicles)
             free = free_by_type(vehicles)
+            recall.set_fleet(vehicles, free)
             own = self.own_missions()
             self.own_use.record(at_missions(vehicles, {m.id for m in own}))
             self.spare = spare_vehicles(vehicles, free, own, {m.id for m in self.missions.values() if m.alliance},
                                         self.own_use.peaks())
             recall.call_back(self.api, recall.stranded(own, list_needs, vehicles, free)
                              + recall.stuck_at_alliance(self.missions.values(), list_needs, vehicles))
+            recall.call_back(self.api, recall.split_up(own, list_needs, vehicles, free),
+                             "ein anderer Einsatz wird damit fertig, danach ist dieser dran")
             return free
         except Exception as e:  # never block dispatching because of the pre-check
             print(f"Vehicle status not readable: {e}")

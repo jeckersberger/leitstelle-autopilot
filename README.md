@@ -91,8 +91,8 @@ python -m missionchief.dashboard
 ## Mehrere Accounts
 
 Bis zu 3 Accounts können gleichzeitig laufen. Oben im Dashboard legst du mit „Account hinzufügen“ einen weiteren an und
-wechselst mit einem Klick zwischen ihnen. Jeder Account hat einen eigenen Bot mit eigenen Zugangsdaten, Schaltern, Baugebiet
-und Statistik. Ein neuer Account plant den Ausbau zuerst nur, bis du „Ausbau nur planen“ ausschaltest.
+wechselst mit einem Klick zwischen ihnen. Jeder Account hat einen eigenen Bot mit eigenen Zugangsdaten, Schaltern, Baugebiet,
+Reserve und Statistik. Ein neuer Account plant den Ausbau zuerst nur, bis du „Ausbau nur planen“ ausschaltest.
 
 - „Bot beenden“ beendet nur den angezeigten Account, „Alle Bots beenden“ alle. „Account entfernen“ löscht Zugangsdaten und
   Verlauf eines weiteren Accounts von diesem PC.
@@ -109,7 +109,7 @@ und Statistik. Ein neuer Account plant den Ausbau zuerst nur, bis du „Ausbau n
 | `upgrade_bot` | Ausbildung/Ausbau an (1) oder aus (0) |
 | `verband_alert` | 1 = eigene Einsätze im Verband teilen; der Schalter „Im Verband teilen“ im Dashboard geht vor |
 | `dry_run` | 1 = Probelauf: Ausbau wird nur geplant und im Dashboard angezeigt, nichts gekauft |
-| `credit_reserve` | Diese Credits werden nie ausgegeben. Außerdem gibt der Bot pro Tag höchstens 90 % der Tageseinnahmen aus, deine eigenen Käufe zählen mit |
+| `credit_reserve` | Diese Credits werden nie ausgegeben (Vorgabe 50.000); die „Reserve“ im Dashboard geht vor. Außerdem gibt der Bot pro Tag höchstens 90 % der Tageseinnahmen aus, deine eigenen Käufe zählen mit |
 | `upgrade_interval_minutes` | Wie oft Ausbildung/Ausbau geprüft wird |
 | `headless_mode` | Browser unsichtbar |
 | `dashboard`, `dashboard_port`, `dashboard_open` | Live-Dashboard |

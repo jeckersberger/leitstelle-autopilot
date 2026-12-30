@@ -40,7 +40,7 @@ class SlotTest(Accounts):
         text = accounts.config_file(2).read_text(encoding="utf-8")
         self.assertNotIn("geheim", text)
         self.assertNotIn("eins@", text)
-        for line in ("server = de", "parallel_browsers = 2", "dry_run = 1"):
+        for line in ("server = de", "parallel_browsers = 2", "dry_run = 1", "credit_reserve = 50000"):
             self.assertIn(line, text)
         self.assertEqual((accounts.slots(), accounts.port(1), accounts.port(2)), ([1, 2], 9100, 9101))
         self.assertEqual(accounts.create(), 3)

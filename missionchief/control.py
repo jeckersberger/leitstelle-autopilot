@@ -4,6 +4,7 @@ Switches the dashboard can flip while the bot runs (stored in runtime/control.js
   dry_run - expansion/training only plans (overrides config while set)
   alliance_missions - also work on missions of alliance members (on until switched off)
   belt_km - width of the strip around the main area the bot may build in (build_zone.py)
+  credit_reserve - credits the bot never spends (overrides config while set)
   share_alliance - own missions are shared with the alliance (overrides verband_alert while set)
 """
 import json
@@ -14,13 +15,17 @@ from .paths import RUNTIME_DIR
 
 CONTROL_FILE = str(RUNTIME_DIR / "control.json")
 stop_requested = threading.Event()  # 'Bot beenden' in the dashboard: finish the cycle, then exit
-ALLOWED = {"paused": bool, "dry_run": bool, "share_alliance": bool, "alliance_missions": bool, "belt_km": int}
+ALLOWED = {"paused": bool, "dry_run": bool, "share_alliance": bool, "alliance_missions": bool, "belt_km": int,
+           "credit_reserve": int}
 BELT_KM = range(2, 31)
+RESERVE = range(0, 1_000_000_001)
 
 
 def _valid(key, value):
     if key == "belt_km":
         return type(value) is int and value in BELT_KM
+    if key == "credit_reserve":
+        return type(value) is int and value in RESERVE
     return key in ALLOWED and isinstance(value, ALLOWED[key])
 
 

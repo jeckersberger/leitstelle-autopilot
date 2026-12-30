@@ -35,6 +35,7 @@ VERBAND_ALERT = config['DEFAULT'].getboolean('verband_alert', fallback=False)  #
 UPGRADE_BOT = bool(int(config['DEFAULT']['upgrade_bot']))
 # Probelauf: plans are only logged, nothing is bought or started
 DRY_RUN = config['DEFAULT'].getboolean('dry_run', fallback=True)
+# until it is set in the dashboard
 CREDIT_RESERVE = config['DEFAULT'].getint('credit_reserve', fallback=1_000_000)
 UPGRADE_INTERVAL = config['DEFAULT'].getint('upgrade_interval_minutes', fallback=30) * 60
 
@@ -109,10 +110,12 @@ def main_loop(browser, pool, game_api, mission_manager):
     radio = Sprechwunsch(browser, game_api)
     alliance = AllianceShare(browser)
     dry_run = control.read().get("dry_run", DRY_RUN)  # the dashboard switch beats the config
-    activity.set_state(status="running", dry_run=dry_run, upgrade_bot=UPGRADE_BOT)
+    reserve = control.read().get("credit_reserve", CREDIT_RESERVE)
+    activity.set_state(status="running", dry_run=dry_run, upgrade_bot=UPGRADE_BOT,
+                       credit_reserve=reserve if UPGRADE_BOT else None)
     activity.log("info", "Bot gestartet" + (" (Ausbau im Probelauf)" if UPGRADE_BOT and dry_run else ""))
     training = TrainingManager(game_api, mission_manager.shortages, alliance_needs=mission_manager.alliance_needs,
-                               reserve=CREDIT_RESERVE, dry_run=dry_run) if UPGRADE_BOT else None
+                               reserve=reserve, dry_run=dry_run) if UPGRADE_BOT else None
     # give the shortage tracker a few cycles first; a restart does not trigger an extra run
     next_upgrade = max(time.time() + 120, TrainingManager.last_run() + UPGRADE_INTERVAL)
     next_credits = 0
@@ -134,6 +137,9 @@ def main_loop(browser, pool, game_api, mission_manager):
             if training and "dry_run" in switches and training.dry_run != switches["dry_run"]:
                 training.dry_run = switches["dry_run"]
                 activity.set_state(dry_run=training.dry_run)
+            if training and training.reserve != switches.get("credit_reserve", CREDIT_RESERVE):
+                training.reserve = switches.get("credit_reserve", CREDIT_RESERVE)
+                activity.set_state(credit_reserve=training.reserve)
             if switches.get("paused"):
                 activity.set_state(status="paused")
                 time.sleep(3)

@@ -20,6 +20,7 @@ HTML_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web", "ind
 # further files of the page: address -> (file, type)
 ASSETS = {"/favicon.ico": ("bot.ico", "image/x-icon"), "/map.js": ("map.js", "text/javascript; charset=utf-8"),
           "/errors.js": ("errors.js", "text/javascript; charset=utf-8"),
+          "/reserve.js": ("reserve.js", "text/javascript; charset=utf-8"),
           "/accounts.js": ("accounts.js", "text/javascript; charset=utf-8")}
 SUMMARY_KINDS = ("alarm", "sprechwunsch", "event_item", "training", "classroom", "school",
                  "hire", "purchase", "reward", "plan", "error", "share", "station", "extension", "recall")
@@ -170,9 +171,7 @@ class Handler(BaseHTTPRequestHandler):
                 area_map.prepare(changes["belt_km"])
         except ValueError as error:
             return self._send(str(error), "text/plain; charset=utf-8", 400)
-        activity.log("info", "Dashboard: " + ", ".join(
-            f"Randzone {v} km breit" if k == "belt_km" else f"{SWITCH_NAMES[k]} {'an' if v else 'aus'}"
-            for k, v in changes.items()))
+        activity.log("info", "Dashboard: " + ", ".join(_described(k, v) for k, v in changes.items()))
         self._json(result)
 
     def _stop(self, request):
@@ -220,6 +219,15 @@ class Handler(BaseHTTPRequestHandler):
             self._send(str(error), "text/plain; charset=utf-8", 409)
 
 
+def _described(key, value):
+    """A changed setting in words, for the log."""
+    if key == "belt_km":
+        return f"Randzone {value} km breit"
+    if key == "credit_reserve":
+        return f"Reserve {value:,} Credits".replace(",", ".")
+    return f"{SWITCH_NAMES[key]} {'an' if value else 'aus'}"
+
+
 def with_switches(state, switches):
     """
     The bot picks up a switch only at its next cycle. Showing the stored switch right away keeps the
@@ -230,6 +238,8 @@ def with_switches(state, switches):
         state["dry_run"] = switches["dry_run"]
     if "share_alliance" in switches:
         state["share_alliance"] = switches["share_alliance"]
+    if "credit_reserve" in switches and state.get("upgrade_bot"):
+        state["credit_reserve"] = switches["credit_reserve"]
     state["help_alliance"] = switches.get("alliance_missions", True)
     state["belt_km"] = switches.get("belt_km", EXPAND_KM)
     if "paused" in switches and state.get("status") in ("running", "paused"):

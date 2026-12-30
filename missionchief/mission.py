@@ -21,7 +21,7 @@ from .alliance_missions import AT_SCENE, DRIVING, JOIN_WITH, Spare, give, limit_
 from .capacity import capacity_needs
 from .mission_info import findInfo
 from .needs import merge_by_type, translate_special, vehicle_manager
-from .recall import beyond_fleet, most_for_one, out_of_reach
+from .recall import beyond_fleet, most_for_one, out_of_reach, together
 from .paths import LEARNED_MISSIONS_FILE, MISSIONS_HISTORY_FILE
 from .vehicle_manager import SUBSTITUTES
 from .utils import BASE_URL, dispatch, parse_vehicle_list, wait_for_page
@@ -395,6 +395,9 @@ class Mission:
             else:
                 possible = {**wanted, **extra}
             possible, extra = give(possible, self.spare), {}
+        elif at_scene:  # the first alarm goes out in any case
+            patients_first = {k: v for k, v in possible.items() if k in PATIENT_VEHICLES}
+            possible = {**together({k: v for k, v in possible.items() if k not in PATIENT_VEHICLES}), **patients_first}
         # capacity needs are sent too, but not counted as vehicle shortages (litres are no vehicles)
         status = self._after_dispatch(wanted, dispatch(self.browser, {**possible, **extra}))
         if driving:

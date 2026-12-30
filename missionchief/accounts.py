@@ -16,6 +16,7 @@ from .session import acquire_lock
 
 MAX_ACCOUNTS = 3
 NEW_BROWSERS = 2      # working browsers of an added account, it shares the computer with the first one
+NEW_RESERVE = 50_000  # credits kept by an added account, it starts small
 SILENT_AFTER = 120    # seconds without a sign of life, same as in the dashboard
 STOP_TIMEOUT = 120    # seconds a bot may take to finish its cycle
 DEFAULT_PORT = 8765
@@ -102,7 +103,8 @@ def create():
     free = [n for n in range(2, MAX_ACCOUNTS + 1) if not paths.account_dir(n).exists()]
     if not free:
         raise ValueError(f"Mehr als {MAX_ACCOUNTS} Accounts gehen nicht.")
-    text = set_values(read_text(config_file(1)), {"email": "", "password": "", "parallel_browsers": NEW_BROWSERS, "dry_run": 1})
+    text = set_values(read_text(config_file(1)), {"email": "", "password": "", "parallel_browsers": NEW_BROWSERS, "dry_run": 1,
+                                                  "credit_reserve": NEW_RESERVE})
     for name in ("config", "runtime"):
         (paths.account_dir(free[0]) / name).mkdir(parents=True)
     config_file(free[0]).write_text(text, encoding="utf-8")

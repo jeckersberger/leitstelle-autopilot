@@ -95,6 +95,14 @@ class ControlTest(unittest.TestCase):
         self.assertIn("Im Verband teilen an", activity.read_recent(1)[0]["msg"])
         os.remove(control.CONTROL_FILE)
 
+    def test_reserve(self):
+        self.addCleanup(lambda: os.path.exists(control.CONTROL_FILE) and os.remove(control.CONTROL_FILE))
+        self.assertEqual(self.post({"credit_reserve": 50000}, self.own())[0], 200)
+        self.assertIn("Reserve 50.000 Credits", activity.read_recent(1)[0]["msg"])
+        shown = dashboard.with_switches({"upgrade_bot": True, "credit_reserve": 1_000_000}, control.read())
+        self.assertEqual(shown["credit_reserve"], 50000)
+        self.assertNotIn("credit_reserve", dashboard.with_switches({}, control.read()))  # nothing is bought at all
+
     def test_update_button(self):
         def update(body, **extra):
             return self.post(body, self.own(**extra), "/api/update")
@@ -165,7 +173,9 @@ class ControlTest(unittest.TestCase):
         self.assertEqual(self.post({"paused": True}, {"Host": f"127.0.0.1:{self.PORT}"})[0], 403)
         self.assertEqual(self.post({"paused": True}, self.own(Host="evil.example"))[0], 403)
         self.assertEqual(self.post({"paused": "yes"}, self.own())[0], 400)
-        self.assertEqual(self.post({"credit_reserve": 0}, self.own())[0], 400)
+        for reserve in (-1, 1.5, "5000", True, 10**12):
+            self.assertEqual(self.post({"credit_reserve": reserve}, self.own())[0], 400)
+        self.assertNotIn("credit_reserve", control.read())
         self.assertEqual(control.read().get("paused"), False)
 
 

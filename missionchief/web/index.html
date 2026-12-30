@@ -129,7 +129,7 @@ section{background:var(--panel);border-radius:10px;padding:20px 24px;min-width:0
 .zonebar{height:10px;border-radius:5px;background:var(--raised);margin:12px 0 6px}.zonebar i{display:block;height:100%;border-radius:5px;background:var(--green);transition:width .4s}
 .belt{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:10px}
 .belt input{flex:1 1 220px;height:32px;accent-color:var(--vest);cursor:pointer}.belt input:focus-visible{outline:2px solid var(--vest);outline-offset:2px;border-radius:4px}
-.belt b{font:600 24px/1 var(--display);min-width:60px;text-align:right}
+.belt b{font:600 24px/1 var(--display);min-width:60px;text-align:right}.belt #reserve{flex:0 1 170px;min-width:0;height:40px;padding:0 12px;text-align:right;font:600 22px/1 var(--display);color:var(--ink);background:var(--raised);border:1px solid var(--line);border-radius:6px;cursor:text}
 
 .feed{position:sticky;top:16px;display:flex;flex-direction:column;max-height:calc(100vh - 32px)}
 .chips{display:flex;flex-wrap:wrap;gap:4px;margin:0 -8px 8px}
@@ -230,7 +230,8 @@ footer{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--ink3);font-size:14px
   <main>
     <div class="left">
       <section class="wide"><h2>Alarmierungen pro Stunde</h2><div class="bars" id="bars"></div><div class="axis"><span>vor 24 h</span><span>jetzt</span></div></section>
-      <section class="wide"><h2>Gebaut, gekauft, ausgebildet <small>letzte 24 Stunden</small></h2><div id="built"></div><button class="more" id="builtMore" hidden></button></section>
+      <section class="wide"><h2>Gebaut, gekauft, ausgebildet <small>letzte 24 Stunden</small></h2><div id="built"></div><button class="more" id="builtMore" hidden></button>
+        <div class="belt"><label for="reserve">Reserve, die der Bot nie ausgibt</label><input id="reserve" inputmode="numeric" autocomplete="off" maxlength="14" disabled><span>Credits</span></div></section>
       <section class="wide"><h2>Wo der Bot baut</h2><p id="mapText"></p>
         <div id="zoneBox" hidden><div class="zonebar"><i id="zoneFill"></i></div><p class="foot" id="zoneCount" style="margin:0"></p></div>
         <p class="newstrip" id="zoneNew" hidden></p>
@@ -318,7 +319,7 @@ function renderState(s){
   $("headline").textContent = off ? "Der Bot läuft gerade nicht." : stopping ? "Der Bot beendet noch den laufenden Durchlauf …" : mode === "paused" ? "Pause: Der Bot alarmiert nichts." :
     !s.missions_total ? "Keine Einsätze offen." : !red ? "Alle Einsätze sind versorgt." :
     `${red} von ${s.missions_total} Einsätzen ${red === 1 ? "wartet" : "warten"} auf Fahrzeuge.`;
-  renderWaiting(s, red, now); window.showBelt?.(s.belt_km);
+  renderWaiting(s, red, now); window.showBelt?.(s.belt_km); window.showReserve?.(s.credit_reserve);
 
   $("credits").textContent = s.credits != null ? fmt(s.credits) : "–";
   const delta = s.credits != null && s.credits_start != null ? s.credits - s.credits_start : null;
@@ -491,7 +492,7 @@ renderChips(); tick(); tickSlow(); setTimeout(tickSlow, 5000);
 setInterval(tick, 3000); setInterval(tickSlow, 30000);
 </script>
 <script src="map.js"></script>
-<script src="errors.js"></script>
+<script src="errors.js"></script><script src="reserve.js"></script>
 <script src="accounts.js"></script>
 </body>
 </html>
