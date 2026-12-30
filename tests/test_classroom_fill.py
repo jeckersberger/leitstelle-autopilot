@@ -4,7 +4,7 @@ from pathlib import Path
 from unittest import mock
 
 from tests import test_training as tt
-from missionchief import classroom_fill
+from missionchief import classroom_fill, course_fill
 from missionchief import training_manager as tm
 
 FREE = '<tr data-filterable-by="[]"><td>A</td><td>Verfügbar</td></tr>'
@@ -26,6 +26,9 @@ class ClassroomFillTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
+        patcher = mock.patch.object(course_fill, "SMALL", 0)  # small courses start at once here
+        patcher.start()
+        self.addCleanup(patcher.stop)
         self.api = Api()
         self.manager = tm.TrainingManager(self.api, mock.Mock(**{"demand.return_value": {}}), dry_run=False, vehicle_types=tt.VEHICLE_TYPES)
         self.manager.pending, self.manager.credits = [], 5_000_000

@@ -18,12 +18,13 @@ activity.STATE_FILE = os.path.join(_tmp, "state.json")
 from missionchief import balance, training_manager as tm  # noqa: E402
 from missionchief.shortage_tracker import ShortageTracker  # noqa: E402
 
-from missionchief import classroom_fill, special_vehicles, station_builder, vehicle_buyer  # noqa: E402
+from missionchief import classroom_fill, course_fill, special_vehicles, station_builder, vehicle_buyer  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 special_vehicles.PLANS_FILE = Path(_tmp) / "plans.json"  # never touch the real files of the bot
 station_builder.BUILDS_FILE = Path(_tmp) / "builds.json"
 classroom_fill.STATE_FILE = Path(_tmp) / "fill.json"
+course_fill.WAITING_FILE = Path(_tmp) / "waiting.json"
 vehicle_buyer.PURCHASES_FILE = Path(_tmp) / "purchases.json"
 tm.PENDING_FILE = os.path.join(_tmp, "pending.json")
 tm.LAST_RUN_FILE = os.path.join(_tmp, "last_run.txt")
@@ -55,8 +56,10 @@ SCHOOL_HTML = ('<form action="/buildings/900/education" method="post">'
 def setUpModule():
     """These tests are about a large account although theirs is tiny; the start has its own, see test_first_stations.py."""
     patcher = unittest.mock.patch.multiple(tm.first_stations, FIRST_STATIONS=0, SAVING_STATIONS=0)
-    patcher.start()
-    unittest.addModuleCleanup(patcher.stop)
+    small = unittest.mock.patch.object(course_fill, "SMALL", 0)  # only one test is about waiting
+    for p in (patcher, small):
+        p.start()
+        unittest.addModuleCleanup(p.stop)
 
 
 class FakeApi:
@@ -200,6 +203,54 @@ class TrainingManagerTest(unittest.TestCase):
         self.assertEqual(ids, ["11", "14", "12"])  # no busy (13) or already trained (10) people
         self.assertIn(("education_select", "notarzt:9"), fields)
         self.assertIn(("building_rooms_use", "1"), fields)
+
+    @unittest.mock.patch.object(tm.alliance_courses, "shortest_wait", return_value=3600)
+    def test_empty_seats_are_opened_to_the_alliance_a_full_course_starts_at_once(self, _):
+        api = FakeApi()
+        self.manager(api).run()
+        fields = next(f for p, f in api.posts if p.endswith("/education"))
+        self.assertIn(("alliance[duration]", "3600"), fields)
+        self.assertIn(("alliance[cost]", "200"), fields)
+        os.remove(tm.PENDING_FILE)
+        self.assertIn(("alliance[duration]", "0"), self.course_with_a_second_station(50)[1])
+
+    def course_with_a_second_station(self, people, **station):
+        """Station 1 lacks three doctors; station 3 lacks nobody and has `people`. Returns the people of the first course."""
+        api = FakeApi()
+        api._buildings.append({"id": 3, "building_type": 2, "caption": "RW 3", "personal_count": people, "latitude": 49.0,
+                               "longitude": 11.0, **station})
+        api._vehicles.append({"building_id": 3, "vehicle_type": NEF})
+        read = api.get_html
+        doctors = '<tr data-filterable-by="[&quot;notarzt&quot;]"><td>A</td><td>Verfügbar</td></tr>' * 2
+        pages = {"/buildings/3/personals": doctors, "/buildings/3/schooling_personal_select": "".join(person(i) for i in range(30, 50))}
+        api.get_html = lambda path: pages.get(path) or read(path)
+        manager = self.manager(api)
+        manager.run()
+        fields = next(f for p, f in api.posts if p.endswith("/education"))
+        return [v for k, v in fields if k == "personal_ids[]"], fields, manager
+
+    def test_empty_seats_go_to_spare_people_of_other_stations(self):
+        ids, fields, manager = self.course_with_a_second_station(50)
+        self.assertEqual(ids, ["11", "14", "12"] + [str(i) for i in range(30, 37)])
+        self.assertIn(("building_rooms_use", "1"), fields)
+        self.assertEqual({e["building"]: e["count"] for e in manager.pending}, {1: 3, 3: 7})
+
+    def test_only_people_no_vehicle_needs_fill_a_course(self):
+        self.assertEqual(self.course_with_a_second_station(4)[0][3:], ["30", "31"])  # the NEF there has two seats
+        os.remove(tm.PENDING_FILE)
+        self.assertEqual(len(self.course_with_a_second_station(50, building_type=0)[0]), 3)  # other school
+
+    @unittest.mock.patch.object(course_fill, "SMALL", 5)
+    def test_small_course_waits_for_company_but_not_forever(self):
+        api, start = FakeApi(school_html=SCHOOL_HTML), time.time()
+        for hours, courses in ((0, 0), (11, 0), (13, 1)):  # three people, a new bot each time
+            with unittest.mock.patch.object(course_fill.time, "time", return_value=start + hours * 3600):
+                self.manager(api).run()
+            self.assertEqual(len([p for p in api.posts if p[0].endswith("/education")]), courses)
+        waiting = [e["msg"] for e in activity.read_recent(200) if "wartet bis zu" in e["msg"]]
+        self.assertEqual(len(waiting), 1)
+        self.assertEqual(self.manager(api).start_courses({(3, "notarzt"): [(1, 3)]}, []), {3: 3})  # without a school it is a room
+        self.assertEqual(course_fill.has_to_wait("full", 5), (False, True))
 
     def test_pending_course_is_not_started_twice(self):
         api = FakeApi()

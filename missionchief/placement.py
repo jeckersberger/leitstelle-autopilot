@@ -12,9 +12,8 @@ import math
 
 CORE_SHARE = 0.8          # share of buildings that defines the core radius
 GRID_KM = 1.5             # spacing of candidate points
-MIN_STATION_GAP_KM = 4.0  # a new station only where no station of that kind is closer
 SAME_PLACE_KM = 0.5       # an own station of the same kind this close to a real one stands for it
-MIN_BUILDING_GAP_KM = 0.4 # computed sites: other kinds may be close, but not on top of each other
+MIN_BUILDING_GAP_KM = 0.4 # schools: close to other buildings, but not on top of them
 DENSE_KM = 4.0            # buildings within this distance count as neighbours
 DENSE_SHARE = 1 / 3       # main area: at least this share of the neighbours of the densest spot
 EXPAND_KM = 8             # width of the belt around the main areas that may be built up next
@@ -96,50 +95,31 @@ def main_area(buildings, core=None):
     return MainArea(buildings, core)
 
 
-def station_site(buildings, same_kind_types, gap_km=MIN_STATION_GAP_KM):
-    """
-    Site for a new station of a kind (e.g. fire station types {0, 18}): the uncovered spot (no station of
-    that kind within gap_km) closest to the centre, main areas and their belt only.
-    Returns (lat, lng, distance_from_centre_km) or None if all of it is covered.
-    """
-    core = core_area(buildings)
-    if not core:
-        return None
-    lat, lng, radius = core
-    same_kind = [b for b in buildings if b["building_type"] in same_kind_types]
-    area = main_area(buildings)
-    best = None
-    for c_lat, c_lng, dist in _candidates(lat, lng, radius + reach_km()):
-        gap = _nearest(c_lat, c_lng, same_kind)
-        if (gap < gap_km or _nearest(c_lat, c_lng, buildings) < MIN_BUILDING_GAP_KM
-                or not area.contains(c_lat, c_lng)):
-            continue
-        if best is None or dist < best[2]:
-            best = (c_lat, c_lng, dist)
-    return best
+def beside(lat, lng, km, number):
+    """A spot `km` away; the direction depends on the number, so different kinds do not meet."""
+    angle = math.radians(number * 47)
+    return lat + km / 111.0 * math.cos(angle), lng + km / (111.0 * math.cos(math.radians(lat))) * math.sin(angle)
 
 
 def real_site(buildings, same_kind_types, min_gap_km, stations):
     """
     Real station (stations: [{lat, lng, name}] of one kind) that fills the largest gap in the allowed area.
     Other kinds may be next door, as in reality; min_gap_km is the distance to a station of the same kind.
-    Returns (known, site): known = there are real stations of this kind in the area at all,
-    site = (lat, lng, distance_from_centre_km, name) or None if all of them are covered.
+    Returns (lat, lng, distance_from_centre_km, name), None if there is none or all of them are covered.
     """
     core = core_area(buildings)
     if not core:
-        return False, None
+        return None
     area = main_area(buildings)
-    inside = [s for s in stations if area.contains(s["lat"], s["lng"])]
     same_kind = [b for b in buildings if b["building_type"] in same_kind_types]
     best, best_gap = None, min_gap_km
-    for s in inside:
+    for s in (s for s in stations if area.contains(s["lat"], s["lng"])):
         dist = _km(core[0], core[1], s["lat"], s["lng"])
         # without any station of the kind all gaps are infinite: then the one closest to the centre
         gap = _nearest(s["lat"], s["lng"], same_kind)
         if gap > best_gap or (gap == best_gap and best and dist < best[2]):
             best, best_gap = (s["lat"], s["lng"], dist, s["name"]), gap
-    return bool(inside), best
+    return best
 
 
 def open_sites(buildings, same_kind_types, min_gap_km, stations, area, reach):
@@ -163,7 +143,7 @@ def central_site(buildings):
         return None
     lat, lng, radius = core
     area = main_area(buildings)
-    for c_lat, c_lng, dist in sorted(_candidates(lat, lng, radius), key=lambda c: (-area.density(c[0], c[1]), c[2])):
+    for c_lat, c_lng, dist in sorted(_candidates(lat, lng, max(radius, 1.5 * GRID_KM)), key=lambda c: (-area.density(c[0], c[1]), c[2])):
         if _nearest(c_lat, c_lng, buildings) >= MIN_BUILDING_GAP_KM:
             return c_lat, c_lng, dist
     return None

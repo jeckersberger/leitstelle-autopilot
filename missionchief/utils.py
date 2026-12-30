@@ -8,7 +8,7 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
-from . import no_crew
+from . import no_crew, vehicle_choice
 
 BASE_URL = "https://www.leitstellenspiel.de"
 
@@ -136,17 +136,34 @@ def _box_weight(box, weight):
     return weight(type_id, box.get_attribute("value"))
 
 
-def _distance(box):
+def _kilometres(text):
     try:
-        return float((box.get_attribute("data-distance") or "").replace(",", ".") or "inf")
+        return float((text or "").replace(",", ".") or "inf")
     except ValueError:
         return float("inf")
+
+
+def _distance(box):
+    return _kilometres(box.get_attribute("data-distance"))
 
 
 def _candidates(browser, ids, weight):
     boxes = _find_checkboxes(browser, ids)
     # capacity needs: nearest first, vehicles that contribute nothing are useless
     return sorted((b for b in boxes if _box_weight(b, weight) > 0), key=_distance) if weight else boxes
+
+
+def _best_first(browser, boxes, ids):
+    """Interchangeable types by distance and suitability (vehicle_choice.py), otherwise in the order of `ids`."""
+    extra = vehicle_choice.extra_km(ids)
+    if not extra or len(boxes) < 2:
+        return boxes
+    # one request for all of them, a mission page lists hundreds
+    found = browser.execute_script("return arguments[0].map(b => [b.getAttribute('vehicle_type_id'), b.getAttribute('data-distance')]);", boxes)
+    if not isinstance(found, list) or len(found) != len(boxes):
+        return boxes
+    km = [_kilometres(distance) + extra.get(int(type_id), 0) for type_id, distance in found]
+    return [box for _, _, box in sorted(zip(km, range(len(boxes)), boxes), key=lambda entry: entry[:2])]
 
 
 def _enough_listed(browser, wanted):
@@ -215,7 +232,10 @@ def dispatch(browser, wanted):
     used = set()  # vehicle ids already ticked, so overlapping type groups don't double-count
     wait = WebDriverWait(browser, 5)
     for label, (ids, amount, weight) in wanted.items():
-        for box in _candidates(browser, ids, weight):
+        if sent[label] >= amount:
+            continue
+        boxes = _candidates(browser, ids, weight)
+        for box in boxes if weight else _best_first(browser, boxes, ids):
             if sent[label] >= amount:
                 break
             try:

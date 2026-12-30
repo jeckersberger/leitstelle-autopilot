@@ -23,7 +23,7 @@ class SessionLost(Exception):
 
 
 class LoginRejected(Exception):
-    """The game refused e-mail or password."""
+    """The game refused e-mail, player name or password."""
 
 
 def is_logged_in(browser):
@@ -41,8 +41,16 @@ def login(browser, base_url, username, password):
     if wait_until(lambda: is_logged_in(browser), timeout=20):
         return
     if browser.find_elements(By.ID, "user_password"):
-        raise LoginRejected("E-Mail oder Passwort stimmt nicht.")
+        raise LoginRejected("E-Mail/Spielername oder Passwort stimmt nicht.")
     raise SessionLost("Login ohne Ergebnis (Spiel nicht erreichbar?)")
+
+
+def player_id(browser):
+    """The number of the player logged in; the same for e-mail and player name. None if the page does not tell."""
+    try:
+        return int(browser.execute_script("return window.user_id"))
+    except (TypeError, ValueError):
+        return None
 
 
 def check_browsers(browsers):

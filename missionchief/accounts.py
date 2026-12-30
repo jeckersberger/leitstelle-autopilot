@@ -45,7 +45,7 @@ def config_file(n):
     return paths.account_dir(n) / "config" / "config.ini"
 
 
-def _runtime(n, name):
+def runtime_file(n, name):
     return paths.account_dir(n) / "runtime" / name
 
 
@@ -55,7 +55,7 @@ def _removed(n):
 
 def _off(n):
     """Exists while the player has ended this bot but others go on: opening the application leaves it off."""
-    return _runtime(n, "off")
+    return runtime_file(n, "off")
 
 
 def slots():
@@ -80,7 +80,7 @@ def state(n):
     found = None
     for attempt in range(5):
         try:
-            found = json.loads(_runtime(n, "state.json").read_text(encoding="utf-8"))
+            found = json.loads(runtime_file(n, "state.json").read_text(encoding="utf-8"))
             break
         except PermissionError:  # Windows: just being replaced by the bot
             time.sleep(0.05 * (attempt + 1))

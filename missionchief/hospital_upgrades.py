@@ -12,7 +12,6 @@ Hospitals have no staff, so nothing has to be hired or trained.
 """
 import time
 
-from . import placement
 from .error_status import step
 from .station_builder import building_price
 from .station_upgrades import DAY, MAX_PAGES, StationUpgrades, extension_offer, level_offer, _extensions, _under_construction
@@ -20,7 +19,6 @@ from .station_upgrades import DAY, MAX_PAGES, StationUpgrades, extension_offer, 
 HOSPITAL = 4
 MAX_PER_DAY = 3
 NEW_EVERY = 7 * DAY
-NEW_GAP = 5.0        # km between hospitals at a computed site
 NEW_REAL_GAP = 1.0   # km to the next own hospital at a real site
 CROWDED = 0.9        # share of all beds in use from which another hospital is worth it
 MAX_LEVEL = 20
@@ -114,10 +112,7 @@ class HospitalUpgrades:
             return None
         if sum(h.get("patient_count") or 0 for h in inside) < CROWDED * sum(map(beds, inside)):
             return None
-        site = self.builder._site(buildings, HOSPITAL, {HOSPITAL}, NEW_GAP, NEW_REAL_GAP)
-        if not site and self.builder.real_stations is not None:  # every real one is built already
-            site = placement.station_site(buildings, {HOSPITAL}, NEW_GAP)
-            site = site and (*site, None)
+        site = self.builder._site(buildings, HOSPITAL, {HOSPITAL}, NEW_REAL_GAP)
         price = building_price(self.api.get_html("/buildings/new"), HOSPITAL) if site else None
         if price is None or not self.manager._can_spend(price):
             return None

@@ -153,6 +153,8 @@ missionchief/
   special_vehicles.py    Sonderfahrzeuge: erst Besatzung ausbilden, dann kaufen
   vehicle_buyer.py       Fahrzeugkauf nach gemessenem Mangel, nur mit freier Besatzung
   classroom_fill.py      freie Klassenräume nutzen
+  vehicle_choice.py      welcher von mehreren passenden Fahrzeugtypen fährt oder gekauft wird
+  course_fill.py         freie Plätze in Lehrgängen mit überzähligem Personal füllen
   staff.py               Personalliste einer Wache
   station_builder.py     neue Wachen bauen und ausstatten
   station_upgrades.py    Erweiterungen und Ausbaustufen

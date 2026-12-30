@@ -22,7 +22,7 @@ from missionchief.mission import vehicle_manager
 from missionchief.mission_manager import MissionManager
 from missionchief.paths import ACCOUNT, ROOT, SERVERS_FILE
 from missionchief.rewards import INTERVAL_SECONDS as REWARDS_INTERVAL, Rewards
-from missionchief.session import SessionLost, acquire_lock, check_browsers, is_logged_in, login, supervise
+from missionchief.session import SessionLost, acquire_lock, check_browsers, is_logged_in, login, player_id, supervise
 from missionchief.sprechwunsch import Sprechwunsch
 from missionchief.training_manager import TrainingManager, load_vehicle_types
 from missionchief.workers import WorkerPool
@@ -75,7 +75,7 @@ def run_session(email, password):
     browser, pool = new_browser(), None
     try:
         login(browser, BASE_URL, email, password)
-        account.accepted((email, password))
+        account.accepted((email, password), player_id(browser))
         print("Logged in")
         game_api = GameApi(browser)
         mission_manager = MissionManager(browser, game_api)

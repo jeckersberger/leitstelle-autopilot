@@ -56,7 +56,7 @@ def view(belt_km, path=None):
     known, missing = real_stations.cached(buildings, reach, area.main), None
     if known is not None:
         missing = []
-        for building_type, same_kind, _, _, _ in KINDS:
+        for building_type, same_kind, _, _ in KINDS:
             same = [s for s in known if s["type"] == building_type]
             missing += placement.open_sites(buildings, same_kind, placement.SAME_PLACE_KM, same, area, reach)
     return {"ts": data["ts"], "belt_km": belt_km, "strips": zone["strips"], "grown": build_zone.grown_at(zone), "reach_km": reach, "center": {"lat": core[0], "lng": core[1]},

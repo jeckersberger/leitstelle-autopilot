@@ -17,7 +17,10 @@ class ParseTest(unittest.TestCase):
                            ({"amenity": "police", "name": "Polizeirevier 3"}, 6), ({"amenity": "police", "name": "Autobahnpolizei"}, 29),
                            ({"amenity": "police", "name": "Museum der Polizei"}, None), ({"name": "THW Hamburg"}, 9),
                            ({"emergency": "ambulance_station", "name": "Rettungswache 5"}, 2), ({"name": "DLRG Elbe"}, 15),
+                           ({"emergency": "air_rescue_service", "name": "Station Nürnberg"}, 5), ({"name": "ADAC Luftrettungsstation Bayreuth"}, 5),
+                           ({"emergency": "landing_site", "name": "Landeplatz für Rettungshubschrauber"}, None),
                            ({"name": "Malteser Kleiderkammer"}, None), ({"name": "BRK Seniorenheim"}, None),
+                           ({"amenity": "police", "name": "Polizei Volksfestwache"}, None),
                            ({"amenity": "hospital", "name": "Klinikum Forchheim"}, 4), ({"amenity": "hospital"}, None),
                            ({"amenity": "hospital", "name": "Rehaklinik am See"}, None)):
             self.assertEqual(real_stations.building_type(tags), kind, tags)

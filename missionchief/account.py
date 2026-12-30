@@ -17,11 +17,13 @@ from .session import LoginRejected
 
 MAX_LENGTH = 200
 # measurements and plans that belong to one account; wrong for another one (it would buy the wrong things)
-ACCOUNT_FILES = ("alliance_needs.json", "builds.json", "classroom_fill.json", "own_use.json", "purchases.json", "rewards.json",
+ACCOUNT_FILES = ("alliance_needs.json", "builds.json", "classroom_fill.json", "courses_waiting.json", "no_target.json", "own_use.json", "purchases.json", "rewards.json",
                  "shortages.json", "trainings_pending.json", "upgrade_last_run.json", "vehicle_plans.json")
 
 _lock = threading.Lock()
-_pending = None   # (email, password) entered on the page, until the game accepted or refused them
+PLAYER_FILE = "player_id.txt"  # in the runtime folder of each account
+
+_pending = None   # (email or player name, password) entered on the page, until the game accepted or refused them
 _error = None     # shown on the login page
 _refused = False  # the stored credentials do not work any more, wait for new ones
 _active = False   # a bot is running that will use what is entered
@@ -60,7 +62,7 @@ def _store(email, password, path=None):
 
 
 def used_by(email, others):
-    """The number of the account in `others` that plays with this address, None if there is none."""
+    """The number of the account in `others` that uses this e-mail or player name, None if there is none."""
     for n in others:
         known = stored(accounts.config_file(n)) if n != ACCOUNT else None
         if known and known[0].casefold() == email.casefold():
@@ -68,8 +70,16 @@ def used_by(email, others):
     return None
 
 
+def _player(n):
+    """Player number account n was last logged in with, None if not known."""
+    try:
+        return int((accounts.runtime_file(n, PLAYER_FILE) if n != ACCOUNT else RUNTIME_DIR / PLAYER_FILE).read_text())
+    except (OSError, ValueError):
+        return None
+
+
 def _masked(email):
-    """'j•••@example.org', enough to recognise the account."""
+    """'j•••@example.org' or 'D•••' for a player name, enough to recognise the account."""
     name, at, domain = email.partition("@")
     return f"{name[:1]}•••{at}{domain}"
 
@@ -97,19 +107,19 @@ def submit(email, password):
     """Takes over credentials from the login page; ValueError with the reason if they cannot be right."""
     global _pending, _error
     if not isinstance(email, str) or not isinstance(password, str):
-        raise ValueError("Bitte E-Mail und Passwort eingeben.")
+        raise ValueError("Bitte E-Mail oder Spielername und Passwort eingeben.")
     email = email.strip()
     if not email or not password:
-        raise ValueError("Bitte E-Mail und Passwort eingeben.")
+        raise ValueError("Bitte E-Mail oder Spielername und Passwort eingeben.")
     if max(len(email), len(password)) > MAX_LENGTH or not (email + password).isprintable():
-        raise ValueError("E-Mail oder Passwort enthält ungültige Zeichen.")
+        raise ValueError("E-Mail, Spielername oder Passwort enthält ungültige Zeichen.")
     if password != password.strip():
         raise ValueError("Das Passwort beginnt oder endet mit einem Leerzeichen.")
     if not _active:
         raise ValueError("Der Bot läuft nicht. Starte ihn über das Symbol „Leitstelle Autopilot“.")
     taken = used_by(email, accounts.slots())
     if taken:  # two bots on one account would alarm everything twice
-        raise ValueError(f"Mit dieser E-Mail läuft schon Account {taken}.")
+        raise ValueError(f"Mit diesen Zugangsdaten läuft schon Account {taken}.")
     with _lock:
         _pending, _error = (email, password), None
         changed.set()
@@ -131,14 +141,24 @@ def _wait(stop):
     return None
 
 
-def accepted(credentials):
-    """The game let us in: store new credentials and put the old account's measurements aside."""
+def accepted(credentials, player=None):
+    """
+    The game let us in: store new credentials and put the old account's measurements aside.
+    player: the player's number; tells one account from another even if one uses the e-mail and one the player name
+    """
     global _pending, _error, _refused
     with _lock:
-        if credentials != _pending:
+        new = credentials == _pending
+        taken = next((n for n in accounts.slots() if (n != ACCOUNT if new else n < ACCOUNT) and player and _player(n) == player), None)
+        if taken:  # two bots on one account would alarm everything twice
+            raise LoginRejected(f"Mit diesem Spieler läuft schon Account {taken}.")
+        before = _player(ACCOUNT)
+        if player:
+            (RUNTIME_DIR / PLAYER_FILE).write_text(str(player))
+        if not new:
             return
         old = stored()
-        if old and old[0].casefold() != credentials[0].casefold():
+        if old and (before != player if before and player else old[0].casefold() != credentials[0].casefold()):
             _put_aside()
         _store(*credentials)
         _pending, _error, _refused = None, None, False
@@ -183,7 +203,7 @@ def run(session, stop):
             return
         taken = used_by(credentials[0], [n for n in accounts.slots() if n < ACCOUNT])
         if taken:  # typed into the file by hand
-            refuse_stored(f"Mit dieser E-Mail läuft schon Account {taken}.")
+            refuse_stored(f"Mit diesen Zugangsdaten läuft schon Account {taken}.")
             continue
         try:
             session(*credentials)

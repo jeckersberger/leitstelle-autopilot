@@ -15,6 +15,7 @@ from collections import Counter
 from . import activity
 from .paths import RUNTIME_DIR
 from .placement import main_area
+from .vehicle_choice import to_buy
 
 PURCHASES_FILE = RUNTIME_DIR / "purchases.json"
 PURCHASE_MEMORY = 6 * 3600   # same window as the shortage measurement
@@ -130,14 +131,13 @@ class VehicleBuyer:
         return bool(t) and (t.get("credits") or 0) > 0 and bool(not t.get("staff", {}).get("training") or self._tow_types(type_id))
 
     def wanted(self, demand):
-        """[(type_id, caption, count)] still missing after recent purchases, biggest first."""
+        """[([type ids, best one first], count)] still missing after recent purchases, biggest first."""
         result = []
         for label, (ids, amount) in demand.items():
-            if not ids or not self.buyable(ids[0]):
-                continue
-            missing = amount - self._bought_recently(ids[0])
-            if missing > 0:
-                result.append((ids[0], self.types[ids[0]]["caption"], min(missing, MAX_PER_TYPE_PER_RUN)))
+            options = [i for i in (to_buy(ids) if ids else ()) if self.buyable(i)]
+            missing = amount - sum(self._bought_recently(i) for i in options)
+            if options and missing > 0:
+                result.append((options, min(missing, MAX_PER_TYPE_PER_RUN)))
         return result
 
     def stations(self, type_id, buildings, free, vehicles):
@@ -182,10 +182,13 @@ class VehicleBuyer:
         free = free_personnel(buildings, vehicles, self.types)
         names = {b["id"]: b["caption"] for b in buildings}
         bought = []
-        for type_id, caption, count in self.wanted(demand):
-            price, crew = self.types[type_id]["credits"], self._crew(type_id)
-            for station in self.stations(type_id, buildings, free, vehicles):
-                sid = station["id"]
+        for options, count in self.wanted(demand):
+            before, full = len(bought), set()  # full: stations without a slot, a similar type does not fit either
+            for type_id, station in ((i, s) for i in options for s in self.stations(i, buildings, free, vehicles)):
+                sid, caption = station["id"], self.types[type_id]["caption"]
+                price, crew = self.types[type_id]["credits"], self._crew(type_id)
+                if sid in full:
+                    continue
                 # several vehicles per station, as long as a full crew and a slot are free
                 while count > 0 and len(bought) < MAX_PURCHASES_PER_RUN and free[sid] >= crew:
                     if not self.manager._can_spend(price):
@@ -193,6 +196,7 @@ class VehicleBuyer:
                         return self._finish(bought)
                     link = buy_link(self.api.get_html(f"/buildings/{sid}/vehicles/new"), type_id)
                     if not link:
+                        full.add(sid)
                         break  # no free slot / extension missing
                     message = f"{caption} gekauft für {names[sid]} ({free[sid]} freie Leute, Besatzung {crew})"
                     if not self.manager._act("purchase", message, link, method="GET", cost=price,
@@ -207,9 +211,9 @@ class VehicleBuyer:
                         break  # a plan does not fill the slot, so the page would offer it again
                 if count <= 0 or len(bought) >= MAX_PURCHASES_PER_RUN:
                     break
-            if count > 0 and not any(t == type_id for _, t in bought):
-                self.no_slot.append(type_id)
-                activity.log("info", f"{caption} fehlt, aber im und um das Hauptgebiet gibt es keinen freien "
+            if count > 0 and len(bought) == before:
+                self.no_slot.append(options[0])
+                activity.log("info", f"{self.types[options[0]]['caption']} fehlt, aber im und um das Hauptgebiet gibt es keinen freien "
                                      f"Stellplatz mit genug Personal")
         return self._finish(bought)
 

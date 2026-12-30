@@ -11,7 +11,7 @@ import math
 import re
 import time
 
-from . import activity, area_map, balance, build_zone, first_stations, placement, vehicle_data
+from . import activity, alliance_courses, area_map, balance, build_zone, building_share, course_fill, first_stations, placement, vehicle_data
 from .alliance_needs import with_own
 from .classroom_fill import ClassroomFill
 from .fleet import crew_needed, unserved_demand
@@ -20,13 +20,16 @@ from .paths import TRAININGS_PENDING_FILE
 from .special_vehicles import SpecialVehicles
 from .station_builder import StationBuilder
 from .station_upgrades import StationUpgrades
+from .station_needs import can_train
 from .staff import load_staff, usable_people
 from .error_status import step
 from .vehicle_buyer import VehicleBuyer
+from .vehicle_choice import to_buy
 
 PENDING_FILE = TRAININGS_PENDING_FILE
 LAST_RUN_FILE = str(TRAININGS_PENDING_FILE).replace("trainings_pending", "upgrade_last_run")
 
+FILL_PER_RUN = 5  # vehicles a large account buys per run for parking spaces that are free
 # building type -> (personnel category in vehicles.json, school building type)
 CATEGORY_FOR_BUILDING = {
     0: ("Feuerwehr", 1), 18: ("Feuerwehr", 1),
@@ -109,7 +112,10 @@ class TrainingManager:
         self.dry_run = dry_run
         self.vehicle_types = vehicle_types or load_vehicle_types()
         self.pending = self._load_pending()
+        self.open_courses = []  # of the alliance, see alliance_courses.py
+        self.alliance_wait = 0  # seconds a new course stays open for the alliance, read from the form
         self.people = {}  # building id -> people a school may pick
+        self.fleet = ([], [])  # buildings and vehicles of this run, see course_fill.py
 
     # ---------- persistence of started courses ----------
 
@@ -201,6 +207,11 @@ class TrainingManager:
                     demand.setdefault((school, key), []).append((bid, missing))
         return demand
 
+    def _school_page(self, school_id):
+        page = self.api.get_html(f"/buildings/{school_id}")
+        self.alliance_wait = alliance_courses.shortest_wait(page)
+        return parse_school(page)
+
     def _pick_people(self, building_id, key, count, taken):
         """Untrained, free people; those without any other training first."""
         candidates = [p for p in self.people.get(building_id, [])
@@ -211,9 +222,10 @@ class TrainingManager:
     # ---------- actions ----------
 
     def start_courses(self, demand, schools, keep_free=0, limit=MAX_COURSES_PER_RUN, first=()):
-        """keep_free: rooms per school type that must stay empty, first: courses that go before the others."""
+        """Seats in open alliance courses first, own courses for the rest. keep_free: rooms per school type that must stay empty, first: courses that go before the others."""
         started = 0
         taken = set()  # nobody can sit in two courses
+        demand = alliance_courses.join(self, demand, taken)
         usable = {}  # school type -> rooms that may still be used
         rooms_short = {}  # school type -> people that found no free room
         school_pages = {}
@@ -223,13 +235,13 @@ class TrainingManager:
             own = [s for s in schools if s["building_type"] == school_type]
             if keep_free and school_type not in usable:
                 for s in own:
-                    school_pages[s["id"]] = parse_school(self.api.get_html(f"/buildings/{s['id']}"))
+                    school_pages[s["id"]] = self._school_page(s["id"])
                 usable[school_type] = sum(school_pages[s["id"]][0] for s in own) - keep_free
             for school in own:
                 if started >= limit or people_needed <= 0:
                     break
                 if school["id"] not in school_pages:
-                    school_pages[school["id"]] = parse_school(self.api.get_html(f"/buildings/{school['id']}"))
+                    school_pages[school["id"]] = self._school_page(school["id"])
                 all_free, courses = school_pages[school["id"]]
                 free = min(all_free, usable.get(school_type, all_free))
                 if free <= 0 or key not in courses:
@@ -244,16 +256,30 @@ class TrainingManager:
                     break
                 rooms = min(free, math.ceil(len(selected) / PEOPLE_PER_ROOM))
                 value, days = courses[key]
+                extra = course_fill.extra_people(self, key, school_type, rooms * PEOPLE_PER_ROOM - len(selected), demand, taken, origin)
+                people = selected + [pid for picked in extra.values() for pid in picked]
+                wait, first_time = (False, False) if self.dry_run else course_fill.has_to_wait(key, len(people))
+                if wait:
+                    taken.difference_update(selected)
+                    people_needed = 0  # they wait for company, not for a room
+                    if first_time:
+                        activity.log("info", f"Lehrgang {key} wartet bis zu 12 Stunden auf weitere Teilnehmer (bisher {len(people)})")
+                    break
+                taken.update(people)
+                wait = self.alliance_wait if len(people) < rooms * PEOPLE_PER_ROOM else 0  # seats left for the alliance
                 fields = [("utf8", "✓"), ("education_select", value), ("building_rooms_use", str(rooms)),
-                          ("alliance[duration]", "0"), ("alliance[cost]", "0"), ("commit", "Ausbilden")]
-                fields += [("personal_ids[]", pid) for pid in selected]
-                message = f"Lehrgang {key} gestartet: {len(selected)} Personen in {school['caption']} ({rooms} Raum/Räume, {days} Tage)"
+                          ("alliance[duration]", str(wait)), ("alliance[cost]", str(alliance_courses.SEAT_PRICE if wait else 0)), ("commit", "Ausbilden"),
+                          *(("personal_ids[]", pid) for pid in people)]
+                message = f"Lehrgang {key} gestartet: {len(people)} Personen in {school['caption']} ({rooms} Raum/Räume, {days} Tage" + (", freie Plätze für den Verband)" if wait else ")")
                 if self._act("training", message, f"/buildings/{school['id']}/education", fields=fields,
-                             school=school["id"], key=key, people=len(selected)):
+                             school=school["id"], key=key, people=len(people)):
                     if not self.dry_run:  # a planned course must not block the real one later
-                        until = time.time() + days * 86400
-                        for bid, count in origin.items():
+                        until = time.time() + wait + days * 86400
+                        for bid in {**origin, **extra}:
+                            count = origin.get(bid, 0) + len(extra.get(bid, ()))
                             self.pending.append({"building": bid, "key": key, "count": count, "until": until})
+                            for person in self.people.get(bid, []):  # the page is not read again in this run
+                                person["disabled"] = person["disabled"] or person["id"] in taken
                     school_pages[school["id"]] = (all_free - rooms, courses)
                     if school_type in usable:
                         usable[school_type] -= rooms
@@ -292,12 +318,12 @@ class TrainingManager:
                 activity.log("info", f"Alle Schulen (Typ {school_type}) voll, {people} Personen warten "
                                      f"- zu wenige für eine neue Schule, warten auf freie Räume")
             elif self._can_spend(SCHOOL_COST_ESTIMATE):
-                self._build_school(school_type, own, buildings, people)
+                self._build_school(school_type, own, buildings, f"{people} Personen warten")
             else:
                 activity.log("info", f"Neue Schule (Typ {school_type}) nötig, aber Reserve erreicht")
 
-    def _build_school(self, school_type, own_schools, buildings, people):
-        """Builds one more school of this type near the centre."""
+    def _build_school(self, school_type, own_schools, buildings, reason, price=SCHOOL_COST_ESTIMATE):
+        """Builds one more school of this type near the centre. reason: shown in the log."""
         # schools serve the whole area: as central as possible inside the core area
         category = next((c for t, (c, s) in CATEGORY_FOR_BUILDING.items() if s == school_type), None)
         site = placement.central_site(buildings)
@@ -309,8 +335,8 @@ class TrainingManager:
                   ("building[latitude]", f"{lat:.6f}"), ("building[longitude]", f"{lng:.6f}"),
                   ("building[address]", ""), ("build_with_coins", ""), ("build_as_alliance", ""),
                   ("commit", "Bauen")]
-        self._act("school", f"Neue {category}-Schule gebaut: {name}, {dist:.1f} km vom Zentrum ({people} Personen warten)",
-                  "/buildings", fields=fields, cost=SCHOOL_COST_ESTIMATE, building_type=school_type)
+        self._act("school", f"Neue {category}-Schule gebaut: {name}, {dist:.1f} km vom Zentrum ({reason})",
+                  "/buildings", fields=fields, cost=price, building_type=school_type)
 
     def hire(self, buildings, vehicles):
         """Starts a 3-day hiring phase where a station has fewer people than vehicle seats."""
@@ -354,17 +380,30 @@ class TrainingManager:
         activity.set_state(saving=self.own_only)
         if self.own_only:
             self.budget = max(0, self.credits - self.reserve)
-        if stations < first_stations.FIRST_STATIONS:
-            return first_stations.FirstStations(self).run(buildings, vehicles)
         schools = [b for b in buildings if b["building_type"] in SCHOOL_TYPES]
+        with step("Verbandslehrgänge"):
+            self.open_courses = alliance_courses.load(self.api)
+        if stations < first_stations.FIRST_STATIONS and not schools and not self.open_courses:
+            return first_stations.FirstStations(self).run(buildings, vehicles)
 
         special = SpecialVehicles(self, self.vehicle_types)
         with step("Planung Sonderfahrzeuge"):
-            special.plan(self.purchase_demand(vehicles), buildings, vehicles)
+            wanted = self.purchase_demand(vehicles)
+            if self.own_only:  # without a school the crew would never be ready, see first_needs.py
+                wanted = {label: (ids, n) for label, (ids, n) in wanted.items()
+                          if not ids or can_train(self.vehicle_types.get(to_buy(ids)[0], {}), buildings, self.open_courses)}
+            special.plan(wanted, buildings, vehicles)
         builder = StationBuilder(self, self.vehicle_types)
         plans = special.virtual_vehicles()
         with_plans = vehicles + plans + builder.extension_vehicles(vehicles + plans)
 
+        self.fleet = (buildings, with_plans)
+        small, hiring = first_stations.FirstStations(self), set()
+        if self.own_only:
+            hiring = small.complete(buildings, with_plans)
+            vehicles = self.api.vehicles()  # with the ones just bought: their crew is taken
+            with_plans = vehicles + [v for v in with_plans if v.get("planned")]
+            self.fleet = (buildings, with_plans)
         demand = self.training_demand(buildings, with_plans)
         summary = {f"{key}": sum(m for _, m in needs) for (_, key), needs in demand.items()}
         activity.set_state(credits=self.credits, training_demand=summary,
@@ -377,7 +416,7 @@ class TrainingManager:
             self.add_capacity(rooms_short, schools, buildings)
         with step("Freie Klassenräume füllen"):
             ClassroomFill(self).run(buildings, with_plans, schools)
-        self.hire(buildings, with_plans)
+        self.hire([b for b in buildings if b["id"] not in hiring], with_plans)
         with step("Besatzung zuweisen"):
             special.crew_parked(vehicles)
         with step("Kauf Sonderfahrzeuge"):
@@ -386,9 +425,16 @@ class TrainingManager:
             buyer = VehicleBuyer(self, self.vehicle_types)
             buyer.run(self.purchase_demand(vehicles), buildings, with_plans)
             special.no_slot += buyer.no_slot
-        builder.run(special.no_slot, buildings, vehicles, special)
+        if not self.own_only:
+            with step("Freie Stellplätze füllen"):  # only kinds that are mostly on the road, see station_needs.py
+                small.fill(buildings, self.api.vehicles() + [v for v in with_plans if v.get("planned")], FILL_PER_RUN)
+        builder.run(special.no_slot, buildings, vehicles, special, hold=small.hold,
+                    build=(lambda b: small.build(b, first_stations.SAVING_STATIONS)) if self.own_only else None)
         buildings = self.api.buildings()
         area_map.save(buildings)
-        StationUpgrades(builder).run(buildings, vehicles, special)
-        HospitalUpgrades(builder).run(buildings)
+        StationUpgrades(builder).run(buildings, vehicles, special, hold=small.hold)
+        with step("Freigabe im Verband"):
+            building_share.share(builder, buildings)
+        if not small.hold:
+            HospitalUpgrades(builder).run(buildings)
         activity.set_state(credits=self.credits)

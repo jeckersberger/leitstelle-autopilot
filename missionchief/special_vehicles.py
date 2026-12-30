@@ -14,6 +14,7 @@ from .paths import RUNTIME_DIR
 from .placement import main_area
 from .staff import load_staff, usable_people
 from .no_crew import AT_STATION
+from .vehicle_choice import to_buy
 from .vehicle_buyer import VehicleBuyer, available_people, buy_link, crew_on_page, free_personnel, trained_seats
 
 PLANS_FILE = RUNTIME_DIR / "vehicle_plans.json"
@@ -78,11 +79,12 @@ class SpecialVehicles:
         self.plans = [p for p in self.plans if p["building"] in names and p["type"] in self.courses
                       and (p.get("station") or time.time() - p["ts"] < PLAN_MAX_AGE)]
         for ids, amount in demand.values():
-            type_id = ids[0] if ids else None
+            type_id = to_buy(ids)[0] if ids else None
             if type_id not in self.courses:
                 continue
-            open_plans = sum(p["type"] == type_id for p in self.plans)
-            missing = amount - open_plans - self.buyer._bought_recently(type_id)
+            same = {type_id, ids[0]}  # a plan for the similar type counts as well
+            open_plans = sum(p["type"] in same for p in self.plans)
+            missing = amount - open_plans - sum(self.buyer._bought_recently(i) for i in same)
             for _ in range(max(0, min(missing, MAX_PLANS_PER_TYPE - open_plans, MAX_OPEN_PLANS - len(self.plans)))):
                 station = self._find_station(type_id, buildings, vehicles)
                 if not station:
@@ -155,7 +157,7 @@ class SpecialVehicles:
         Buys every planned vehicle whose crew is trained and free; returns their number.
         alliance: {label: (ids, amount)} short for one alliance mission, bought although others of the kind stand idle.
         """
-        needed = {ids[0] for ids, _ in (alliance or {}).values() if ids}
+        needed = {i for ids, _ in (alliance or {}).values() if ids for i in (ids[0], to_buy(ids)[0])}
         names = {b["id"]: b["caption"] for b in buildings}
         free = free_personnel(buildings, vehicles + self.virtual_vehicles(), self.types)  # plans included
         idle = free_by_type(vehicles)

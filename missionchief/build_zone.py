@@ -1,6 +1,6 @@
 """
-The zone the bot may build in: a strip around the core, its width is set in the dashboard. Once every station
-that fits in there is built, the next strip of the same width is added.
+The zone the bot may build in: a strip around the core, its width is set in the dashboard. Once every real fire, rescue
+and police station in it is built (the ones the dashboard shows on the map), the next strip of the same width is added.
 
 runtime/zone.json keeps the core and the number of strips. The core stays as it was when the width was set:
 if it grew with every new station, the zone would creep outwards and never be full.
@@ -55,12 +55,16 @@ def grown_at(zone):
     return zone["grown"] if zone["strips"] > 1 and time.time() - (zone["grown"] or 0) < NEW_FOR else None
 
 
+def can_grow():
+    return placement.reach_km() + placement.belt_km <= MAX_REACH_KM
+
+
 def grow():
     """The zone is full: adds a strip. False if that would be too far out."""
-    if placement.reach_km() + placement.belt_km > MAX_REACH_KM:
+    if not can_grow():
         return False
     placement.strips += 1
     _write({"strips": placement.strips, "grown": time.time(), "core": placement.fixed_core})
-    activity.log("zone", f"Neuer Streifen freigegeben: Die Randzone war voll und reicht jetzt {placement.reach_km()} statt "
+    activity.log("zone", f"Neuer Streifen freigegeben: Alle echten Wachen auf der Karte sind gebaut, die Randzone reicht jetzt {placement.reach_km()} statt "
                          f"{placement.reach_km() - placement.belt_km} km um den Kern")
     return True

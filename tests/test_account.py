@@ -84,6 +84,25 @@ class AccountTest(unittest.TestCase):
         self.assertTrue((self.folder / "shortages.json").exists())
         self.assertEqual(account.status()["state"], "ok")
 
+    def test_player_name_instead_of_the_email_is_the_same_account(self):
+        (self.folder / "shortages.json").write_text("{}")
+        account.accepted(("alt@example.org", "altes"), 77)  # a normal start remembers the player
+        account.submit("Florian Alt", "altes")
+        self.play(lambda credentials: account.accepted(credentials, 77))
+        self.assertTrue((self.folder / "shortages.json").exists())
+        self.assertEqual((account.stored()[0], account.status()["account"]), ("Florian Alt", "F•••"))
+        account.submit("Jemand", "x")
+        self.play(lambda credentials: account.accepted(credentials, 78))
+        self.assertFalse((self.folder / "shortages.json").exists())
+
+    def test_a_player_who_already_has_a_bot_is_refused(self):
+        with mock.patch.object(account.accounts, "slots", return_value=[1, 2]), mock.patch.object(account, "stored", return_value=None), \
+                mock.patch.object(account, "_player", side_effect=lambda n: {2: 77}.get(n)):
+            account.accepted(("alt@example.org", "altes"), 77)  # the first account goes on, the second one gives way
+            account.submit("Florian Alt", "altes")
+            with self.assertRaisesRegex(LoginRejected, "Account 2"):
+                account.accepted(("Florian Alt", "altes"), 77)
+
     def test_stored_credentials_refused_is_left_to_the_supervisor(self):
         with self.assertRaises(LoginRejected):
             self.play(self.refuse)

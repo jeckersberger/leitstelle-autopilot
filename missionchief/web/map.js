@@ -93,11 +93,11 @@
     const missing = area.open?.length, all = area.built + (missing || 0), share = all ? Math.floor(area.built / all * 100) : 100;
     $id("mapText").textContent = missing == null ? "Der Bot lädt gerade die echten Wachen für dieses Gebiet …"
       : missing ? `In der Randzone ${missing === 1 ? "fehlt" : "fehlen"} noch ${count(missing, "Wache", "Wachen")}. Die baut der Bot zuerst.`
-      : area.can_grow ? "Die Randzone ist voll. Der Bot erweitert sie in der nächsten Ausbaurunde." : "Alles gebaut. Weiter außen baut der Bot nicht, die Anfahrten wären zu lang.";
+      : area.can_grow ? "Alle echten Wachen auf der Karte sind gebaut. Der Bot erweitert die Randzone in der nächsten Ausbaurunde." : "Alles gebaut. Weiter außen baut der Bot nicht, die Anfahrten wären zu lang.";
     $id("zoneFill").style.width = share + "%"; $id("zoneFill").parentElement.hidden = missing == null;
     $id("zoneCount").textContent = missing == null ? "" : `${area.built} von ${all} Feuer-, Rettungs- und Polizeiwachen gebaut (${share} %)`;
     if (area.grown) $id("zoneNew").textContent = `Neuer Streifen freigegeben am ${day(area.grown)} um ${clock(area.grown)} Uhr: Der Bot baut jetzt bis ${area.reach_km} statt ${area.reach_km - area.belt_km} km um den Kern.`;
-    $id("beltNote").textContent = (area.strips > 1 ? `Die Randzone reicht inzwischen ${area.reach_km} km weit. ` : "") + (area.can_grow ? `Ist sie voll, kommt von selbst ein Streifen von ${area.belt_km} km dazu.` : "");
+    $id("beltNote").textContent = (area.strips > 1 ? `Die Randzone reicht inzwischen ${area.reach_km} km weit. ` : "") + (area.can_grow ? `Sind alle echten Wachen darin gebaut, kommt von selbst ein Streifen von ${area.belt_km} km dazu.` : "");
   }
 
   async function load(km) {

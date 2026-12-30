@@ -51,6 +51,7 @@ GAME_CATALOG_FILE = RUNTIME_DIR / "game_catalog.json"  # known kinds of building
 OWN_USE_FILE = RUNTIME_DIR / "own_use.json"  # see own_use.py
 SOLVED_FILE = RUNTIME_DIR / "solved.json"  # signs that an error is gone, see error_status.py
 SHORTAGES_FILE = RUNTIME_DIR / "shortages.json"
+NO_TARGET_FILE = RUNTIME_DIR / "no_target.json"  # see first_needs.py
 ALLIANCE_NEEDS_FILE = RUNTIME_DIR / "alliance_needs.json"  # see alliance_needs.py
 TRAININGS_PENDING_FILE = RUNTIME_DIR / "trainings_pending.json"
 LOCK_FILE = lock_file(ACCOUNT)

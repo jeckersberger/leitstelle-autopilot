@@ -10,6 +10,7 @@ as parallel fetch() calls inside the logged-in page, without any page navigation
 import time
 
 from . import activity
+from .first_needs import remember_transports
 from .fleet import STATUS_SPRECHWUNSCH
 
 MAX_PER_CYCLE = 60   # transports per cycle (2 requests each, run in parallel)
@@ -43,7 +44,11 @@ function one(id) {
         .then(function (r) { return r.text(); })
         .then(function (html) {
             var t = target(html, id);
-            if (!t) { results[id] = 'no target'; return; }
+            if (!t) {  // the release button tells what the car is waiting for
+                results[id] = html.indexOf('/vehicles/' + id + '/patient/-1') >= 0 ? 'no hospital'
+                    : html.indexOf('/vehicles/' + id + '/gefangener/-1') >= 0 ? 'no cell' : 'no target';
+                return;
+            }
             return fetch(t[1], {credentials: 'same-origin'}).then(function (r) {
                 results[id] = r.ok ? t[0] : 'error';
             });
@@ -74,7 +79,7 @@ class Sprechwunsch:
     def sprechwunsch(self, vehicles=None):
         """
         :param vehicles: current /api/vehicles list if already loaded this cycle (saves a request)
-        :return: {'patient': n, 'prisoner': n, 'tow': n, 'no target': n, 'error': n}
+        :return: {'patient': n, 'prisoner': n, 'tow': n, 'no hospital': n, 'no cell': n, 'no target': n, 'error': n}
         """
         if vehicles is None:
             vehicles = self.api.vehicles()
@@ -97,5 +102,6 @@ class Sprechwunsch:
                 self.recent[int(vehicle_id)] = now + TOW_SECONDS - RECENT_SECONDS
             if kind in MESSAGES:
                 activity.log("sprechwunsch", MESSAGES[kind], vehicle=vehicle_id)
+        remember_transports(per_vehicle.values())
         print(f"   Sprechwünsche handled: {results}")
         return results

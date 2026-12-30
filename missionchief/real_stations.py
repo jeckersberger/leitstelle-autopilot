@@ -24,18 +24,18 @@ MAX_AGE = 60 * 86400      # seconds; then a tile is fetched again, new stations 
 TIMEOUT = 60              # seconds per request
 SAME_STATION_KM = 0.4     # the same kind this close is one station with several entries
 MAX_NAME = 60
-QUERY_VERSION = 2         # raised when QUERY finds more kinds: tiles fetched before are fetched again
+QUERY_VERSION = 3         # raised when more kinds are found: tiles fetched before are fetched again
 
 QUERY = """[out:json][timeout:50][bbox:{box}];
 (
  nwr["amenity"~"^(fire_station|police|rescue_station|hospital)$"];
  nwr["emergency"~"^(ambulance_station|water_rescue|mountain_rescue|disaster_response|air_rescue_service)$"];
  nwr["emergency_service"];
- nwr["name"~"Bergwacht|Wasserwacht|DLRG|Rettungswache|Technisches Hilfswerk|^THW|Bereitschaftspolizei|Rettungshund|Autobahnpolizei|Verkehrspolizei|Rotes Kreuz|^[BD]RK|Johanniter|Malteser|Arbeiter-Samariter"];
+ nwr["name"~"Bergwacht|Wasserwacht|DLRG|Rettungswache|Technisches Hilfswerk|^THW|Bereitschaftspolizei|Rettungshund|Autobahnpolizei|Verkehrspolizei|Rotes Kreuz|^[BD]RK|Johanniter|Malteser|Arbeiter-Samariter|Luftrettungsstation|Luftrettung Station"];
 );
 out center tags;"""
 
-_NO_STATION = re.compile(r"hütte|Kleider|Gebraucht|Alten|Senior|Pflege|heim\b|Museum|Jugend", re.I)
+_NO_STATION = re.compile(r"hütte|Kleider|Gebraucht|Alten|Senior|Pflege|heim\b|Museum|Jugend|Volksfest|Oktoberfest", re.I)
 _NO_PLACE_IN_NAME = re.compile(r"(FF|Feuerwehr)?[ -]*(Geräte?haus|Feuerwehrgerätehaus|Feuerwehrhaus|Feuerwache)?|Wasserwacht|THW"
                                r"|DLRG|Bergwacht|Malteser Hilfsdienst( e\. ?V\.)?|Rettungswache|Polizei\w*")
 # clinics without an emergency department
@@ -59,6 +59,8 @@ def building_type(tags):
         if "Bereitschaftspolizei" in name:
             return 11
         return 6 if re.search("inspektion|wache|station|revier|kommissariat", name, re.I) else None
+    if tags.get("emergency") == "air_rescue_service" or re.search("Luftrettungsstation|Luftrettung Station", name):
+        return 5
     for pattern, kind in (("Rettungshund", 21), ("Wasserwacht|DLRG", 15), ("Bergwacht", 25), ("THW|Technisches Hilfswerk", 9),
                           ("Bereitschaft|Hilfsdienst|Rotkreuz|Unfall-Hilfe", 12)):
         if re.search(pattern, name):

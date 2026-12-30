@@ -6,17 +6,18 @@ Builds what is missing around the main areas (placement.py):
 3. Special stations (mountain rescue, SEG, water rescue ...): a few per day, the kinds take turns.
 
 Sites are those of real stations in the player's region (real_stations.py) and carry their names; fire, rescue and
-police stations are all built, however close they are, special ones keep half their minimum distance. Only kinds
-without any real station in the area get a computed site.
+police stations are all built, however close they are, special ones keep half their minimum distance. Where the
+zone has none left for a kind, it goes next to a fitting real place (INSTEAD), e.g. special police to a police station.
 
 New stations bring new missions, so they come last (vehicles and extensions first) and are limited per
-day. They start hiring right after they are built. Payment is always credits, prices are read from the game right before buying.
+day. They start hiring right after they are built and are switched to ready once crew and vehicle are there: the game
+creates special stations as "Nicht Einsatzbereit". Payment is always credits, prices are read from the game right before buying.
 """
 import json
 import re
 import time
 
-from . import activity, build_zone, placement, real_stations
+from . import activity, build_zone, placement, real_stations, station_needs
 from .error_status import step
 from .paths import RUNTIME_DIR
 from .vehicle_buyer import buy_link, free_personnel
@@ -30,19 +31,21 @@ MAX_NAME = 34  # characters of a real station's name
 BUILD_MEMORY = 30 * DAY
 EXTENSION_SPARE_DAYS = 1  # after the building time, before the same extension may be bought elsewhere
 
-# building type, small variants that cover the same need, name, minimum distance (km), first vehicle
+# building type, small variants that cover the same need, name, first vehicle
 KINDS = [
-    (2, {2, 20}, "Rettungswache", 5.0, 28),   # RTW
-    (6, {6, 19}, "Polizeiwache", 7.0, 32),    # FuStW
-    (0, {0, 18}, "Feuerwache", 4.0, 30),      # HLF 20, chosen in the building form
+    (2, {2, 20}, "Rettungswache", 28),   # RTW
+    (6, {6, 19}, "Polizeiwache", 32),    # FuStW
+    (0, {0, 18}, "Feuerwache", 30),      # HLF 20, chosen in the building form
 ]
 
 # At most one of these per run (every 30 minutes). Left out: rescue at sea (needs the coast), kinds where one station covers the area.
 MAX_SPECIAL_PER_DAY = 4  # of MAX_STATIONS_PER_DAY
+SMALL, SPECIAL_SHARE = 50, 6  # below SMALL fire, police and rescue stations: one special station for six of them
 # Types the game had when this was written. A newer one is added to the special kinds by itself (new_kinds).
 KNOWN_TYPES = range(30)
 NEW_KIND_GAP = 15.0
-SPECIAL_KINDS = [
+INSTEAD_GAP = 5.0  # km between normal stations at places of another kind
+SPECIAL_KINDS = [  # building type, types that cover the same need, name, minimum distance (km), first vehicle
     (25, {25}, "Bergrettungswache", 12.0, 150),    # GW-Bergrettung
     (12, {12}, "SEG", 8.0, 58),                    # KTW Typ B
     (15, {15}, "Wasserrettung", 12.0, 64),         # GW-Wasserrettung
@@ -53,6 +56,14 @@ SPECIAL_KINDS = [
     (17, {17}, "Polizei-Sondereinheiten", 20.0, 81),  # MEK - ZF
     (5, {5}, "Rettungshubschrauber-Station", 25.0, 31),  # RTH
 ]
+
+# building type -> types whose real places it may use, best one first, where the zone has no free real station of the kind.
+# The real ones come first, but they must never stop the account from growing.
+INSTEAD = {0: (2, 6), 2: (12, 4, 0), 4: (2, 12, 0), 5: (4, 2, 0), 6: (0,), 9: (0,), 11: (6, 0), 12: (2, 4, 0), 15: (0,),
+           17: (11, 6, 0), 21: (12, 2, 0), 25: (0,), 29: (6, 0)}
+INSTEAD_NEW = (2, 0)  # kinds the game got later
+EMPTY_KM = 1.0  # places without an own building this close are taken first
+BESIDE_KM = 0.2  # next to that place, so that the stations do not lie on top of each other
 
 _ROW_RE = re.compile(r"<tr[^>]*>(?:(?!</tr>).)*</tr>", re.S)
 _EXT_LINK_RE = re.compile(r'<a class="([^"]*)"[^>]*href="(/buildings/\d+/extension/credits/\d+[^"]*)"[^>]*>\s*([\d.]+) Credits')
@@ -113,7 +124,7 @@ class StationBuilder:
             entries = json.loads(self.path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             entries = []
-        self.builds = [e for e in entries if time.time() - e["ts"] < BUILD_MEMORY]
+        self.builds = [e for e in entries if time.time() - e["ts"] < BUILD_MEMORY or "ready_id" in e or "shared_id" in e]
         self.real_stations = False  # loaded when a site is needed; None = not available in this run
 
     def _remember(self, **entry):
@@ -163,26 +174,36 @@ class StationBuilder:
 
     # ---------- stations ----------
 
-    def _site(self, buildings, building_type, same_kind, gap, real_gap):
-        """(lat, lng, distance_from_centre_km, real name or None), None if there is nothing to build."""
+    def _site(self, buildings, building_type, same_kind, gap, full_gap=INSTEAD_GAP):
+        """
+        (lat, lng, distance_from_centre_km, name) of a real station `gap` km from the own ones, None if there is none.
+        Next to the place of another kind (INSTEAD) the name is None and `full_gap` is kept.
+        """
         if self.real_stations is False:
             self.real_stations = real_stations.load(buildings)
         if self.real_stations is None:
             return None
         real = [s for s in self.real_stations if s["type"] == building_type]
-        known, site = placement.real_site(buildings, same_kind, real_gap, real)
-        if known:
+        site = placement.real_site(buildings, same_kind, gap, real)
+        if site:
             return site
-        site = placement.station_site(buildings, same_kind, gap)
-        return site and (*site, None)
+        if building_type in {k[0] for k in KINDS} and build_zone.can_grow():
+            return None  # the larger zone brings real ones
+        places = [[s for s in self.real_stations if s["type"] == other] for other in INSTEAD.get(building_type, INSTEAD_NEW)]
+        empty = [[s for s in kind if placement._nearest(s["lat"], s["lng"], buildings) >= EMPTY_KM] for kind in places]
+        for stations in empty + places:  # rather the next village than next door to an own station
+            site = placement.real_site(buildings, same_kind, full_gap, stations)
+            if site:
+                return (*placement.beside(site[0], site[1], BESIDE_KM, building_type), site[2], None)
+        return None
 
     def build_stations(self, buildings):
         """Fills the gaps in the zone, cheapest kind first; without any gap left the zone grows. Returns the number built."""
         today = self._built_today()
         form, built, known, full = None, 0, list(buildings), True
-        for building_type, same_kind, label, gap, first_vehicle in KINDS:
+        for building_type, same_kind, label, first_vehicle in KINDS:
             while True:
-                site = self._site(known, building_type, same_kind, gap, placement.SAME_PLACE_KM)
+                site = self._site(known, building_type, same_kind, placement.SAME_PLACE_KM)
                 if not site:
                     break
                 full = False
@@ -211,9 +232,17 @@ class StationBuilder:
         if self._built_today(special=True) >= MAX_SPECIAL_PER_DAY or self._built_today() >= MAX_STATIONS_PER_DAY:
             return False
         last = {e["building_type"]: e["ts"] for e in self.builds if e.get("special")}
+        stations = sum(map(station_needs.is_basic, buildings))
+        kinds = {k[0] for k in SPECIAL_KINDS}
+        if stations < SMALL and sum(b["building_type"] in kinds for b in buildings) * SPECIAL_SHARE >= stations:
+            return False  # a small account needs its basic stations first
         form = self.api.get_html("/buildings/new")
         for building_type, same_kind, label, gap, first_vehicle in sorted(SPECIAL_KINDS + new_kinds(form, self.types), key=lambda k: last.get(k[0], 0)):
-            site = self._site(buildings, building_type, same_kind, gap, gap / 2)
+            if stations < station_needs.SPECIAL_FROM.get(building_type, station_needs.LATE):
+                continue  # hardly any mission needs it yet
+            if self.manager.own_only and not station_needs.can_train(self.types[first_vehicle], buildings):
+                continue  # it would stand empty
+            site = self._site(buildings, building_type, same_kind, gap / 2, gap)
             if not site:
                 continue
             price = building_price(form, building_type)
@@ -299,10 +328,31 @@ class StationBuilder:
                 self.manager._act("hire", f"Personalwerbung (3 Tage) für neue Wache {b['caption']}: {people} von {target} Personen",
                                   f"/buildings/{b['id']}/hire_do/3", method="GET", building=b["id"], gap=target - people)
 
-    def run(self, no_slot, buildings, vehicles, special=None):
-        """All building steps of one run; an error in one step does not stop the others."""
-        for number, action in enumerate((lambda: self.extend_for(no_slot, buildings), lambda: self.equip(buildings, vehicles, special),
-                     lambda: self.build_special(buildings),
-                     lambda: self.build_stations(self.api.buildings()), self.hire_for_new)):
+    def switch_ready(self, buildings, vehicles):
+        """
+        Switches each station of the bot to ready once, as soon as it can send a vehicle. The link toggles, so stations that
+        are ready are only remembered: one the player switches off later stays off.
+        """
+        done = {e["ready_id"] for e in self.builds if "ready_id" in e}
+        crews = {}
+        for v in vehicles:
+            crew = self.types.get(v["vehicle_type"], {}).get("staff", {}).get("min") or 1
+            crews[v["building_id"]] = min(crew, crews.get(v["building_id"], crew))
+        for b in buildings:
+            if (b["id"] in done or not (b.get("caption") or "").endswith("(Bot)") or "enabled" not in b
+                    or b["id"] not in crews or b.get("personal_count", 0) < crews[b["id"]]):
+                continue
+            if b["enabled"] or self.manager._act("info", f"{b['caption']} ist jetzt einsatzbereit", f"/buildings/{b['id']}/active",
+                                                 method="GET", building=b["id"]):
+                self._remember(ready_id=b["id"])
+
+    def run(self, no_slot, buildings, vehicles, special=None, hold=False, build=None):
+        """All building steps of one run; an error in one step does not stop the others.
+        hold: nothing new; build: how to build normal stations; both see first_stations.py
+        """
+        for number, action in enumerate((lambda: hold or self.extend_for(no_slot, buildings), lambda: self.equip(buildings, vehicles, special),
+                     lambda: hold or self.build_special(buildings),
+                     lambda: hold or (build or self.build_stations)(self.api.buildings()), self.hire_for_new,
+                     lambda: self.switch_ready(buildings, vehicles))):
             with step(f"Wachenausbau {number}", "Wachenausbau"):
                 action()
