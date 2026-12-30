@@ -6,6 +6,7 @@ elsewhere or bring less: an HLF only goes instead of an LF if it is clearly clos
 the ids decides (own type first, substitutes only when there is no other).
 """
 HLF, SMALL_CREW, TANKER, HUGE_TANKER = 2, 3, 5, 15  # extra km
+HELICOPTER = 15  # only when the doctor on the road would take much longer
 
 FAMILIES = [
     {**dict.fromkeys((0, 1, 6, 7, 8, 9), 0), **dict.fromkeys((30, 90), HLF),  # LF, HLF (also counts as a rescue vehicle)
@@ -22,6 +23,13 @@ FAMILIES = [
     {91: 0, 153: 0}, {81: 0, 82: 0}, {79: 0, 80: 0},  # rescue dogs, MEK, SEK
     {32: 0, 95: 0, 98: 3},  # FuStW, motorcycle, Zivilstreifenwagen
     {52: 0, 32: 3},  # prisoners: GefKw, FuStW
+    {28: 0, 74: 5},  # RTW, NAW
+    {31: 0, 157: 5},  # RTH, the one with a winch
+    {29: 0, 74: 5, 31: HELICOPTER, 157: HELICOPTER, 149: HELICOPTER},  # doctors: NEF, NAW, RTH, mountain rescue
+    {157: 0, 156: 5},  # winch: RTH, police helicopter
+    {130: 0, 131: 0, 133: 0},  # care: GW-Bt, Bt-Kombi, Bt LKW
+    {70: 0, 66: 0, 71: 5},  # boats: MZB, trailer, container
+    {158: 0, 155: 5}, {110: 0, 111: 0},  # height rescue in the mountains, NEA50 of THW and fire service
 ]
 
 # need (its first type) -> types to buy, the best one first; the next ones where no station has the people for it

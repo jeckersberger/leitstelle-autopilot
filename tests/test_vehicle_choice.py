@@ -41,8 +41,9 @@ class ChoiceTest(unittest.TestCase):
     def test_tankers_stay_for_missions_that_need_water(self):
         self.assertEqual(self.sent("Löschfahrzeuge (LF)", 2, box("a", HLF, "5"), box("b", TLF, "4"), box("c", GTLF, "0"), box("d", LF, "8")), {"a", "d"})
 
-    def test_order_counts_for_substitutes(self):
-        self.assertEqual(self.sent("NEF", 1, box("a", NEF, "20"), box("b", RTH, "1")), {"a"})
+    def test_helicopter_only_when_the_nef_is_much_further_away(self):
+        self.assertEqual(self.sent("NEF", 1, box("a", NEF, "12"), box("b", RTH, "1")), {"a"})
+        self.assertEqual(self.sent("NEF", 1, box("a", NEF, "24"), box("b", RTH, "3")), {"b"})
         self.assertIsNone(vehicle_choice.extra_km([LF]))
 
     def test_unknown_distances_keep_the_old_order(self):
