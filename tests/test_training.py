@@ -284,7 +284,8 @@ class TrainingManagerTest(unittest.TestCase):
         m.run()
         self.assertEqual(m.budget, 300_000)  # a tenth of the income always stays
         self.assertFalse(m._can_spend(300_001))
-        self.assertTrue(m._act("station", "x", "/buildings", cost=200_000))
+        with unittest.mock.patch.object(m, "_stands", return_value=True):
+            self.assertTrue(m._act("station", "x", "/buildings", cost=200_000))
         self.assertFalse(m._can_spend(100_001))
         self.assertEqual([balance.left_to_spend(d) for d in (None, {"earned": 5, "spent": 9})], [0, 0])
         day = {"earned": 3_699_421, "spent": 1_000_000}

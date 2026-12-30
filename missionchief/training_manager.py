@@ -148,6 +148,9 @@ class TrainingManager:
             return True
         if method == "POST":
             ok, response = self.api.post(path, fields)
+            if ok and path == "/buildings" and not self._stands(dict(fields or []).get("building[name]"), cost):
+                activity.log("error", f"{message}: vom Spiel abgelehnt, nichts gebaut und nichts bezahlt", action=kind, **data)
+                return False
         else:
             response = self.api.request(path)
             ok = 200 <= response["status"] < 400
@@ -158,6 +161,10 @@ class TrainingManager:
         else:
             activity.log("error", f"{message} fehlgeschlagen (HTTP {response['status']})", action=kind, **data)
         return ok
+
+    def _stands(self, name, cost):
+        """The game answers a refused building with its form again (status 200): only a new building or a payment counts."""
+        return any(b.get("caption") == name for b in self.api.buildings()) or self.api.credits() <= self.credits - cost / 2
 
     # ---------- demand ----------
 

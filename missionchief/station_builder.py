@@ -38,6 +38,8 @@ KINDS = [
     (0, {0, 18}, "Feuerwache", 30),      # HLF 20, chosen in the building form
 ]
 
+START_VEHICLES = (30, 90, 0, 7, 1, 8, 6)  # HLF 20, HLF 10, LF 20, LF 20/16, LF 10, LF 10/6, LF 8/6: best one first
+
 # At most one of these per run (every 30 minutes). Left out: rescue at sea (needs the coast), kinds where one station covers the area.
 MAX_SPECIAL_PER_DAY = 4  # of MAX_STATIONS_PER_DAY
 SMALL, SPECIAL_SHARE = 50, 6  # below SMALL fire, police and rescue stations: one special station for six of them
@@ -79,6 +81,13 @@ def building_price(form, building_type):
             match = re.search(r'value="Bauen ([\d.]+) Credits"', tag)
             return int(match.group(1).replace(".", "")) if match else None
     return None
+
+
+def start_vehicle(form, wanted):
+    """First vehicle of a fire station: the wanted one if the game offers it (small accounts get no HLF), else the best offered."""
+    select = re.search(r'<select[^>]*name="building\[start_vehicle_feuerwache\]".*?</select>', form or "", re.S)
+    offered = [int(n) for n in re.findall(r'<option[^>]*value="(\d+)"', select.group(0))] if select else []
+    return next((v for v in (wanted, *START_VEHICLES) if v in offered), wanted)
 
 
 def new_kinds(form, vehicle_types):
@@ -269,6 +278,7 @@ class StationBuilder:
                   ("building[address]", ""), ("build_with_coins", ""), ("build_as_alliance", ""),
                   ("building[leitstelle_building_id]", str(control_room))]
         if building_type == 0:
+            first_vehicle = start_vehicle(self.api.get_html("/buildings/new"), first_vehicle)
             fields.append(("building[start_vehicle_feuerwache]", str(first_vehicle)))
         fields.append(("commit", "Bauen"))
         ok = self.manager._act("station", f"{'Neues Krankenhaus' if memory else 'Neue Wache'} gebaut: {name}, {dist:.1f} km vom Zentrum, nahe {near.get('caption', '?')}",

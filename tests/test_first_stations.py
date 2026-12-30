@@ -7,6 +7,7 @@ from unittest import mock
 
 from missionchief import activity, balance, first_stations, station_builder, training_manager, vehicle_buyer
 from missionchief.paths import VEHICLES_FILE
+from missionchief.training_manager import TrainingManager
 
 TYPES = {int(k): v for k, v in json.loads(VEHICLES_FILE.read_text(encoding="utf-8")).items()}
 LEVELS = [10_000, 50_000]  # the next ones are too expensive
@@ -75,6 +76,29 @@ class Game:
             house["level"] += 1
         self.log.append(path)
         return {"status": 200, "text": ""}
+
+
+class RefusedBuildingTest(unittest.TestCase):
+    OFFER = ('<select class="x" name="building[start_vehicle_feuerwache]" id="y"><option value=""></option>'
+             '<option value="0">LF 20</option><option value="1">LF 10</option>%s</select>')
+
+    def test_only_an_offered_first_vehicle_is_chosen(self):
+        self.assertEqual(station_builder.start_vehicle(self.OFFER % "", 30), 0)
+        self.assertEqual(station_builder.start_vehicle(self.OFFER % '<option value="30">HLF 20</option>', 30), 30)
+        self.assertEqual(station_builder.start_vehicle("", 30), 30)
+
+    def test_a_building_the_game_refuses_is_not_reported_as_built(self):
+        game = Game(120_000)
+        manager = mock.Mock(api=game, credits=120_000, budget=120_000, dry_run=False)
+        manager._stands = lambda *a: TrainingManager._stands(manager, *a)
+        fields = [("building[building_type]", "0"), ("building[name]", "FF Neu (Bot)"),
+                  ("building[latitude]", "49.4"), ("building[longitude]", "11.3")]
+        with mock.patch("missionchief.training_manager.activity.log") as log:
+            with mock.patch.object(game, "post", return_value=(True, {"status": 200})):  # the form comes back
+                self.assertFalse(TrainingManager._act(manager, "station", "FF Neu", "/buildings", fields=fields, cost=100_000))
+            self.assertEqual((log.call_args[0][0], manager.credits), ("error", 120_000))
+            self.assertTrue(TrainingManager._act(manager, "station", "FF Neu", "/buildings", fields=fields, cost=100_000))
+            self.assertEqual((log.call_args[0][0], manager.credits), ("station", 20_000))
 
 
 class FirstStationsTest(unittest.TestCase):
