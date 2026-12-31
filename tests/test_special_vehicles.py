@@ -4,7 +4,7 @@ from pathlib import Path
 from unittest import mock
 
 from missionchief import special_vehicles
-from missionchief.special_vehicles import SpecialVehicles, single_course
+from missionchief.special_vehicles import SpecialVehicles, course_seats, single_course
 from missionchief.staff import parse_staff, usable_people
 from missionchief.training_manager import load_vehicle_types
 from missionchief.vehicle_buyer import VehicleBuyer
@@ -33,11 +33,34 @@ class CourseTest(unittest.TestCase):
             self.assertIsNone(single_course(types[type_id]))
 
 
+    def test_winch_helicopter_needs_both_courses(self):
+        types = load_vehicle_types()
+        self.assertEqual(course_seats(157, types[157]), {"rescue_helicopter_lift": 1, "notarzt": 1})
+        self.assertEqual(next(iter(course_seats(156, types[156]))), "police_helicopter_lift")
+        self.assertEqual(course_seats(97, types[97]), {})  # mixed crew of another type
+
+
 class StaffTest(unittest.TestCase):
     def test_free_or_in_a_matching_vehicle(self):
         staff = parse_staff(row(COURSE) + row(COURSE, 7) + row(COURSE, 8) + row())
         self.assertEqual(len(staff), 4)
         self.assertEqual(len(usable_people(staff, COURSE, {7})), 2)
+
+
+class WinchTest(unittest.TestCase):
+    def test_bought_only_when_both_courses_are_there(self):
+        types, manager = {157: load_vehicle_types()[157]}, mock.Mock(dry_run=False)
+        manager._can_spend.return_value = manager._act.return_value = True
+        link = '<a href="/buildings/1/vehicle/1/157/credits?building=1" class="btn">x</a>'
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(special_vehicles.activity, "log"):
+            buyer = VehicleBuyer(manager, types, path=Path(folder) / "purchases.json")
+            buyer._crew_new_vehicles = mock.Mock()
+            special = SpecialVehicles(manager, types, path=Path(folder) / "plans.json", buyer=buyer)
+            stations = [{**station(1, 5, 10), "level": 1}]
+            special.plan_for_station(157, stations[0])
+            for people, bought in ((row("rescue_helicopter_lift") * 2, 0), (row("rescue_helicopter_lift") + row("notarzt"), 1)):
+                manager.api.get_html.side_effect = lambda path: people if path.endswith("/personals") else link
+                self.assertEqual(special.buy_ready(stations, []), bought)
 
 
 class SpecialVehicleTest(unittest.TestCase):
@@ -79,7 +102,7 @@ class SpecialVehicleTest(unittest.TestCase):
         self.staff = row(COURSE) * 3
         self.assertEqual(later.buy_ready(stations, []), 1)
         self.assertEqual(later.buy_ready(stations, []), 0)
-        later.buyer._crew_new_vehicles.assert_called_once_with([(1, HEIGHT)], {HEIGHT: COURSE})
+        later.buyer._crew_new_vehicles.assert_called_once_with([(1, HEIGHT)], {HEIGHT: {COURSE: 3}})
 
         again = self.special()
         again.plan(NEED, stations, [])  # still measured as short, but just bought

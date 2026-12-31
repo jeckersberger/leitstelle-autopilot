@@ -13,6 +13,7 @@ SUBSTITUTES = {
     "NEF": [29, 74, 31, 157, 149],  # NEF, NAW, RTH, RTH Winde, GW-Bergrettung (NEF)
     "RTW": [28, 74],                # RTW, NAW
     "RTH": [31, 157],               # RTH, RTH Winde (patients asking for "RTH")
+    "Polizeihubschrauber": [61, 156],  # without and with a winch
 }
 
 

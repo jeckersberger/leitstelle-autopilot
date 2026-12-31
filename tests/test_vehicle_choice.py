@@ -49,6 +49,10 @@ class ChoiceTest(unittest.TestCase):
     def test_unknown_distances_keep_the_old_order(self):
         self.assertEqual(self.sent("Löschfahrzeug", 1, box("b", HLF, None), box("a", LF, None)), {"a"})
 
+    def test_helicopters_are_bought_with_a_winch(self):
+        self.assertEqual(vehicle_choice.to_buy(VehicleManager().getID("RTH"))[0], 157)
+        self.assertEqual(vehicle_choice.to_buy(VehicleManager().getID("Polizeihubschrauber"))[0], 156)
+
     def test_best_type_to_buy_comes_first(self):
         first = {name: vehicle_choice.to_buy(VehicleManager().getID(name)) for name in
                  ("Schlauchwagen", "Löschfahrzeug", "Rüstwagen oder HLF", "TLF-W", "Gefangenentransport", "NEF", "RTW")}

@@ -26,6 +26,7 @@ FAMILIES = [
     {28: 0, 74: 5},  # RTW, NAW
     {31: 0, 157: 5},  # RTH, the one with a winch
     {29: 0, 74: 5, 31: HELICOPTER, 157: HELICOPTER, 149: HELICOPTER},  # doctors: NEF, NAW, RTH, mountain rescue
+    {61: 0, 156: 5},  # police helicopter, the one with a winch
     {157: 0, 156: 5},  # winch: RTH, police helicopter
     {130: 0, 131: 0, 133: 0},  # care: GW-Bt, Bt-Kombi, Bt LKW
     {70: 0, 66: 0, 71: 5},  # boats: MZB, trailer, container
@@ -38,6 +39,8 @@ TO_BUY = {
     30: (30, 4),    # HLF 20 does the work of an LF as well; RW: three people instead of nine
     14: (11, 13),   # GW-L2-Wasser, SW 1000: the price of an SW 2000, but three people instead of six
     52: (32, 52),   # FuStW: also takes prisoners, costs less than a GefKw and patrols otherwise
+    31: (157, 31),  # RTH: the one with a winch does everything the other one does
+    61: (156, 61),  # police helicopter: the same
     187: (188, 187),  # TLF 5000 W: more water for the same price and crew
 }
 

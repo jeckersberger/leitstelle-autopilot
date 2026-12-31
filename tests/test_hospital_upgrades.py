@@ -49,6 +49,7 @@ class HospitalTest(unittest.TestCase):
 
     def test_kinds_take_turns_until_the_daily_limit(self):
         hospitals = [hospital(i, 30, lat=49 + i / 100) for i in range(9)] + [hospital(9, 0, names=(), lat=49.05)]
+        hospitals += [hospital(i, 0, lat=49.05) for i in (10, 11)]  # enough free beds
         for _ in range(hospital_upgrades.MAX_PER_DAY + 2):
             self.run_once(hospitals)
         texts = [t for t, _ in self.built()]
@@ -60,6 +61,22 @@ class HospitalTest(unittest.TestCase):
         self.assertFalse(self.run_once([hospital(i, 30) for i in range(4)]))
         self.assertFalse(self.run_once([hospital(i, 30) for i in range(8)] + [hospital(9, 0, names=(*DEPARTMENTS, LARGE))]))
         self.manager._act.assert_not_called()
+
+    def test_more_steps_and_levels_at_once_while_beds_are_short(self):
+        levels = "".join(LEVEL.replace("level=5", f"level={n}").replace("19.000", f"{19 * (n + 1)}.000") for n in range(20))
+        self.manager.api.get_html.side_effect = lambda path: levels
+        for _ in range(hospital_upgrades.MAX_PER_DAY_CROWDED + 2):
+            self.run_once([hospital(1, 10, level=0)])
+        self.assertEqual(self.manager._act.call_count, hospital_upgrades.MAX_PER_DAY_CROWDED)
+        self.assertIn("auf Stufe 5 ausgebaut", self.built()[0][0])
+        self.manager._can_spend.side_effect = lambda price: price <= 40000  # only two levels can be paid
+        (Path(self.tmp.name) / "builds.json").unlink()
+        self.run_once([hospital(1, 10, level=0)])
+        self.assertEqual(self.manager._act.call_args.kwargs["cost"], 38000)
+        (Path(self.tmp.name) / "builds.json").unlink()
+        self.manager._can_spend.side_effect = None
+        self.run_once([hospital(1, 29, level=19)])
+        self.assertIn("auf Stufe 20 ausgebaut", self.built()[-1][0])
 
     def test_level_only_when_full(self):
         self.assertFalse(self.run_once([hospital(1, 14, level=5)]))
@@ -92,7 +109,7 @@ class HospitalTest(unittest.TestCase):
         self.manager._act.reset_mock()
         return HospitalUpgrades(builder).run(hospitals)
 
-    def test_new_hospital_at_a_real_site_once_a_week(self):
+    def test_new_hospital_at_a_real_site_once_a_day(self):
         self.assertTrue(self.new_hospital([hospital(1, 30), hospital(2, 30)]))
         self.assertIn("Neues Krankenhaus gebaut: Klinikum Echt", self.manager._act.call_args.args[1])
         self.assertEqual(self.manager._act.call_args.kwargs["cost"], 200000)
@@ -103,10 +120,12 @@ class HospitalTest(unittest.TestCase):
         self.manager._act.assert_not_called()
 
     def test_no_new_hospital_while_beds_are_free_or_can_be_added(self):
-        for hospitals in ([hospital(1, 30), hospital(2, 20)], [hospital(1, 30), hospital(2, 10, level=19)],
-                          [hospital(1, 30, building=(LARGE,))], []):
+        for hospitals in ([hospital(1, 30), hospital(2, 20)], [hospital(1, 30), hospital(2, 29, level=19)], []):
             self.assertFalse(self.new_hospital(hospitals))
             self.manager._act.assert_not_called()
+
+    def test_running_large_extension_does_not_hold_up_a_new_hospital(self):
+        self.assertTrue(self.new_hospital([hospital(1, 30, building=(LARGE,)), *(hospital(i, 30) for i in range(2, 6))]))
 
     def test_new_hospital_waits_for_the_real_sites(self):
         with mock.patch("missionchief.station_builder.real_stations.load", return_value=None):

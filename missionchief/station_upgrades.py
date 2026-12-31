@@ -10,6 +10,7 @@ Kinds take turns, so one long list (e.g. 20 SEG) does not hold up the others.
 """
 import re
 import time
+from collections import Counter
 
 from . import placement, station_needs
 from .error_status import step
@@ -20,10 +21,12 @@ MAX_EXTENSIONS_PER_DAY = 4
 MAX_LEVELS_PER_DAY = 3
 MAX_LEVEL_PRICE = 160_000  # the price per level climbs up to over a million
 MAX_PAGES = 4  # station pages opened per kind and run
+SAME_SPACE = {"Windenrettung"}  # extensions that bring no parking space: only for stations with a free one
 LEVEL_TYPES = {0, 2, 6, 15, 25, 29}  # station types whose parking spaces come from the level
 
 # building type, extension name, gap (km), first vehicle
 EXTENSIONS = [
+    (5, "Windenrettung", 0, 157),                # RTH Winde
     (12, "Führung", 0, 59),                      # ELW 1 (SEG)
     (6, "Motorradstaffel", 10, 95),              # Polizeimotorrad
     (0, "Tierrettung", 15, 185),                 # GW-Tierrettung
@@ -93,18 +96,22 @@ class StationUpgrades:
         core, area = placement.core_area(buildings), placement.main_area(buildings)
         if not core:
             return []
-        found = [b for b in buildings if b["building_type"] in kinds and b.get("enabled", True)
+        seen = {e["ready_id"] for e in self.builder.builds if "ready_id" in e}
+        new = lambda b: (b.get("caption") or "").endswith("(Bot)") and b["id"] not in seen  # still waits for its first vehicle
+        found = [b for b in buildings if b["building_type"] in kinds and (b.get("enabled", True) or new(b))
                  and area.contains(b["latitude"], b["longitude"])]
         return sorted(found, key=lambda b: placement._km(core[0], core[1], b["latitude"], b["longitude"]))
 
     # ---------- extensions ----------
 
-    def _hosts(self, buildings, free, kind, name, gap, vehicle):
+    def _hosts(self, buildings, vehicles, kind, name, gap, vehicle):
         """Stations that may get the extension: do not have it, enough free people, far enough from the next one."""
         owners = [b for b in buildings if any(e.get("caption") == name for e in _extensions(b))]
         crew = self.types[vehicle]["staff"].get("max") or 0
+        free, parked = free_personnel(buildings, vehicles, self.types), Counter(v["building_id"] for v in vehicles)
         return [b for b in self._stations(buildings, {kind})
                 if b not in owners and not _under_construction(b) and free[b["id"]] >= crew
+                and (name not in SAME_SPACE or parked[b["id"]] <= (b.get("level") or 0))
                 and (not gap or placement._nearest(b["latitude"], b["longitude"], owners) >= gap)]
 
     def extend(self, buildings, vehicles):
@@ -112,14 +119,13 @@ class StationUpgrades:
         if self._today("upgrade") >= MAX_EXTENSIONS_PER_DAY:
             return False
         last = {(e["kind"], e["upgrade"]): e["ts"] for e in self.builder.builds if "upgrade" in e}
-        free = free_personnel(buildings, vehicles, self.types)
         stations = sum(map(station_needs.is_basic, buildings))
         for kind, name, gap, vehicle in sorted(EXTENSIONS, key=lambda x: last.get((x[0], x[1]), 0)):
             if stations < station_needs.EXTENSION_FROM.get(name, station_needs.LATE):
                 continue  # hardly any mission needs it yet
             if self.manager.own_only and not station_needs.can_train(self.types[vehicle], buildings):
                 continue  # it would stand empty
-            for host in self._hosts(buildings, free, kind, name, gap, vehicle)[:MAX_PAGES]:
+            for host in self._hosts(buildings, vehicles, kind, name, gap, vehicle)[:MAX_PAGES]:
                 offer = extension_offer(self.api.get_html(f"/buildings/{host['id']}"), name)
                 if not offer or not self.manager._can_spend(offer["price"]):
                     continue

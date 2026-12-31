@@ -224,7 +224,7 @@ class VehicleBuyer:
         return len(bought)
 
     def _crew_new_vehicles(self, bought, courses=None):
-        """Checks (and if needed fills) the crew of the vehicles just bought; courses: {type: course}."""
+        """Checks (and if needed fills) the crew of the vehicles just bought; courses: {type: {course: people}}."""
         time.sleep(CREW_CHECK_DELAY)  # the game assigns the crew a moment after the purchase
         wanted = {}
         for building, type_id in bought:
@@ -237,10 +237,11 @@ class VehicleBuyer:
                 if not self.types.get(v["vehicle_type"], {}).get("staff", {}).get("max"):
                     continue  # trailers have no seats
                 seats = self._crew(v["vehicle_type"])
-                course = (courses or {}).get(v["vehicle_type"])
-                trained = trained_seats(self.types[v["vehicle_type"]]) if course else 0
-                on_board = self.assign_crew(v["id"], trained or seats, course)
-                if trained and trained < seats:  # the others need no course
+                trained = on_board = 0
+                for course, people in ((courses or {}).get(v["vehicle_type"]) or {}).items():
+                    trained = min(seats, trained + people)
+                    on_board = self.assign_crew(v["id"], trained, course)
+                if trained < seats:  # the others need no course
                     on_board = self.assign_crew(v["id"], seats)
                 kind = "purchase" if on_board >= seats else "error"
                 activity.log(kind, f"Besatzung {v.get('caption') or v['id']}: {on_board}/{seats}", vehicle=v["id"])

@@ -37,6 +37,19 @@ def single_course(vehicle_type):
     return courses.pop() if len(courses) == 1 and staff.get("max") and (vehicle_type.get("credits") or 0) > 0 else None
 
 
+WINCH = {157, 156}  # helicopters whose crew needs two courses, one of them for the winch
+
+
+def course_seats(type_id, vehicle_type):
+    """{course: people on board who need it}, the rarest one first; empty if the bot cannot plan the type."""
+    if type_id in WINCH:
+        courses = {c: spec.get("min") or 1 for by_course in ((vehicle_type.get("staff") or {}).get("training") or {}).values()
+                   for c, spec in by_course.items()}
+        return dict(sorted(courses.items(), key=lambda c: "lift" not in c[0]))
+    course = single_course(vehicle_type)
+    return {course: trained_seats(vehicle_type)} if course else {}
+
+
 class SpecialVehicles:
     """Keeps the purchase plans and buys a planned vehicle once its crew is trained."""
     def __init__(self, manager, vehicle_types, path=None, buyer=None):
@@ -45,7 +58,8 @@ class SpecialVehicles:
         self.api = manager.api
         self.types = vehicle_types
         self.path = path or PLANS_FILE
-        self.courses = {i: c for i, c in ((i, single_course(t)) for i, t in vehicle_types.items()) if c}
+        self.seats = {i: s for i, s in ((i, course_seats(i, t)) for i, t in vehicle_types.items()) if s}
+        self.courses = {i: next(iter(s)) for i, s in self.seats.items()}
         self.buyer = buyer or VehicleBuyer(manager, vehicle_types)
         self.no_slot = []  # types that are short but found no station
         self.plans = self._load()  # [{"type", "building", "ts"}]
@@ -122,9 +136,9 @@ class SpecialVehicles:
 
     def _spare_trained(self, building_id, course, vehicles):
         """Trained people left when the vehicles the station already has are crewed; they look free while parked."""
-        own = [v for v in vehicles if v["building_id"] == building_id and self.courses.get(v["vehicle_type"]) == course]
+        own = [v for v in vehicles if v["building_id"] == building_id and course in self.seats.get(v["vehicle_type"], ())]
         people = usable_people(load_staff(self.api, building_id), course, {v.get("id") for v in own})
-        return len(people) - sum(self._trained(v["vehicle_type"]) for v in own)
+        return len(people) - sum(self.seats[v["vehicle_type"]][course] for v in own)
 
     def crew_parked(self, vehicles):
         """
@@ -164,12 +178,15 @@ class SpecialVehicles:
         bought = []
         for plan in list(self.plans):
             type_id, sid = plan["type"], plan["building"]
-            crew, course, price = self._trained(type_id), self.courses.get(type_id), self.types[type_id]["credits"]
-            trained = self._spare_trained(sid, course, vehicles)
+            crew, seats, price = self._trained(type_id), self.seats.get(type_id, {}), self.types[type_id]["credits"]
             if idle.get(type_id, 0) >= ENOUGH_IDLE and not plan.get("station") and type_id not in needed:  # no longer short; the plan expires by itself
                 continue
-            if not course or trained < crew or free.get(sid, -1) < 0 or not self.manager._can_spend(price):
+            if not seats or free.get(sid, -1) < 0 or not self.manager._can_spend(price):
                 continue
+            spare = {course: self._spare_trained(sid, course, vehicles) for course in seats}
+            if any(spare[course] < needed_people for course, needed_people in seats.items()):
+                continue
+            trained = min(spare.values())
             link = self._slot_link(sid, type_id)
             message = f"{self.types[type_id]['caption']} gekauft für {names[sid]} ({trained} Ausgebildete frei, gebraucht {crew})"
             if link and self.manager._act("purchase", message, link, method="GET", cost=price,
@@ -181,5 +198,5 @@ class SpecialVehicles:
                     self._save()  # at once: a crash must not lead to a second purchase
                     self.buyer._save()
         if bought and not self.manager.dry_run:
-            self.buyer._crew_new_vehicles(bought, self.courses)
+            self.buyer._crew_new_vehicles(bought, self.seats)
         return len(bought)

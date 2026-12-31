@@ -74,6 +74,18 @@ class UpgradeTest(unittest.TestCase):
         self.upgrades().extend([has, station(3, 0, 50, lat=49.02), building, station(4, 12, 1)], [])
         self.manager._act.assert_not_called()
 
+    def test_winch_only_with_a_free_parking_space_also_for_a_new_station(self):
+        types = {**TYPES, 157: {"caption": "RTH Winde", "credits": 400000, "staff": {"max": 2}}}
+        self.manager.api.get_html.side_effect = lambda path: extension_row("Windenrettung", "RTH Winde", 0)
+        full = {**station(1, 5, 4), "level": 0}
+        new = {**station(2, 5, 4), "level": 0, "enabled": False, "caption": "Hubschrauber 2 (Bot)"}
+        off = {**new, "id": 3, "caption": "Vom Spieler abgeschaltet"}
+        with mock.patch.object(station_upgrades, "EXTENSIONS", [(5, "Windenrettung", 0, 157)]):
+            upgrades = StationUpgrades(StationBuilder(self.manager, types, path=Path(self.tmp.name) / "builds.json"))
+            self.assertFalse(upgrades.extend([full, off], [car(1, type_id=31)]))
+            self.assertTrue(upgrades.extend([full, off, new], [car(1, type_id=31)]))
+        self.assertEqual(self.manager._act.call_args.kwargs["building"], 2)
+
     def test_first_vehicle_when_finished_and_only_once(self):
         self.upgrades().extend([station(20, 0, 50)], [])
         self.manager._act.reset_mock()

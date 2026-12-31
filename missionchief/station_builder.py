@@ -38,6 +38,7 @@ KINDS = [
     (0, {0, 18}, "Feuerwache", 30),      # HLF 20, chosen in the building form
 ]
 
+AFTER_EXTENSION = {157}  # first vehicles the station can only buy after an extension (station_upgrades.py plans them)
 START_VEHICLES = (30, 90, 0, 7, 1, 8, 6)  # HLF 20, HLF 10, LF 20, LF 20/16, LF 10, LF 10/6, LF 8/6: best one first
 
 # At most one of these per run (every 30 minutes). Left out: rescue at sea (needs the coast), kinds where one station covers the area.
@@ -56,7 +57,7 @@ SPECIAL_KINDS = [  # building type, types that cover the same need, name, minimu
     (29, {29}, "Autobahnpolizei", 20.0, 184),      # FuStW (AP)
     (11, {11}, "Bereitschaftspolizei", 15.0, 50),  # GruKw
     (17, {17}, "Polizei-Sondereinheiten", 20.0, 81),  # MEK - ZF
-    (5, {5}, "Rettungshubschrauber-Station", 25.0, 31),  # RTH
+    (5, {5}, "Rettungshubschrauber-Station", 25.0, 157),  # RTH Winde, after the extension for it
 ]
 
 # building type -> types whose real places it may use, best one first, where the zone has no free real station of the kind.
@@ -306,6 +307,8 @@ class StationBuilder:
                 continue
             type_id = entry["first_vehicle"]
             vehicle = self.types[type_id]
+            if type_id in AFTER_EXTENSION:
+                continue
             if special and type_id in special.courses:
                 if not self.manager.dry_run:
                     special.plan_for_station(type_id, b)
