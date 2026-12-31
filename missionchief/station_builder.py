@@ -17,7 +17,7 @@ import json
 import re
 import time
 
-from . import activity, build_zone, placement, real_stations, station_needs
+from . import build_zone, placement, real_stations, station_needs
 from .error_status import step
 from .paths import RUNTIME_DIR
 from .vehicle_buyer import buy_link, free_personnel

@@ -1,6 +1,7 @@
 """
 How far vehicles go for missions of the alliance. A vehicle that drives half an hour for a small share of the pay is
-missing at home, above all in a small account with one or two fire engines. Own missions have no limit: nobody else comes.
+missing at home, above all in a small account with one or two fire engines. Mountain rescue and helicopters may go
+twice as far (utils.FAR_FACTOR): there are few of them. Own missions have no limit: nobody else comes.
 """
 import time
 

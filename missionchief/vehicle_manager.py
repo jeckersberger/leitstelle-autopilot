@@ -161,54 +161,6 @@ class VehicleManager:
         elif vehiclename.find('FwK') > -1 or vehiclename.find('Feuerwehrkran') > -1 or vehiclename.find('Feuerwehrkräne') > -1:
             return [57]
 
-    def tryName(self, vehiclename):
-        """Exact names only (older table)."""
-        #Feuerwehr
-        if vehiclename == 'Löschfahrzeug':
-            return [0,1,6,7,8,9,30,37,88,89,90, 17,18,19,20,21,22,23,24,25,26,87,121]
-        elif vehiclename == 'Löschfahrzeuge':
-            return [0,1,6,7,8,9,30,37,88,89,90, 17,18,19,20,21,22,23,24,25,26,87,121]
-        elif vehiclename == 'Löschfahrzeug (LF)':
-            return [0,1,6,7,8,9,30,37,88,89,90, 17,18,19,20,21,22,23,24,25,26,87,121]
-        elif vehiclename == 'Löschfahrzeuge (LF)':
-            return [0,1,6,7,8,9,30,37,88,89,90, 17,18,19,20,21,22,23,24,25,26,87,121]
-        elif vehiclename == 'Drehleiter (DLK 23)':
-            return [2]
-        elif vehiclename == 'Drehleitern (DLK 23)':
-            return [2]
-        elif vehiclename == 'Rüstwagen':
-            return [30, 4]
-        elif vehiclename == 'Rüstwagen oder HLF':
-            return [30, 4]
-        elif vehiclename == 'GW-Atemschutz':
-            return [5]
-        elif vehiclename == 'Schlauchwagen (GW-L2 Wasser oder SW)':
-            return [14,13,11,15,16,143]
-        elif vehiclename == "Flugfeldlöschfahrzeug":
-            return [75]
-        elif vehiclename == "Flugfeldlöschfahrzeuge":
-            return [75]
-        elif vehiclename == 'Feuerwehrkräne (FwK)':
-            return [57]
-        elif vehiclename == 'Feuerwehrkräne':
-            return [57]
-        elif vehiclename == 'Feuerwehrkran':
-            return [57]
-        elif vehiclename == 'FwK':
-            return [57]
-        elif vehiclename == 'ELW 2':
-            return [34]
-
-        # Polizei
-        elif vehiclename == 'Funkstreifenwagen':
-            return [32]
-        elif vehiclename == 'Funkstreifenwagen oder Polizeimotorrad':
-            return [32, 95, 103]
-        elif vehiclename == 'Funkstreifenwagen oder Polizeimotorräder':
-            return [32, 95, 103]
-        elif vehiclename == 'Funkstreifenwagen oder Zivilstreifenwagen oder Polizeimotorrad':
-            return [32, 95, 98, 103]
-
 def addToDic(dic, key):
     dic[key] = dic.get(key, 0) + 1
     return dic

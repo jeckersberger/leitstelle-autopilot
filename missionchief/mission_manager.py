@@ -244,9 +244,9 @@ class MissionManager:
         """Only own missions count here, those of the alliance are measured by alliance_needs.py."""
         self.shortages.report(mission.id, {} if mission.alliance else mission.unmet)
 
-    def process_missions(self, batch):
-        """Opens up to `batch` missions that need something, red ones first."""
-        free = self._free_vehicles()
+    def process_missions(self, batch, vehicles=None):
+        """Opens up to `batch` missions that need something, red ones first. vehicles: /api/vehicles if already loaded."""
+        free = self._free_vehicles(vehicles)
         lf_wanted = any(set(ids) & set(JOIN_WITH) for m in self.own_missions() for ids, _ in m.unmet.values())
         for mission in self.missions.values():
             mission.may_join = not lf_wanted
@@ -294,13 +294,13 @@ class MissionManager:
         self._sample_shortages()
         return results
 
-    def _free_vehicles(self):
+    def _free_vehicles(self, vehicles=None):
         """{vehicle type: number free now}, None if unknown. Also recalls stranded scarce vehicles."""
         self.spare = Spare()  # nothing for the alliance while the vehicle status is unknown
         if not self.api:
             return None
         try:
-            vehicles = self.api.vehicles()
+            vehicles = self.api.vehicles() if vehicles is None else vehicles
             self.fleet = Counter(v["vehicle_type"] for v in vehicles)
             set_crew(vehicles)  # crew limits per vehicle, for 'Fehlendes Personal'
             no_crew.update(vehicles)

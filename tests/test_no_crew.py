@@ -44,7 +44,6 @@ class NoCrewTest(unittest.TestCase):
         self.assertFalse(no_crew.is_blocked(1, 3300))
 
     @mock.patch.object(utils.time, "sleep", lambda *_: None)
-    @mock.patch.object(utils.EC, "element_to_be_clickable", lambda el: (lambda driver: el))
     @mock.patch.dict(utils._claims, clear=True)
     def test_dispatch_takes_another_vehicle(self, log):
         no_crew._blocked["1"] = no_crew.time.time() + 60

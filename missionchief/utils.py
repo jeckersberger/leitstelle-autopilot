@@ -2,10 +2,10 @@
 import re
 import threading
 import time
+from typing import NamedTuple
 
 from selenium.common import NoSuchElementException, TimeoutException, StaleElementReferenceException
 from selenium.webdriver.common.by import By
-from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
 from . import no_crew, vehicle_choice
@@ -98,17 +98,107 @@ def parse_vehicle_list(text):
     return result
 
 
-def _find_checkboxes(browser, type_ids):
-    """The listed vehicles of these types, in the order of type_ids (preferred type first)."""
-    boxes = []
-    for vid in type_ids:
-        boxes.extend(browser.find_elements(
-            By.CSS_SELECTOR, f"input[type='checkbox'][vehicle_type_id='{vid}']"))
-    return boxes
-
-
 LOAD_MORE_SELECTOR = "a.missing_vehicles_load"  # 'Fahrzeuganzeige begrenzt! Mehr Fahrzeuge laden!'
+MAX_TICK_ROUNDS = 3  # a vehicle another tick has locked is replaced by the next one
 MAX_LOAD_MORE = 4  # the button comes back until every page is loaded (2 pages with 1700 vehicles)
+
+
+# mountain rescue and helicopters: few stations have them, and helicopters are fast
+FAR_TYPES = {149, 150, 151, 152, 153, 154, 155, 158, 31, 157, 61, 156, 96}
+FAR_FACTOR = 2  # they may come from this many times as far
+
+# One call for the whole list: asking for every box on its own took seconds with hundreds of vehicles.
+READ_BOXES_JS = """return Array.from(document.querySelectorAll("input[type='checkbox'][vehicle_type_id]")).map(function (b) {
+    return [b.value, b.getAttribute('vehicle_type_id'), b.getAttribute('data-distance'),
+            !b.disabled && !b.checked && b.offsetParent !== null];
+});"""
+# Ticks the vehicles one after the other and returns those that worked: a tick may lock others (a trailer takes its
+# towing vehicle along).
+TICK_JS = """var boxes = {}, ticked = [];
+document.querySelectorAll("input[type='checkbox'][vehicle_type_id]").forEach(function (b) { boxes[b.value] = b; });
+arguments[0].forEach(function (id) {
+    var b = boxes[id];
+    if (b && !b.disabled && !b.checked) { b.click(); if (b.checked) { ticked.push(id); } }
+});
+return ticked;"""
+
+
+class Box(NamedTuple):
+    """One vehicle in the list of a mission page."""
+    id: str
+    type_id: int
+    km: float
+    usable: bool
+
+
+def _kilometres(text):
+    try:
+        return float((text or "").replace(",", ".") or "inf")
+    except ValueError:
+        return float("inf")
+
+
+def _read_boxes(browser):
+    return [Box(str(value), int(type_id), _kilometres(km), usable)
+            for value, type_id, km, usable in browser.execute_script(READ_BOXES_JS) or []]
+
+
+def _too_far(box, max_km):
+    return max_km is not None and max_km * (FAR_FACTOR if box.type_id in FAR_TYPES else 1) < box.km < float("inf")
+
+
+def _weight(box, weight):
+    """What one vehicle contributes: 1, or its capacity (litres, people) for capacity needs."""
+    return weight(box.type_id, box.id) if weight else 1
+
+
+def _ranked(boxes, ids, weight):
+    """The boxes that fit a need, best one first."""
+    order = {type_id: n for n, type_id in reversed(list(enumerate(ids)))}
+    fitting = [b for b in boxes if b.type_id in order]
+    if weight:  # capacity: nearest first, vehicles that contribute nothing are useless
+        return sorted((b for b in fitting if _weight(b, weight) > 0), key=lambda b: b.km)
+    fitting.sort(key=lambda b: order[b.type_id])
+    extra = vehicle_choice.extra_km(ids)  # interchangeable types go by distance and suitability
+    return sorted(fitting, key=lambda b: b.km + extra.get(b.type_id, 0)) if extra else fitting
+
+
+def _count(sent, wanted, label, box):
+    """Adds a vehicle to its need; a fire engine also brings its water and crew for the other needs."""
+    sent[label] += _weight(box, wanted[label][2])
+    for other, (ids, _, weight) in wanted.items():
+        if other != label and weight and box.type_id in ids:
+            sent[other] += _weight(box, weight)
+
+
+def _choose(boxes, wanted, sent, max_km=None, claim=True):
+    """
+    [(label, box)] that cover what `sent` leaves open of `wanted`. With `claim` they are reserved, so no other browser
+    takes them.
+    """
+    sent, chosen, used = dict(sent), [], set()
+    for label, (ids, amount, weight) in wanted.items():
+        for box in _ranked(boxes, ids, weight):
+            if sent[label] >= amount:
+                break
+            if not box.usable or box.id in used or _too_far(box, max_km) or no_crew.is_blocked(box.id):
+                continue
+            if not claim_vehicle(box.id) if claim else is_claimed(box.id):
+                continue
+            used.add(box.id)
+            chosen.append((label, box))
+            _count(sent, wanted, label, box)
+    return chosen
+
+
+def _all_listed(boxes, wanted, max_km):
+    """True if loading more vehicles would not help: every need is covered or its next vehicles are too far away."""
+    for label, need in wanted.items():
+        ids, amount, weight = need
+        found = _choose(boxes, {label: need}, {label: 0}, max_km, claim=False)
+        if sum(_weight(box, weight) for _, box in found) < amount and not any(b.type_id in ids and _too_far(b, max_km) for b in boxes):
+            return False
+    return True
 
 
 def _load_missing_vehicles(browser):
@@ -125,98 +215,16 @@ def _load_missing_vehicles(browser):
     return True
 
 
-def _box_weight(box, weight):
-    """What one ticked vehicle contributes: 1, or its capacity (litres, people) for capacity needs."""
-    if weight is None:
-        return 1
-    try:
-        type_id = int(box.get_attribute("vehicle_type_id"))
-    except (TypeError, ValueError):
-        return 0
-    return weight(type_id, box.get_attribute("value"))
-
-
-def _kilometres(text):
-    try:
-        return float((text or "").replace(",", ".") or "inf")
-    except ValueError:
-        return float("inf")
-
-
-def _distance(box):
-    return _kilometres(box.get_attribute("data-distance"))
-
-
-def _candidates(browser, ids, weight):
-    boxes = _find_checkboxes(browser, ids)
-    # capacity needs: nearest first, vehicles that contribute nothing are useless
-    return sorted((b for b in boxes if _box_weight(b, weight) > 0), key=_distance) if weight else boxes
-
-
-def _best_first(browser, boxes, ids):
-    """Interchangeable types by distance and suitability (vehicle_choice.py), otherwise in the order of `ids`."""
-    extra = vehicle_choice.extra_km(ids)
-    if not extra or len(boxes) < 2:
-        return boxes
-    # one request for all of them, a mission page lists hundreds
-    found = browser.execute_script("return arguments[0].map(b => [b.getAttribute('vehicle_type_id'), b.getAttribute('data-distance')]);", boxes)
-    if not isinstance(found, list) or len(found) != len(boxes):
-        return boxes
-    km = [_kilometres(distance) + extra.get(int(type_id), 0) for type_id, distance in found]
-    return [box for _, _, box in sorted(zip(km, range(len(boxes)), boxes), key=lambda entry: entry[:2])]
-
-
-LEAVE_OUT_JS = """var far = 0;
-document.querySelectorAll('input.vehicle_checkbox').forEach(function (b) {
-    if (parseFloat((b.getAttribute('data-distance') || '').replace(',', '.')) > arguments_max) { b.disabled = true; far++; }
-});
-return far;"""
-
-
-def _leave_out_far(browser, max_km):
-    """Makes vehicles further away than max_km unavailable; True if there are any (the list is sorted by distance)."""
-    return max_km is not None and bool(browser.execute_script("var arguments_max = arguments[0]; " + LEAVE_OUT_JS, max_km))
-
-
-def _enough_listed(browser, wanted):
-    """
-    True if every requested label can be covered by the vehicles already listed. Disabled ones (e.g. a
-    trailer without a free towing vehicle) and those just taken by another browser do not count.
-    """
-    for ids, amount, weight in wanted.values():
-        found = 0
-        for box in _candidates(browser, ids, weight):
-            if found >= amount:
-                break
-            if (not box.is_selected() and box.is_enabled() and not is_claimed(box.get_attribute("value"))
-                    and not no_crew.is_blocked(box.get_attribute("value"))):
-                found += _box_weight(box, weight)
-        if found < amount:
-            return False
-    return True
-
-
-def _show_all_groups(browser, type_ids=()):
+def _show_all_groups(browser):
     """Clicks the 'Alles' vehicle group tab so every vehicle checkbox is visible."""
     try:
         button = browser.find_element(
             By.XPATH, "//a[contains(@class, 'vehicle_group') and normalize-space(text())='Alles']")
         browser.execute_script("arguments[0].click();", button)
-        wait_until(lambda: _find_checkboxes(browser, type_ids), timeout=1)
+        wait_until(lambda: _read_boxes(browser), timeout=1)
         return True
     except NoSuchElementException:
         return False
-
-
-def _credit_other_capacities(box, label, wanted, sent):
-    """A fire engine ticked for one need also brings its water and crew: count them for the other needs."""
-    try:
-        type_id = int(box.get_attribute("vehicle_type_id"))
-    except (TypeError, ValueError):
-        return
-    for other, (ids, _, weight) in wanted.items():
-        if other != label and weight is not None and type_id in ids:
-            sent[other] += _box_weight(box, weight)
 
 
 def dispatch(browser, wanted, max_km=None):
@@ -226,7 +234,7 @@ def dispatch(browser, wanted, max_km=None):
 
     :param wanted: dict  label -> (list of vehicle_type_ids, amount) or, for capacity needs,
                    (type_ids, amount, weight) with weight(type_id, vehicle_id) = contribution
-    :param max_km: vehicles further away stay at home, None = no limit
+    :param max_km: vehicles further away stay at home (FAR_TYPES: FAR_FACTOR times as far), None = no limit
     :return: dict label -> number of vehicles selected (capacity needs: amount covered)
     """
     sent = {label: 0 for label in wanted}
@@ -235,46 +243,32 @@ def dispatch(browser, wanted, max_km=None):
     if not wanted:
         return sent
 
-    all_ids = [vid for ids, _, _ in wanted.values() for vid in ids]
-    if not _find_checkboxes(browser, all_ids):
-        _show_all_groups(browser, all_ids)
+    boxes = _read_boxes(browser)
+    if not {b.type_id for b in boxes} & {i for ids, _, _ in wanted.values() for i in ids} and _show_all_groups(browser):
+        boxes = _read_boxes(browser)
     for _ in range(MAX_LOAD_MORE):  # only load the long list when it is needed
-        far = _leave_out_far(browser, max_km)
-        if far or _enough_listed(browser, wanted) or not _load_missing_vehicles(browser):
+        if _all_listed(boxes, wanted, max_km) or not _load_missing_vehicles(browser):
             break
-    else:
-        _leave_out_far(browser, max_km)
+        boxes = _read_boxes(browser)
 
-    used = set()  # vehicle ids already ticked, so overlapping type groups don't double-count
-    wait = WebDriverWait(browser, 5)
-    for label, (ids, amount, weight) in wanted.items():
-        if sent[label] >= amount:
-            continue
-        boxes = _candidates(browser, ids, weight)
-        for box in boxes if weight else _best_first(browser, boxes, ids):
-            if sent[label] >= amount:
-                break
-            try:
-                key = box.get_attribute("value") or box.get_attribute("id")
-                if key in used or no_crew.is_blocked(key) or box.is_selected() or not box.is_enabled():
-                    continue
-                wait.until(EC.element_to_be_clickable(box))
-            except (TimeoutException, StaleElementReferenceException):
-                continue
-            if not claim_vehicle(key):  # another browser just took it
-                continue
-            try:
-                browser.execute_script("arguments[0].click();", box)
-            except StaleElementReferenceException:
-                release_vehicles([key])
-                continue
-            used.add(key)
-            sent[label] += _box_weight(box, weight)
-            _credit_other_capacities(box, label, wanted, sent)
+    used = set()  # ids of the ticked vehicles
+    for _ in range(MAX_TICK_ROUNDS):
+        chosen = _choose(boxes, wanted, sent, max_km)
+        ticked = set(browser.execute_script(TICK_JS, [box.id for _, box in chosen]) or ()) if chosen else set()
+        for label, box in chosen:
+            if box.id in ticked:
+                _count(sent, wanted, label, box)
+        used |= ticked
+        failed = [box.id for _, box in chosen if box.id not in ticked]
+        release_vehicles(failed)
+        if not failed:
+            break
+        boxes = _read_boxes(browser)
+    for label, (ids, amount, _) in wanted.items():
         if sent[label] < amount:
             print(f"   only {sent[label]}/{amount} available for {label} (types {ids})")
 
-    if sum(sent.values()) > 0:
+    if used:
         try:
             alarm = browser.find_element(By.ID, "mission_alarm_btn")
             browser.execute_script("arguments[0].click();", alarm)
@@ -285,10 +279,3 @@ def dispatch(browser, wanted, max_km=None):
             release_vehicles(used)
             return {label: 0 for label in sent}
     return sent
-
-
-def send_single_vehicle(browser, mission_id, vehicle_id, amount):
-    """Opens the mission page and alerts `amount` vehicles of the given types."""
-    browser.get(f"{BASE_URL}/missions/{mission_id}")
-    wait_for_page(browser)
-    return dispatch(browser, {"vehicle": (vehicle_id, amount)})["vehicle"]

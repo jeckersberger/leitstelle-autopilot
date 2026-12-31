@@ -38,7 +38,6 @@ UPGRADE_INTERVAL = config['DEFAULT'].getint('upgrade_interval_minutes', fallback
 servers = configparser.ConfigParser()
 servers.read(SERVERS_FILE, encoding='utf-8')
 BASE_URL = servers[SERVER]['url'].rstrip('/')
-SERVER_REGION = servers[SERVER]['name']
 
 HEADLESS = config['DEFAULT'].getboolean('headless_mode', fallback=False)
 # Optional: stop cleanly after N seconds (useful for test runs), 0 = run forever
@@ -157,12 +156,13 @@ def main_loop(browser, pool, game_api, mission_manager):
                     alliance.run([m.id for m in mission_manager.own_missions()])
                 except Exception as e:
                     print(f"Sharing with the alliance failed: {e}")
+            vehicles = game_api.vehicles()  # once per cycle: it is a long list
             try:
-                radio.sprechwunsch()
+                radio.sprechwunsch(vehicles)
             except Exception as e:
                 print(f"Sprechwünsche failed: {e}")
 
-            results = mission_manager.process_missions(MISSION_BATCH_NUM)
+            results = mission_manager.process_missions(MISSION_BATCH_NUM, vehicles)
 
             if time.time() >= next_credits:  # keeps credits and today's profit on the dashboard current
                 next_credits = time.time() + 60

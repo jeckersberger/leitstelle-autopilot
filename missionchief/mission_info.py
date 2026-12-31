@@ -1,6 +1,4 @@
 """Reads the vehicle requirements from the mission's help page."""
-import time
-
 from selenium.webdriver.common.by import By
 
 def findInfo(browser, href):

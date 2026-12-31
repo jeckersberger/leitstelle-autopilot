@@ -18,12 +18,7 @@ TYPES = {
 class DistanceBox(FakeBox):
     def __init__(self, value, type_id, distance):
         super().__init__(value, type_id)
-        self.distance = distance
-
-    def get_attribute(self, name):
-        if name == "data-distance":
-            return self.distance
-        return super().get_attribute(name)
+        self.km = distance
 
 
 class ParseTest(unittest.TestCase):
@@ -112,7 +107,6 @@ class ParseTest(unittest.TestCase):
         self.assertEqual(self.needs.parse("Fehlende Fahrzeuge: 2 FuStW"), {})
 
 
-@mock.patch.object(utils.EC, "element_to_be_clickable", lambda el: (lambda driver: el))
 class DispatchCapacityTest(unittest.TestCase):
     @mock.patch.dict(utils._claims, clear=True)
     def test_nearest_vehicles_until_the_water_is_covered(self):

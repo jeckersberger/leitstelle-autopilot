@@ -1,9 +1,5 @@
 """Reads what the patients of the open mission page ask for ('Wir benötigen: RTW, NEF')."""
-from selenium.common.exceptions import NoSuchElementException, ElementClickInterceptedException, \
-    ElementNotInteractableException, NoSuchElementException, TimeoutException, StaleElementReferenceException
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
-import time
+from selenium.common.exceptions import StaleElementReferenceException
 
 from . import unknown
 

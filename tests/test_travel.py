@@ -6,6 +6,7 @@ from missionchief.alliance_missions import nearly_done_first
 from missionchief.mission import Mission
 from missionchief.mission_manager import needs_attention
 from missionchief.travel import Travel, too_far
+from tests.test_logic import FakeBox, FakeBrowser
 
 LF, RTW = 0, 28
 
@@ -52,12 +53,30 @@ class TravelTest(unittest.TestCase):
                 m._dispatch({"LF": ([LF], 1)})
             self.assertEqual(dispatch.call_args.args[2:], limits)
 
+    def alarm(self, need, *boxes):
+        """(vehicles sent, True if further pages were loaded); boxes: (type, km)."""
+        listed = []
+        for n, (type_id, km) in enumerate(boxes):
+            listed.append(FakeBox(str(n), type_id))
+            listed[-1].km = km
+        with mock.patch.dict(utils._claims, clear=True), mock.patch.object(utils, "wait_until"), \
+                mock.patch.object(utils, "_load_missing_vehicles", return_value=False) as load:
+            utils.dispatch(FakeBrowser(listed), {"x": ([need], 1)}, travel.MAX_KM)
+        return [b.km for b in listed if b.selected], load.called
+
     def test_no_further_pages_are_loaded_once_the_limit_is_reached(self):
-        with mock.patch.object(utils, "_leave_out_far", return_value=True), mock.patch.object(utils, "_find_checkboxes", return_value=[]), \
-                mock.patch.object(utils, "_show_all_groups"), mock.patch.object(utils, "_load_missing_vehicles") as load, \
-                mock.patch.object(utils, "WebDriverWait"):
-            self.assertEqual(utils.dispatch(mock.Mock(), {"LF": ([LF], 1)}, 10), {"LF": 0})
-        load.assert_not_called()
+        self.assertEqual(self.alarm(LF, (LF, "20,5")), ([], False))
+
+    def test_another_kind_being_far_away_does_not_stop_the_search(self):
+        self.assertEqual(self.alarm(LF, (RTW, "25")), ([], True))
+
+    def test_mountain_rescue_may_come_from_further_away(self):
+        self.assertEqual(self.alarm(150, (150, "41"), (150, "38,3"))[0], ["38,3"])
+
+    def test_mountain_rescue_and_helicopters_go_40_km(self):
+        self.assertEqual(travel.MAX_KM * utils.FAR_FACTOR, 40)
+        self.assertLessEqual({150, 157, 156}, utils.FAR_TYPES)
+        self.assertFalse({LF, RTW} & utils.FAR_TYPES)
 
 
 if __name__ == "__main__":

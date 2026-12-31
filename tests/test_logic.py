@@ -25,19 +25,7 @@ from missionchief.alerts import addToDic  # noqa: E402
 
 class FakeBox:
     def __init__(self, value, type_id):
-        self.value, self.type_id, self.selected, self.enabled = value, type_id, False, True
-
-    def get_attribute(self, name):
-        return {"value": self.value, "vehicle_type_id": str(self.type_id)}.get(name)
-
-    def is_selected(self):
-        return self.selected
-
-    def is_displayed(self):
-        return True
-
-    def is_enabled(self):
-        return self.enabled
+        self.value, self.type_id, self.selected, self.enabled, self.km = value, type_id, False, True, None
 
 
 class FakeBrowser:
@@ -46,9 +34,6 @@ class FakeBrowser:
         self.alarm_clicks = 0
 
     def find_elements(self, by, selector):
-        if "vehicle_type_id" in selector:
-            vid = selector.split("vehicle_type_id='")[1].split("'")[0]
-            return [b for b in self.boxes if str(b.type_id) == vid]
         return []
 
     def find_element(self, by, selector):
@@ -56,11 +41,16 @@ class FakeBrowser:
             return "ALARM"
         raise utils.NoSuchElementException()
 
-    def execute_script(self, script, element):
-        if element == "ALARM":
+    def execute_script(self, script, argument=None):
+        if script == utils.READ_BOXES_JS:
+            return [[b.value, str(b.type_id), b.km, b.enabled and not b.selected] for b in self.boxes]
+        if script == utils.TICK_JS:
+            ticked = [b for vid in argument for b in self.boxes if b.value == vid and b.enabled]
+            for b in ticked:
+                b.selected = True
+            return [b.value for b in ticked]
+        if argument == "ALARM":
             self.alarm_clicks += 1
-        elif isinstance(element, FakeBox):
-            element.selected = True
 
 
 class LimitedListBrowser(FakeBrowser):
@@ -84,15 +74,13 @@ class LimitedListBrowser(FakeBrowser):
             return self.boxes
         return super().find_elements(by, selector)
 
-    def execute_script(self, script, element):
-        if element is self.link:
+    def execute_script(self, script, argument=None):
+        if argument is self.link:
             self.loaded, self.boxes = True, self.boxes + self.pages.pop(0)
-        else:
-            super().execute_script(script, element)
+        return super().execute_script(script, argument)
 
 
 @mock.patch.object(utils.time, "sleep", lambda *_: None)
-@mock.patch.object(utils.EC, "element_to_be_clickable", lambda el: (lambda driver: el))
 @mock.patch.dict(utils._claims, clear=True)
 class LoadMoreVehiclesTest(unittest.TestCase):
     def test_loads_far_vehicles_when_needed_type_is_not_listed(self):
@@ -158,7 +146,6 @@ class AlertsCountTest(unittest.TestCase):
 
 
 @mock.patch.object(utils.time, "sleep", lambda *_: None)
-@mock.patch.object(utils.EC, "element_to_be_clickable", lambda el: (lambda driver: el))
 @mock.patch.dict(utils._claims, clear=True)
 class DispatchTest(unittest.TestCase):
     def test_single_alarm_click_for_all_types(self):
@@ -172,6 +159,21 @@ class DispatchTest(unittest.TestCase):
         browser = FakeBrowser([FakeBox("7", 30)])
         sent = utils.dispatch(browser, {"Löschfahrzeug": ([30], 1), "Rüstwagen": ([30, 4], 1)})
         self.assertEqual(sum(sent.values()), 1)
+
+    def test_a_vehicle_locked_by_another_tick_is_replaced(self):
+        trailer, tow, other = FakeBox("1", 110), FakeBox("2", 30), FakeBox("3", 30)
+
+        class Page(FakeBrowser):
+            def execute_script(self, script, argument=None):
+                if script == utils.TICK_JS and "1" in argument:
+                    tow.enabled = False  # it pulls the trailer
+                return super().execute_script(script, argument)
+
+        browser = Page([trailer, tow, other])
+        self.assertEqual(utils.dispatch(browser, {"NEA50": ([110], 1), "LF": ([30], 1)}), {"NEA50": 1, "LF": 1})
+        self.assertTrue(other.selected)
+        self.assertFalse(utils.is_claimed("2"))
+        self.assertEqual(browser.alarm_clicks, 1)
 
     def test_no_alarm_when_nothing_needed_or_available(self):
         browser = FakeBrowser([])

@@ -8,14 +8,6 @@ from tests.test_logic import FakeBox, FakeBrowser
 LF, HLF, TLF, GTLF, NEF, RTH = 0, 30, 23, 121, 29, 31
 
 
-class Browser(FakeBrowser):
-    """The boxes know their distance; the page is asked for all of them at once."""
-    def execute_script(self, script, element):
-        if isinstance(element, list):
-            return [[str(b.type_id), b.km] for b in element]
-        return super().execute_script(script, element)
-
-
 def box(value, type_id, km):
     result = FakeBox(value, type_id)
     result.km = km
@@ -24,12 +16,12 @@ def box(value, type_id, km):
 
 class ChoiceTest(unittest.TestCase):
     def setUp(self):
-        for patcher in (mock.patch.object(utils, "_claims", {}), mock.patch.object(utils, "WebDriverWait"), mock.patch.object(utils, "wait_until")):
+        for patcher in (mock.patch.object(utils, "_claims", {}), mock.patch.object(utils, "wait_until")):
             patcher.start()
             self.addCleanup(patcher.stop)
 
     def sent(self, name, amount, *boxes):
-        utils.dispatch(Browser(list(boxes)), {name: (VehicleManager().getID(name), amount)})
+        utils.dispatch(FakeBrowser(list(boxes)), {name: (VehicleManager().getID(name), amount)})
         return {b.value for b in boxes if b.selected}
 
     def test_near_hlf_goes_instead_of_a_far_lf(self):
