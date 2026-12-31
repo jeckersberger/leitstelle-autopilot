@@ -98,6 +98,9 @@ def parse_school(html):
     return free, courses
 
 
+LOOK_AGAIN = (0, 2, 3, 5, 10, 10)  # seconds between the looks for a new building
+
+
 class TrainingManager:
     """Runs training and expansion; also the one place where credits are spent (_can_spend, _act)."""
     def __init__(self, api, shortages, reserve=1_000_000, dry_run=True, vehicle_types=None,
@@ -148,7 +151,8 @@ class TrainingManager:
             return True
         if method == "POST":
             ok, response = self.api.post(path, fields)
-            if ok and path == "/buildings" and not self._stands(dict(fields or []).get("building[name]"), cost):
+            if ok and path == "/buildings" and not self._stands(dict(fields or []).get("building[name]"), cost, response):
+                print(f"   building refused: {response.get('url')}")
                 activity.log("error", f"{message}: vom Spiel abgelehnt, nichts gebaut und nichts bezahlt", action=kind, **data)
                 return False
         else:
@@ -162,9 +166,18 @@ class TrainingManager:
             activity.log("error", f"{message} fehlgeschlagen (HTTP {response['status']})", action=kind, **data)
         return ok
 
-    def _stands(self, name, cost):
-        """The game answers a refused building with its form again (status 200): only a new building or a payment counts."""
-        return any(b.get("caption") == name for b in self.api.buildings()) or self.api.credits() <= self.credits - cost / 2
+    def _stands(self, name, cost, response):
+        """
+        The game answers a refused building with its form again (status 200): only the page of the new building, the building
+        itself or its payment counts. The game may show the last two a little later, so it looks several times.
+        """
+        if re.search(r"/buildings/\d+", response.get("url") or ""):
+            return True
+        for pause in LOOK_AGAIN:
+            time.sleep(pause)
+            if any(b.get("caption") == name for b in self.api.buildings()) or self.api.credits() <= self.credits - cost / 2:
+                return True
+        return False
 
     # ---------- demand ----------
 

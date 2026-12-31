@@ -29,6 +29,8 @@ from .utils import BASE_URL, dispatch, parse_vehicle_list, wait_for_page
 HISTORY_FILE = LEARNED_MISSIONS_FILE
 BASE_HISTORY_FILE = MISSIONS_HISTORY_FILE
 MAX_AGE = 30 * 86400  # seconds until the needs of a mission title are read again
+# The list that came with the bot until 2.16.3 asked far too much for these: what players took over is read again once
+WRONG_TITLES, WRONG_BEFORE = {"KLEINE ÖLSPUR", "FASSADENBRAND"}, 1798718400
 PATIENT_VEHICLES = {"RTW", "NEF", "RTH", "KdoW-OrgL", "KdoW-LNA"}
 # Used when the mission help page lists no vehicles - that happens for
 # Rettungsdienst missions, whose patients only show up after arrival.
@@ -99,6 +101,8 @@ def known_needs(title):
     """({vehicle: amount}, True if they are recent enough) for a mission title; ({}, False) if unknown."""
     with _history_lock:
         history = load_history()
+        if title in WRONG_TITLES and history.get(title, {}).get("checked", WRONG_BEFORE) < WRONG_BEFORE:
+            return {}, False
         is_new = title not in history
         entry = _entry(history, title)
         if is_new and entry["needs"]:

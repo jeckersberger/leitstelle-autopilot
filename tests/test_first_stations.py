@@ -94,11 +94,19 @@ class RefusedBuildingTest(unittest.TestCase):
         fields = [("building[building_type]", "0"), ("building[name]", "FF Neu (Bot)"),
                   ("building[latitude]", "49.4"), ("building[longitude]", "11.3")]
         with mock.patch("missionchief.training_manager.activity.log") as log:
-            with mock.patch.object(game, "post", return_value=(True, {"status": 200})):  # the form comes back
+            with mock.patch.object(game, "post", return_value=(True, {"status": 200})), \
+                    mock.patch("missionchief.training_manager.time.sleep"):  # the form comes back
                 self.assertFalse(TrainingManager._act(manager, "station", "FF Neu", "/buildings", fields=fields, cost=100_000))
             self.assertEqual((log.call_args[0][0], manager.credits), ("error", 120_000))
             self.assertTrue(TrainingManager._act(manager, "station", "FF Neu", "/buildings", fields=fields, cost=100_000))
             self.assertEqual((log.call_args[0][0], manager.credits), ("station", 20_000))
+
+    def test_a_building_shown_a_little_later_counts(self):
+        api = mock.Mock(credits=lambda: 120_000)
+        api.buildings.side_effect = [[], [], [{"caption": "FF Neu (Bot)"}]]
+        manager = mock.Mock(api=api, credits=120_000)
+        with mock.patch("missionchief.training_manager.time.sleep"):
+            self.assertTrue(TrainingManager._stands(manager, "FF Neu (Bot)", 100_000, {"status": 200}))
 
 
 class FirstStationsTest(unittest.TestCase):

@@ -329,6 +329,13 @@ class LearnedRequirementsTest(unittest.TestCase):
         with open(self.base, encoding="utf-8") as file:
             self.assertEqual(file.read(), self.shipped)
 
+    def test_wrong_shipped_amounts_are_read_again_once(self):
+        with open(self.own, "w", encoding="utf-8") as file:
+            json.dump({"KLEINE ÖLSPUR": {"checked": 1798028101, "needs": {"Löschfahrzeuge (LF)": 5}}}, file)
+        self.assertEqual(mission_module.known_needs("KLEINE ÖLSPUR"), ({}, False))
+        mission_module.replace_requirements("KLEINE ÖLSPUR", {"Löschfahrzeuge": 1})
+        self.assertEqual(mission_module.known_needs("KLEINE ÖLSPUR"), ({"Löschfahrzeuge": 1}, True))
+
     def test_unknown_title_needs_the_help_page(self):
         self.assertEqual(mission_module.known_needs("NEU"), ({}, False))
         mission_module.learn_requirements("NEU", {"LF": 1})  # the game named one vehicle, the rest is still unknown

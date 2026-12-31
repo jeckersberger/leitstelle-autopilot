@@ -186,18 +186,6 @@
         "FuStW": 2,
         "RTW": 1
     },
-    "FASSADENBRAND": {
-        "Löschfahrzeuge (LF)": 11,
-        "Drehleitern (DLK 23)": 3,
-        "Rüstwagen oder HLF": 1,
-        "GW-Atemschutz": 1,
-        "ELW 1": 3,
-        "ELW 2": 1,
-        "Schlauchwagen (GW-L2 Wasser oder SW)": 1,
-        "GW-Messtechnik": 1,
-        "FuStW": 4,
-        "Funkstreifenwagen (Dienstgruppenleitung)": 1
-    },
     "GROSSER FELDBRAND": {
         "ELW 1": 1,
         "Schlauchwagen (GW-L2 Wasser oder SW)": 1,
@@ -406,13 +394,6 @@
     },
     "BRENNENDE HECKE MOTORRAD-BRAND": {
         "Löschfahrzeuge": 1
-    },
-    "KLEINE ÖLSPUR": {
-        "Löschfahrzeuge, Rüstwagen oder Gerätewagen Öl": 1,
-        "Löschfahrzeuge (LF)": 5,
-        "ELW 1": 1,
-        "GW-Öl": 1,
-        "Funkstreifenwagen oder Polizeimotorräder": 2
     },
     "PFERD IN JAUCHEGRUBE": {
         "Löschfahrzeuge": 1,
