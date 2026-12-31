@@ -141,6 +141,7 @@ missionchief/
   own_use.py             wie viele Fahrzeuge eigene Einsätze gleichzeitig brauchen
   browser.py             startet Chrome sparsam (ohne Bilder, Karten und fremde Server)
   workers.py             mehrere Einsätze gleichzeitig bearbeiten
+  mission_list.py        Liste der offenen Einsätze lesen
   direct_page.py         Einsatzseiten ohne Browser lesen und alarmieren
   utils.py               Seitenhelfer, Fahrzeuge anhaken und alarmieren
   needs.py               Bedarfstexte in Fahrzeugtypen übersetzen

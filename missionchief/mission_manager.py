@@ -4,7 +4,7 @@ from collections import Counter
 
 from . import activity
 from .capacity import set_crew
-from . import no_crew, planned, recall
+from . import mission_list, no_crew, planned, recall
 from .alliance_missions import JOIN_WITH, Spare, can_finish, can_give, free_helicopters, nearly_done_first, share_places, spare_vehicles, wants_to_join
 from .fleet import free_by_type, free_count, load_certain_patients, load_expected_doctors, load_likely_patients, \
     load_medical_types, load_mission_credits
@@ -56,6 +56,7 @@ return Array.from(document.querySelectorAll('div.missionSideBarEntry')).filter(f
 
 STATE_PRIORITY = {"red": 0, "unknown": 1, "green": 2}
 CREDITS_FALLBACK = 0
+PAGE_MAX_AGE = 600  # seconds until the main page is loaded again: keeps the login alive and the browser small
 
 
 def needs_attention(mission):
@@ -164,6 +165,7 @@ class MissionManager:
         self.pool = None  # WorkerPool; set after login to work on several missions at once
         self.api = api  # GameApi; without it every due mission is opened (no pre-check)
         self.missions = {}  # mission id -> Mission
+        self.page_loaded = 0.0
         self.shortages = ShortageTracker()
         self.alliance_needs = AllianceNeeds()
         self.fleet = None  # vehicle type -> number owned, also those without a crew
@@ -178,19 +180,32 @@ class MissionManager:
         self.doctors = {}  # mission type id -> doctors to expect, same source
         self.stats = {"opened": 0, "skipped_hopeless": 0}
 
-    def build_missions(self):
-        """
-        Reads the mission list on the main page, starts tracking new missions,
-        updates the list state of known ones and forgets finished missions.
-        """
+    def _read_list(self):
+        """The open missions: from the game's data, else as shown on the main page."""
+        if self.api and time.time() - self.page_loaded < PAGE_MAX_AGE:
+            try:
+                found = mission_list.load(self.api, self.help_alliance)
+                if found:  # none at all: the main page tells whether the bot is still logged in
+                    return found
+            except Exception as e:  # logged out, or the game has changed something
+                print(f"Mission data not readable, reading the main page: {e}")
+        self.page_loaded = time.time()
         self.browser.get(BASE_URL)
         wait_for_page(self.browser)
         # the mission list is filled by JavaScript; continue as soon as entries are there
         wait_until(lambda: self.browser.execute_script(
             "return document.querySelectorAll('div.missionSideBarEntry').length"), timeout=2)
+        if self.api:
+            try:  # the main page may show only a part
+                return mission_list.load(self.api, self.help_alliance)
+            except Exception:
+                pass
+        return self.browser.execute_script(READ_MISSION_LIST_JS) or []
 
+    def build_missions(self):
+        """Starts tracking new missions, updates the list state of known ones and forgets finished missions."""
         entries = {}
-        for entry in self.browser.execute_script(READ_MISSION_LIST_JS) or []:
+        for entry in self._read_list():
             href = entry.get("href")
             if href and (self.help_alliance or not entry.get("alliance")):
                 entries[str(href.split("/")[-1].split("?")[0])] = entry

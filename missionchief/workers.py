@@ -31,10 +31,13 @@ class WorkerPool:
         if control.stop_requested.is_set():
             return None
         try:
-            mission.browser = DirectPage(self.session)
+            page = mission.browser = DirectPage(self.session)
             return mission, mission.process()
         except NeedsChrome as e:
             print(f"   mission {mission.id} in Chrome: {e}")
+        finally:
+            page.close()  # a page takes several MB, and the missions stay for hours
+            mission.browser = None
         with self.browser_lock:
             mission.browser = self.browser
             return mission, mission.process()

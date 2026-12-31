@@ -172,7 +172,7 @@ class PoolTest(unittest.TestCase):
         self.assertEqual(result, [(m, "waiting" if m.id == 4 else "sent") for m in missions])
         self.assertIs(missions[4].browser, self.browser)
         self.assertEqual([m.process.call_count for m in missions], [1] * 4 + [2] + [1] * 15)
-        self.assertTrue(all(isinstance(m.browser, direct_page.DirectPage) for m in missions if m.id != 4))
+        self.assertTrue(all(m.browser is None for m in missions if m.id != 4))  # no page stays in memory
 
     def test_the_real_mission_hands_over_to_chrome(self):
         mission = Mission(None, f"{BASE_URL}/missions/5")

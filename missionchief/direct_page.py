@@ -192,6 +192,7 @@ class DirectPage:
     def __init__(self, session):
         self.session = session
         self.page_source, self.url = "", ""
+        self.elements, self.vehicles = [], {}
 
     # ---------- the calls of a browser ----------
 
@@ -214,6 +215,13 @@ class DirectPage:
                 element.on_click = self._load_more
             elif element.attributes.get("id") == "mission_help" and element.attributes.get("href"):
                 element.on_click = lambda link=element: self.get(urljoin(url, link.attributes["href"]))
+
+    def close(self):
+        """Forgets the page. Its elements know each other, so they would stay in memory for a while."""
+        for element in self.elements:
+            element.parent = element.on_click = None
+            element.children = []
+        self.elements, self.vehicles, self.page_source = [], {}, ""
 
     def find_elements(self, by, value):
         """Only the questions of the mission logic, see the module text."""
