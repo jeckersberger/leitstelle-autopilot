@@ -272,6 +272,8 @@ class MissionManager:
             print(f"Skipped {len(skipped)} missions: needed vehicles not free anywhere")
         if not due:
             print("No missions need attention right now")
+            if self.pool:
+                self.pool.process([])  # closes browsers that are not needed any more
             self._sample_shortages()
             return {}
 

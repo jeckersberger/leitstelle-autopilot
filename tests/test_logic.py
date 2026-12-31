@@ -7,6 +7,7 @@ import os
 import sys
 import time
 import unittest
+from pathlib import Path
 from unittest import mock
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -695,6 +696,7 @@ class ParallelTest(unittest.TestCase):
         self.assertTrue(utils.claim_vehicle("v1", now=2000))
 
     def test_pool_gives_each_mission_to_exactly_one_browser(self):
+        from missionchief import workers
         from missionchief.workers import WorkerPool, split
         self.assertEqual(split([1, 2, 3, 4, 5], 2), [[1, 3, 5], [2, 4]])
         seen = []
@@ -707,12 +709,52 @@ class ParallelTest(unittest.TestCase):
                 seen.append((self.n, self.browser))
                 return "sent"
 
-        pool = WorkerPool(["b1", "b2", "b3"])
-        result = pool.process([FakeMission(i) for i in range(7)])
-        pool.close()
+        main, extras = mock.Mock(), [mock.Mock(), mock.Mock()]
+        with mock.patch.object(workers, "share_session"):
+            pool = WorkerPool(main, mock.Mock(side_effect=extras), 3)
+            self.addCleanup(pool.close)
+            self.assertEqual((len(pool), pool.browsers), (3, [main]))
+            pool.process([FakeMission(i) for i in range(3)])
+            self.assertEqual(pool.browsers, [main])  # little to do: no further browser
+            seen.clear()
+            result = pool.process([FakeMission(i) for i in range(7)])
         self.assertEqual(sorted(n for n, _ in seen), list(range(7)))
-        self.assertEqual({b for _, b in seen}, {"b1", "b2", "b3"})
+        self.assertEqual({id(b) for _, b in seen}, {id(b) for b in (main, *extras)})
         self.assertEqual(len(result), 7)
+        extras[0].get.assert_called_with(workers.EMPTY_PAGE)  # an open game page keeps the processor busy
+        main.get.assert_not_called()
+        with mock.patch.object(workers.time, "time", return_value=workers.time.time() + workers.CLOSE_AFTER + 1):
+            pool.process([])
+        self.assertEqual(pool.browsers, [main])
+        for extra in extras:
+            extra.quit.assert_called_once()
+
+    def test_pool_goes_on_without_a_browser_that_does_not_start(self):
+        from missionchief import workers
+        main = mock.Mock()
+        pool = workers.WorkerPool(main, mock.Mock(side_effect=OSError("weg")), 2)
+        self.addCleanup(pool.close)
+        missions = [mock.Mock(**{"process.return_value": "sent"}) for _ in range(5)]
+        self.assertEqual(len(pool.process(missions)), 5)
+
+    def test_hidden_browser_loads_only_the_game(self):
+        from missionchief import browser
+        arguments = " ".join(browser.options_for(True, "https://www.leitstellenspiel.de").arguments)
+        self.assertIn("MAP * ~NOTFOUND , EXCLUDE *.leitstellenspiel.de , EXCLUDE leitstellenspiel.de", arguments)
+        self.assertEqual(browser.options_for(False, "https://www.leitstellenspiel.de").arguments, [])
+
+    def test_modules_do_not_import_each_other_in_circles(self):
+        import ast
+        from missionchief import paths
+        files = {p.stem: p for p in Path(paths.__file__).parent.glob("*.py")}
+        uses = {}
+        for name, path in files.items():
+            found = [n for n in ast.walk(ast.parse(path.read_text(encoding="utf-8"))) if isinstance(n, ast.ImportFrom) and n.level]
+            uses[name] = {m for n in found for m in ([n.module] if n.module else [a.name for a in n.names]) if m in files}
+        while leaves := [n for n, needed in uses.items() if not needed & set(uses)]:
+            for name in leaves:
+                del uses[name]
+        self.assertEqual(sorted(uses), [])  # what is left needs each other
 
 
 class FleetTest(unittest.TestCase):

@@ -10,11 +10,7 @@ import sys
 import time
 import configparser
 
-from selenium import webdriver
-from selenium.webdriver.chrome.options import Options
-from selenium.webdriver.chrome.service import Service
-
-from missionchief import account, accounts, activity, area_map, balance, build_zone, control, dashboard, placement, unknown, updater, vehicle_data
+from missionchief import account, accounts, activity, area_map, balance, browser as chrome, build_zone, control, dashboard, placement, unknown, updater, vehicle_data
 from missionchief.alliance_share import AllianceShare
 from missionchief.game_api import GameApi
 from missionchief.launcher import NO_BROWSER, is_running, start_bot
@@ -55,16 +51,14 @@ STARTED = 0.0  # set by run()
 MAX_ERRORS_IN_A_ROW = 5  # then a new session is started
 TYPES_INTERVAL = 24 * 3600  # how often it is checked whether the vehicle list is due
 
-chrome_options = Options()
-if HEADLESS:
-    chrome_options.add_argument("--headless=new")
-    chrome_options.add_argument("--window-size=1920,1080")
+# Seconds from one look at the mission list to the next, with and without something to do: loading it costs the most
+CYCLE_BUSY, CYCLE_IDLE = 5, 10
+
+chrome_options = chrome.options_for(HEADLESS, BASE_URL)
 
 
 def new_browser():
-    service = Service()  # the installed application has no console, chromedriver would open one
-    service.creation_flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-    return webdriver.Chrome(options=chrome_options, service=service)
+    return chrome.start(chrome_options)
 
 
 def run_session(email, password):
@@ -80,8 +74,8 @@ def run_session(email, password):
         game_api = GameApi(browser)
         mission_manager = MissionManager(browser, game_api)
         if PARALLEL_BROWSERS > 1:
-            pool = mission_manager.pool = WorkerPool.create(browser, new_browser, PARALLEL_BROWSERS)
-            print(f"Working with {len(pool)} browsers in parallel")
+            pool = mission_manager.pool = WorkerPool(browser, new_browser, PARALLEL_BROWSERS)
+            print(f"Working with up to {len(pool)} browsers in parallel")
         main_loop(browser, pool, game_api, mission_manager)
     finally:
         if pool:
@@ -132,6 +126,7 @@ def main_loop(browser, pool, game_api, mission_manager):
     except Exception as e:
         print(f"Map of the main area not written: {e}")
     while not should_end() and (not MAX_RUNTIME or time.time() - STARTED < MAX_RUNTIME):
+        cycle_started = time.time()
         try:
             switches = control.read()
             if training and "dry_run" in switches and training.dry_run != switches["dry_run"]:
@@ -201,8 +196,8 @@ def main_loop(browser, pool, game_api, mission_manager):
                 except Exception as e:
                     activity.log("error", f"Ausbildung/Ausbau: {e}")
 
-            # only idle when nothing was due, otherwise go straight to the next cycle
-            time.sleep(2 if not results else 0)
+            cycle = CYCLE_BUSY if results else CYCLE_IDLE
+            control.stop_requested.wait(max(0, cycle_started + cycle - time.time()))
             errors = 0
 
         except SessionLost:

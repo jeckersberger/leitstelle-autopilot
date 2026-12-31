@@ -102,7 +102,7 @@ Reserve und Statistik. Ein neuer Account plant den Ausbau zuerst nur, bis du „
 
 - „Bot beenden“ beendet nur den angezeigten Account, „Alle Bots beenden“ alle. „Account entfernen“ löscht Zugangsdaten und
   Verlauf eines weiteren Accounts von diesem PC.
-- Jeder Account braucht eigene Browser, also etwa 1 bis 2 GB Arbeitsspeicher. Weitere Accounts starten mit 2 statt 3 Browsern
+- Jeder Account braucht eigene Browser, also etwa 0,5 bis 1,5 GB Arbeitsspeicher. Weitere Accounts starten mit 2 statt 3 Browsern
   (`parallel_browsers`).
 - Die Daten der weiteren Accounts liegen in `accounts/2` und `accounts/3`, neben `config` und `runtime` des ersten.
 - Lies vorher in den Regeln des Spiels nach, ob mehrere Accounts erlaubt sind.
@@ -139,7 +139,8 @@ missionchief/
   alliance_missions.py   was der Verband abbekommen darf
   planned.py             geplante Einsätze: wann die Fahrzeuge losfahren
   own_use.py             wie viele Fahrzeuge eigene Einsätze gleichzeitig brauchen
-  workers.py             mehrere Browser gleichzeitig
+  browser.py             startet Chrome sparsam (ohne Bilder, Karten und fremde Server)
+  workers.py             mehrere Browser gleichzeitig, weitere nur bei Bedarf
   utils.py               Seitenhelfer, Fahrzeuge anhaken und alarmieren
   needs.py               Bedarfstexte in Fahrzeugtypen übersetzen
   prisoners.py           Gefangene in die Zelle bringen
@@ -150,6 +151,7 @@ missionchief/
   shortage_tracker.py    gemessener Fahrzeugmangel
   alliance_needs.py      Fahrzeugarten, die für Event- und Verbandseinsätze fehlen
   training_manager.py    Lehrgänge, Klassenräume, Schulen, Personalwerbung
+  course_data.py         welche Lehrgänge es für wen gibt, liest Schul- und Personalseiten
   special_vehicles.py    Sonderfahrzeuge: erst Besatzung ausbilden, dann kaufen
   vehicle_buyer.py       Fahrzeugkauf nach gemessenem Mangel, nur mit freier Besatzung
   classroom_fill.py      freie Klassenräume nutzen

@@ -14,6 +14,7 @@ import time
 from . import activity, alliance_courses, area_map, balance, build_zone, building_share, course_fill, first_stations, placement, vehicle_data
 from .alliance_needs import with_own
 from .classroom_fill import ClassroomFill
+from .course_data import CATEGORY_FOR_BUILDING, parse_personnel, parse_school, trainings_for
 from .fleet import crew_needed, unserved_demand
 from .hospital_upgrades import HospitalUpgrades
 from .paths import TRAININGS_PENDING_FILE
@@ -30,16 +31,6 @@ PENDING_FILE = TRAININGS_PENDING_FILE
 LAST_RUN_FILE = str(TRAININGS_PENDING_FILE).replace("trainings_pending", "upgrade_last_run")
 
 FILL_PER_RUN = 5  # vehicles a large account buys per run for parking spaces that are free
-# building type -> (personnel category in vehicles.json, school building type)
-CATEGORY_FOR_BUILDING = {
-    0: ("Feuerwehr", 1), 18: ("Feuerwehr", 1),
-    2: ("Rettungsdienst", 3), 20: ("Rettungsdienst", 3), 12: ("Rettungsdienst", 3), 21: ("Rettungsdienst", 3),
-    6: ("Polizei", 8), 19: ("Polizei", 8), 11: ("Polizei", 8), 17: ("Polizei", 8),
-    13: ("Polizei", 8),  # Polizeihubschrauberstation
-    24: ("Polizei", 8), 29: ("Polizei", 8),  # Reiterstaffel, Autobahnpolizei
-    5: ("Rettungsdienst", 3), 15: ("Rettungsdienst", 3), 25: ("Rettungsdienst", 3),  # RTH, water, mountain
-    9: ("THW", 10),
-}
 SCHOOL_TYPES = {1, 3, 8, 10}
 MAX_EXTRA_CLASSROOMS = 3
 CLASSROOM_COST = 400_000
@@ -50,52 +41,8 @@ PEOPLE_PER_ROOM = 10
 MAX_HIRES_PER_RUN = 5
 MAX_COURSES_PER_RUN = 5
 
-_CHECKBOX_RE = re.compile(r"<input[^>]*schooling_checkbox[^>]*>")
-_ATTR_RE = re.compile(r'([\w\[\]-]+)="([^"]*)"')
-_OPTION_RE = re.compile(r'<option value="([a-z0-9_]+):(\d+)"[^>]*>([^<]*)</option>')
-_ROOMS_RE = re.compile(r'name="building_rooms_use".*?</select>', re.S)
-_DAYS_RE = re.compile(r"\((\d+) Tag")
-
-
 def load_vehicle_types():
     return {int(k): v for k, v in vehicle_data.load().items()}
-
-
-def trainings_for(vehicle_type, category):
-    """{training_key: people needed per vehicle} for a vehicle type in a personnel category."""
-    staff = vehicle_type.get("staff", {})
-    result = {}
-    for key, spec in staff.get("training", {}).get(category, {}).items():
-        if spec.get("all"):
-            result[key] = staff.get("max", 1)
-        else:
-            result[key] = spec.get("min", 1)
-    return result
-
-
-def parse_personnel(html):
-    """Snippet of /buildings/<id>/schooling_personal_select -> list of {id, disabled, trainings:set}."""
-    people = []
-    for tag in _CHECKBOX_RE.findall(html):
-        attrs = dict(_ATTR_RE.findall(tag))
-        trained = {k for k, v in attrs.items() if v == "true"}
-        people.append({"id": attrs.get("value"), "disabled": " disabled" in tag or "disabled=" in tag,
-                       "trainings": trained})
-    return people
-
-
-def parse_school(html):
-    """School page -> (free rooms, {training_key: (option value, days)})."""
-    courses = {}
-    for key, num, text in _OPTION_RE.findall(html):
-        days = _DAYS_RE.search(text)
-        courses[key] = (f"{key}:{num}", int(days.group(1)) if days else 7)
-    rooms_block = _ROOMS_RE.search(html)
-    if rooms_block:
-        free = len(re.findall(r"<option", rooms_block.group(0)))
-    else:
-        free = 1 if 'action="/buildings/' in html and "/education" in html and courses else 0
-    return free, courses
 
 
 LOOK_AGAIN = (0, 2, 3, 5, 10, 10)  # seconds between the looks for a new building

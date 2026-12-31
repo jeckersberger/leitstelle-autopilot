@@ -9,6 +9,7 @@ A course that stays small anyway waits a while, so people who are missing elsewh
 import json
 import time
 
+from .course_data import CATEGORY_FOR_BUILDING, parse_personnel, trainings_for
 from .fleet import crew_needed
 from .paths import RUNTIME_DIR
 
@@ -40,7 +41,6 @@ def extra_people(manager, key, school_type, seats, demand, taken, chosen):
     {building id: [person ids]} for up to `seats` people.
     demand: all courses wanted in this run, taken: people already in a course, chosen: {building id: people of this course}
     """
-    from .training_manager import CATEGORY_FOR_BUILDING, parse_personnel, trainings_for
     buildings, vehicles = manager.fleet
     by_building, reserved, stations = {}, {}, []
     for v in vehicles:

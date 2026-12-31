@@ -8,6 +8,8 @@ station has beyond the seats of all its vehicles, and some rooms stay free for a
 import json
 import time
 
+from .course_data import CATEGORY_FOR_BUILDING, parse_personnel, trainings_for
+from .fleet import crew_needed
 from .paths import RUNTIME_DIR
 from .staff import load_staff, usable_people
 
@@ -32,7 +34,7 @@ class ClassroomFill:
         except (OSError, ValueError, TypeError):
             return True
 
-    def _station_needs(self, building, owned, seats, category, trainings_for, short=()):
+    def _station_needs(self, building, owned, seats, category, short=()):
         """{course: (missing for owned vehicles, spare people to train)} of one station."""
         manager, bid = self.manager, building["id"]
         needed, crew, seats_for = {}, {}, {}
@@ -59,7 +61,6 @@ class ClassroomFill:
 
     def run(self, buildings, vehicles, schools):
         """Starts the courses; returns {course: people wanted}."""
-        from .training_manager import CATEGORY_FOR_BUILDING, crew_needed, parse_personnel, trainings_for
         if not self._due():
             return {}
         manager = self.manager
@@ -73,7 +74,7 @@ class ClassroomFill:
             owned = [v for v in by_building.get(b["id"], []) if v["vehicle_type"] in manager.vehicle_types]
             if not category or not owned:
                 continue
-            needs = self._station_needs(b, owned, crew_needed(owned, manager.vehicle_types), category, trainings_for, short)
+            needs = self._station_needs(b, owned, crew_needed(owned, manager.vehicle_types), category, short)
             if needs:
                 manager.people[b["id"]] = parse_personnel(
                     manager.api.get_html(f"/buildings/{b['id']}/schooling_personal_select"))
