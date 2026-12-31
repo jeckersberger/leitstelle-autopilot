@@ -40,9 +40,9 @@ class ChecksTest(unittest.TestCase):
             def current_url(self):
                 raise RuntimeError("invalid session id")
 
-        session.check_browsers([mock.Mock()])
+        session.check_browser(mock.Mock())
         with self.assertRaises(session.SessionLost):
-            session.check_browsers([mock.Mock(), Dead()])
+            session.check_browser(Dead())
 
     def test_only_one_bot_at_a_time(self):
         with tempfile.TemporaryDirectory() as folder:

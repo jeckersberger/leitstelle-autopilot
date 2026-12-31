@@ -207,11 +207,23 @@ def run_bot():
     bot.run()
 
 
+def check_connection():
+    """Raises if the application cannot make secure connections; a game that does not answer is no fault of it."""
+    from .direct_page import Session
+    from .utils import BASE_URL, NeedsChrome
+    try:
+        Session().request("GET", BASE_URL + "/users/sign_in")
+    except NeedsChrome as e:
+        if "SSL" in str(e):
+            raise
+
+
 def self_test():
     """Used by installer/build.py: does the built application really start Chrome? The reason goes to the log."""
     import traceback
     try:
         import main as bot
+        check_connection()
         bot.chrome_options.add_argument("--headless=new")
         browser = bot.new_browser()
         try:

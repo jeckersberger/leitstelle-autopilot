@@ -697,48 +697,6 @@ class ParallelTest(unittest.TestCase):
         utils.release_vehicles(["v1"])
         self.assertTrue(utils.claim_vehicle("v1", now=2000))
 
-    def test_pool_gives_each_mission_to_exactly_one_browser(self):
-        from missionchief import workers
-        from missionchief.workers import WorkerPool, split
-        self.assertEqual(split([1, 2, 3, 4, 5], 2), [[1, 3, 5], [2, 4]])
-        seen = []
-
-        class FakeMission:
-            def __init__(self, n):
-                self.n, self.browser = n, None
-
-            def process(self):
-                seen.append((self.n, self.browser))
-                return "sent"
-
-        main, extras = mock.Mock(), [mock.Mock(), mock.Mock()]
-        with mock.patch.object(workers, "share_session"):
-            pool = WorkerPool(main, mock.Mock(side_effect=extras), 3)
-            self.addCleanup(pool.close)
-            self.assertEqual((len(pool), pool.browsers), (3, [main]))
-            pool.process([FakeMission(i) for i in range(3)])
-            self.assertEqual(pool.browsers, [main])  # little to do: no further browser
-            seen.clear()
-            result = pool.process([FakeMission(i) for i in range(7)])
-        self.assertEqual(sorted(n for n, _ in seen), list(range(7)))
-        self.assertEqual({id(b) for _, b in seen}, {id(b) for b in (main, *extras)})
-        self.assertEqual(len(result), 7)
-        extras[0].get.assert_called_with(workers.EMPTY_PAGE)  # an open game page keeps the processor busy
-        main.get.assert_not_called()
-        with mock.patch.object(workers.time, "time", return_value=workers.time.time() + workers.CLOSE_AFTER + 1):
-            pool.process([])
-        self.assertEqual(pool.browsers, [main])
-        for extra in extras:
-            extra.quit.assert_called_once()
-
-    def test_pool_goes_on_without_a_browser_that_does_not_start(self):
-        from missionchief import workers
-        main = mock.Mock()
-        pool = workers.WorkerPool(main, mock.Mock(side_effect=OSError("weg")), 2)
-        self.addCleanup(pool.close)
-        missions = [mock.Mock(**{"process.return_value": "sent"}) for _ in range(5)]
-        self.assertEqual(len(pool.process(missions)), 5)
-
     def test_hidden_browser_loads_only_the_game(self):
         from missionchief import browser
         arguments = " ".join(browser.options_for(True, "https://www.leitstellenspiel.de").arguments)

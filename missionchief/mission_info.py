@@ -1,6 +1,9 @@
 """Reads the vehicle requirements from the mission's help page."""
 from selenium.webdriver.common.by import By
 
+HELP_TABLES = "//div[@class='col-md-4']"
+
+
 def findInfo(browser, href):
     """
     {vehicle name: amount} for the mission at `href`. A vehicle with a requirement probability of 50 % or
@@ -9,7 +12,7 @@ def findInfo(browser, href):
     browser.get(href)
     hrefhelp = browser.find_element(By.ID, 'mission_help')
     browser.execute_script("arguments[0].click();", hrefhelp)
-    tables = browser.find_elements('xpath', "//div[@class='col-md-4']")
+    tables = browser.find_elements('xpath', HELP_TABLES)
     vehicleList = tables[1].text
     vehicleList = vehicleList.split("\n")[1:]
     neededVehicles = []

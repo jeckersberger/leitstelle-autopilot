@@ -24,7 +24,7 @@ from .needs import merge_by_type, translate_special, vehicle_manager
 from .recall import beyond_fleet, most_for_one, out_of_reach, together
 from .paths import LEARNED_MISSIONS_FILE, MISSIONS_HISTORY_FILE
 from .vehicle_manager import SUBSTITUTES
-from .utils import BASE_URL, dispatch, parse_vehicle_list, wait_for_page
+from .utils import BASE_URL, NeedsChrome, dispatch, parse_vehicle_list, wait_for_page
 
 HISTORY_FILE = LEARNED_MISSIONS_FILE
 BASE_HISTORY_FILE = MISSIONS_HISTORY_FILE
@@ -234,6 +234,8 @@ class Mission:
             return _without_patients(known) or dict(DEFAULT_REQUIREMENTS)
         try:
             requirements = findInfo(self.browser, href=f"{BASE_URL}/missions/{self.id}")
+        except NeedsChrome:
+            raise
         except Exception as e:
             print(f"   could not read mission help: {e}")
             requirements = {}
@@ -249,10 +251,12 @@ class Mission:
     def process(self):
         """
         Looks at the mission once and alerts what is needed.
-        Returns 'sent', 'waiting' (vehicles on the way), 'done' or 'error'.
+        Returns 'sent', 'waiting' (vehicles on the way), 'done' or 'error'; NeedsChrome if it has to be done in the browser.
         """
         try:
             status = self._process()
+        except NeedsChrome:
+            raise
         except Exception as e:
             print(f"   error on mission {self.title or self.id}: {e}")
             status = "error"

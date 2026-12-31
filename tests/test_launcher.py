@@ -58,10 +58,20 @@ class LaunchTest(unittest.TestCase):
 
     def test_self_test_reports_a_browser_that_does_not_start(self):
         bot = mock.Mock(new_browser=mock.Mock(side_effect=ModuleNotFoundError("selenium.webdriver.chrome.webdriver")))
-        with mock.patch.dict("sys.modules", main=bot), self.assertRaises(SystemExit) as end:
+        with mock.patch.dict("sys.modules", main=bot), mock.patch.object(launcher, "check_connection"), \
+                self.assertRaises(SystemExit) as end:
             launcher.main(["--selbsttest"])
         self.assertEqual(end.exception.code, 1)
         self.assertIn("chrome.webdriver", self.log.read_text(encoding="utf-8"))
+
+    def test_self_test_reports_missing_certificates_only(self):
+        from missionchief import direct_page
+        for problem, fails in (("SSLError", True), ("NameResolutionError", False)):
+            with mock.patch.object(direct_page.Session, "request", side_effect=direct_page.NeedsChrome(problem)):
+                if fails:
+                    self.assertRaises(direct_page.NeedsChrome, launcher.check_connection)
+                else:
+                    launcher.check_connection()
 
     def test_icon_exists(self):
         self.assertTrue(launcher.ICON_FILE.exists() and launcher.APP_FILE.exists())

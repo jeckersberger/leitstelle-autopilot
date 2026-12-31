@@ -158,7 +158,7 @@ def waiting_missions(missions):
 
 
 class MissionManager:
-    """Tracks all open missions by id and hands the due ones to the browsers."""
+    """Tracks all open missions by id and hands out the due ones."""
     def __init__(self, browser, api=None):
         self.browser = browser
         self.pool = None  # WorkerPool; set after login to work on several missions at once
@@ -272,8 +272,6 @@ class MissionManager:
             print(f"Skipped {len(skipped)} missions: needed vehicles not free anywhere")
         if not due:
             print("No missions need attention right now")
-            if self.pool:
-                self.pool.process([])  # closes browsers that are not needed any more
             self._sample_shortages()
             return {}
 

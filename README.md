@@ -102,8 +102,7 @@ Reserve und Statistik. Ein neuer Account plant den Ausbau zuerst nur, bis du „
 
 - „Bot beenden“ beendet nur den angezeigten Account, „Alle Bots beenden“ alle. „Account entfernen“ löscht Zugangsdaten und
   Verlauf eines weiteren Accounts von diesem PC.
-- Jeder Account braucht eigene Browser, also etwa 0,5 bis 1,5 GB Arbeitsspeicher. Weitere Accounts starten mit 2 statt 3 Browsern
-  (`parallel_browsers`).
+- Jeder Account braucht einen eigenen, unsichtbaren Browser und damit etwa 0,5 bis 1 GB Arbeitsspeicher.
 - Die Daten der weiteren Accounts liegen in `accounts/2` und `accounts/3`, neben `config` und `runtime` des ersten.
 - Lies vorher in den Regeln des Spiels nach, ob mehrere Accounts erlaubt sind.
 
@@ -112,6 +111,7 @@ Reserve und Statistik. Ein neuer Account plant den Ausbau zuerst nur, bis du „
 | Schlüssel | Bedeutung |
 |---|---|
 | `mission_batch_amount` | Einsätze pro Durchlauf |
+| `parallel_browsers` | Tempo (Vorgabe 3): doppelt so viele Einsätze werden gleichzeitig bearbeitet, ohne zusätzliche Browser |
 | `upgrade_bot` | Ausbildung/Ausbau an (1) oder aus (0) |
 | `verband_alert` | 1 = eigene Einsätze im Verband teilen; der Schalter „Im Verband teilen“ im Dashboard geht vor |
 | `dry_run` | 1 = Probelauf: Ausbau wird nur geplant und im Dashboard angezeigt, nichts gekauft |
@@ -140,7 +140,8 @@ missionchief/
   planned.py             geplante Einsätze: wann die Fahrzeuge losfahren
   own_use.py             wie viele Fahrzeuge eigene Einsätze gleichzeitig brauchen
   browser.py             startet Chrome sparsam (ohne Bilder, Karten und fremde Server)
-  workers.py             mehrere Browser gleichzeitig, weitere nur bei Bedarf
+  workers.py             mehrere Einsätze gleichzeitig bearbeiten
+  direct_page.py         Einsatzseiten ohne Browser lesen und alarmieren
   utils.py               Seitenhelfer, Fahrzeuge anhaken und alarmieren
   needs.py               Bedarfstexte in Fahrzeugtypen übersetzen
   prisoners.py           Gefangene in die Zelle bringen

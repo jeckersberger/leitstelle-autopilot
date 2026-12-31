@@ -21,6 +21,10 @@ _claims = {}  # vehicle id -> time claimed
 _claims_lock = threading.Lock()
 
 
+class NeedsChrome(Exception):
+    """A mission page cannot be handled without the browser (see direct_page.py). Nothing was alarmed."""
+
+
 def claim_vehicle(vehicle_id, now=None):
     """True if the vehicle was free to claim (and is now claimed)."""
     now = now or time.time()
@@ -274,6 +278,9 @@ def dispatch(browser, wanted, max_km=None):
             browser.execute_script("arguments[0].click();", alarm)
             wait_until(lambda: _is_gone(alarm), timeout=3)  # form submitted -> page reloads
             no_crew.alarmed(used)
+        except NeedsChrome:
+            release_vehicles(used)
+            raise
         except NoSuchElementException:
             print("   alert button not found - nothing was sent")
             release_vehicles(used)

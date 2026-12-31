@@ -18,7 +18,7 @@ from missionchief.mission import vehicle_manager
 from missionchief.mission_manager import MissionManager
 from missionchief.paths import ACCOUNT, ROOT, SERVERS_FILE
 from missionchief.rewards import INTERVAL_SECONDS as REWARDS_INTERVAL, Rewards
-from missionchief.session import SessionLost, acquire_lock, check_browsers, is_logged_in, login, player_id, supervise
+from missionchief.session import SessionLost, acquire_lock, check_browser, is_logged_in, login, player_id, supervise
 from missionchief.sprechwunsch import Sprechwunsch
 from missionchief.training_manager import TrainingManager, load_vehicle_types
 from missionchief.workers import WorkerPool
@@ -44,8 +44,8 @@ HEADLESS = config['DEFAULT'].getboolean('headless_mode', fallback=False)
 MAX_RUNTIME = int(os.environ.get('MAX_RUNTIME_SECONDS', '0'))
 
 DASHBOARD = config['DEFAULT'].getboolean('dashboard', fallback=True)
-# Browsers working on missions at the same time (1 = only the main browser)
-PARALLEL_BROWSERS = max(1, config['DEFAULT'].getint('parallel_browsers', fallback=3))
+# How much is done at the same time, see workers.py (the name is from the time when each needed a browser)
+PARALLEL = max(1, config['DEFAULT'].getint('parallel_browsers', fallback=3))
 STARTED = 0.0  # set by run()
 MAX_ERRORS_IN_A_ROW = 5  # then a new session is started
 TYPES_INTERVAL = 24 * 3600  # how often it is checked whether the vehicle list is due
@@ -62,7 +62,7 @@ def new_browser():
 
 def run_session(email, password):
     """
-    One login with its browsers; returns after MAX_RUNTIME or when another account was entered, raises
+    One login with its browser; returns after MAX_RUNTIME or when another account was entered, raises
     when the session cannot go on.
     """
     browser, pool = new_browser(), None
@@ -72,10 +72,8 @@ def run_session(email, password):
         print("Logged in")
         game_api = GameApi(browser)
         mission_manager = MissionManager(browser, game_api)
-        if PARALLEL_BROWSERS > 1:
-            pool = mission_manager.pool = WorkerPool(browser, new_browser, PARALLEL_BROWSERS)
-            print(f"Working with up to {len(pool)} browsers in parallel")
-        main_loop(browser, pool, game_api, mission_manager)
+        pool = mission_manager.pool = WorkerPool(browser, PARALLEL)
+        main_loop(browser, game_api, mission_manager)
     finally:
         if pool:
             pool.close()
@@ -95,7 +93,7 @@ def should_end():
     return should_exit() or account.changed.is_set()
 
 
-def main_loop(browser, pool, game_api, mission_manager):
+def main_loop(browser, game_api, mission_manager):
     """
     Repeats the cycle until MAX_RUNTIME is over, an update was installed or the account changed; raises SessionLost when a
     fresh login is needed.
@@ -144,7 +142,7 @@ def main_loop(browser, pool, game_api, mission_manager):
 
             # Sprechwünsche first: every transport frees a vehicle and lets a mission finish
             build_zone.apply(switches.get("belt_km", placement.EXPAND_KM))
-            check_browsers(pool.browsers if pool else [browser])
+            check_browser(browser)
             mission_manager.help_alliance = switches.get("alliance_missions", True)
             mission_manager.build_missions()
             if not mission_manager.missions and not is_logged_in(browser):

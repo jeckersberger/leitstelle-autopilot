@@ -53,13 +53,12 @@ def player_id(browser):
         return None
 
 
-def check_browsers(browsers):
-    """Raises SessionLost if one of the browsers no longer answers (a dead one would fail silently)."""
-    for browser in browsers:
-        try:
-            browser.current_url
-        except Exception as e:
-            raise SessionLost(f"Browser antwortet nicht mehr ({type(e).__name__})")
+def check_browser(browser):
+    """Raises SessionLost if the browser no longer answers (a dead one would fail silently)."""
+    try:
+        browser.current_url
+    except Exception as e:
+        raise SessionLost(f"Browser antwortet nicht mehr ({type(e).__name__})")
 
 
 def supervise(run_session, sleep=time.sleep, clock=time.time):
