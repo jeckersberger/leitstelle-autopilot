@@ -15,6 +15,7 @@ from collections import Counter
 from . import activity
 from .paths import RUNTIME_DIR
 from .placement import main_area
+from .staff import in_class
 from .vehicle_choice import to_buy
 
 PURCHASES_FILE = RUNTIME_DIR / "purchases.json"
@@ -181,7 +182,7 @@ class VehicleBuyer:
         """Buys what is missing; returns the number of vehicles bought."""
         free = free_personnel(buildings, vehicles, self.types)
         names = {b["id"]: b["caption"] for b in buildings}
-        bought = []
+        bought, asked = [], set()  # asked: stations whose people in class are already subtracted
         for options, count in self.wanted(demand):
             before, full = len(bought), set()  # full: stations without a slot, a similar type does not fit either
             for type_id, station in ((i, s) for i in options for s in self.stations(i, buildings, free, vehicles)):
@@ -198,6 +199,11 @@ class VehicleBuyer:
                     if not link:
                         full.add(sid)
                         break  # no free slot / extension missing
+                    if crew and sid not in asked:
+                        asked.add(sid)
+                        free[sid] -= in_class(self.api, sid)
+                        if free[sid] < crew:
+                            break  # the vehicle would stand empty until they are back
                     message = f"{caption} gekauft für {names[sid]} ({free[sid]} freie Leute, Besatzung {crew})"
                     if not self.manager._act("purchase", message, link, method="GET", cost=price,
                                              building=sid, vehicle_type=type_id):

@@ -8,7 +8,7 @@ import json
 import re
 import time
 
-from . import activity
+from . import activity, problems
 from .paths import RUNTIME_DIR
 
 REWARDS_FILE = RUNTIME_DIR / "rewards.json"
@@ -107,8 +107,9 @@ class Rewards:
             try:
                 text = step(state, today)
             except Exception as e:
-                print(f"Reward {name} failed: {e}")
+                problems.caught(f"Belohnungen abholen ({name})", e)
                 continue
+            problems.worked(f"Belohnungen abholen ({name})")
             if text:
                 done.append(text)
                 activity.log("reward", text)

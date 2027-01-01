@@ -10,7 +10,7 @@ import sys
 import time
 import configparser
 
-from missionchief import account, accounts, activity, area_map, balance, browser as chrome, build_zone, control, dashboard, placement, unknown, updater, vehicle_data
+from missionchief import account, accounts, activity, area_map, balance, browser as chrome, build_zone, control, dashboard, placement, problems, unknown, updater, vehicle_data
 from missionchief.alliance_share import AllianceShare
 from missionchief.game_api import GameApi
 from missionchief.launcher import NO_BROWSER, is_running, start_bot
@@ -67,6 +67,7 @@ def run_session(email, password):
     """
     browser, pool = new_browser(), None
     try:
+        activity.set_state(chrome=browser.capabilities.get("browserVersion"))
         login(browser, BASE_URL, email, password)
         account.accepted((email, password), player_id(browser))
         print("Logged in")
@@ -121,7 +122,7 @@ def main_loop(browser, game_api, mission_manager):
         build_zone.fix_core(buildings)
         area_map.save(buildings)
     except Exception as e:
-        print(f"Map of the main area not written: {e}")
+        problems.caught("Karte des Hauptgebiets", e, step=False)
     while not should_end() and (not MAX_RUNTIME or time.time() - STARTED < MAX_RUNTIME):
         cycle_started = time.time()
         try:
@@ -152,13 +153,15 @@ def main_loop(browser, game_api, mission_manager):
             if share:
                 try:
                     alliance.run([m.id for m in mission_manager.own_missions()])
+                    problems.worked("Im Verband teilen")
                 except Exception as e:
-                    print(f"Sharing with the alliance failed: {e}")
+                    problems.caught("Im Verband teilen", e)
             vehicles = game_api.vehicles()  # once per cycle: it is a long list
             try:
                 radio.sprechwunsch(vehicles)
+                problems.worked("Sprechwünsche")
             except Exception as e:
-                print(f"Sprechwünsche failed: {e}")
+                problems.caught("Sprechwünsche", e)
 
             results = mission_manager.process_missions(MISSION_BATCH_NUM, vehicles)
 
@@ -169,8 +172,9 @@ def main_loop(browser, game_api, mission_manager):
                     credits_start = credits_start if credits_start is not None else credits_now
                     activity.set_state(credits=credits_now, credits_start=credits_start)
                     activity.set_state(today=balance.today(game_api.get_html(balance.DAY_PAGE)))
+                    problems.worked("Credits und Gewinn lesen")
                 except Exception as e:
-                    print(f"Credits not readable: {e}")
+                    problems.caught("Credits und Gewinn lesen", e)
 
             if time.time() >= next_types:  # new vehicles of the game
                 next_types = time.time() + TYPES_INTERVAL
@@ -191,10 +195,12 @@ def main_loop(browser, game_api, mission_manager):
                 next_upgrade = time.time() + UPGRADE_INTERVAL
                 try:
                     training.run()
+                    problems.worked("Ausbildung und Ausbau")
                 except Exception as e:
-                    activity.log("error", f"Ausbildung/Ausbau: {e}")
+                    problems.caught("Ausbildung und Ausbau", e)
 
             cycle = CYCLE_BUSY if results else CYCLE_IDLE
+            problems.worked("Durchlauf")
             control.stop_requested.wait(max(0, cycle_started + cycle - time.time()))
             errors = 0
 
@@ -202,8 +208,7 @@ def main_loop(browser, game_api, mission_manager):
             raise
         except Exception as e:
             errors += 1
-            print(f"Error in main loop: {e}")
-            activity.log("error", f"Fehler im Durchlauf: {e}")
+            problems.caught("Durchlauf", e)
             if errors >= MAX_ERRORS_IN_A_ROW:
                 raise SessionLost(f"{errors} Fehler hintereinander")
             time.sleep(10)  # Wait before retrying
@@ -213,6 +218,7 @@ def run():
     """The whole life of the bot process: one bot at a time, dashboard, sessions, restart after an update."""
     global STARTED
     STARTED = time.time()
+    problems.install()
     lock = acquire_lock()  # two bots would alarm everything twice
     if not lock:
         raise SystemExit("Der Bot läuft schon.")

@@ -118,6 +118,13 @@ class BuyTest(unittest.TestCase):
         self.buyer.run({"FuStW": ([32], 5)}, buildings, [])
         self.assertEqual(self.bought_at(), [2, 2])
 
+    def test_people_in_class_are_not_free(self):
+        buy_page, in_class = self.api.get_html.side_effect, {1: 4, 2: 1}
+        self.api.get_html.side_effect = lambda path: '<td>Im Unterricht: <a href="/schoolings/1">Notarzt</a></td>' \
+            * in_class[int(path.split("/")[2])] if path.endswith("/personals") else buy_page(path)
+        self.buyer.run({"FuStW": ([32], 5)}, [station(1, 6, 5), station(2, 6, 5)], [])
+        self.assertEqual(self.bought_at(), [2, 2])  # one person is left at station 1, four at station 2
+
     def test_nothing_when_nobody_is_free(self):
         buildings = [station(2, 6, 2)]
         vehicles = [{"building_id": 2, "vehicle_type": 32, "assigned_personnel_count": 2}]

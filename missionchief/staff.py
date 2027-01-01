@@ -30,6 +30,11 @@ def load_staff(api, building_id):
     return parse_staff(api.get_html(f"/buildings/{building_id}/personals"))
 
 
+def in_class(api, building_id):
+    """People of the station who attend a course. /api/buildings counts them as if they were there."""
+    return len(re.findall(r"Im Unterricht:", api.get_html(f"/buildings/{building_id}/personals") or ""))
+
+
 def usable_people(staff, course, vehicle_ids=()):
     """Trained people who are free or already sit in one of `vehicle_ids` (vehicles that need them)."""
     return [p for p in staff if course in p["trainings"] and (p["free"] or p["vehicle"] in vehicle_ids)]

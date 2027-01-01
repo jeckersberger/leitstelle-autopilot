@@ -537,6 +537,13 @@ class MissionDecisionTest(unittest.TestCase):
         self.assertEqual((status, m.owed), ("waiting", {}))
         disp.assert_not_called()
 
+    def test_a_mission_is_opened_only_once_per_round(self):
+        from missionchief import mission_manager as mm
+        m = self.make_mission("MASSENANFALL")
+        m.list_state, m.owed, m.list_missing = "yellow", {"RTW": ([28], 3)}, "Fehlende Fahrzeuge: 3 RTW"
+        self.assertTrue(mm.needs_attention(m) and mm.can_complete(m, {28: 5}))  # both reasons at the same time
+        self.assertEqual(mm.select_due([m], now=100, batch=5, free={28: 5}), ([m], []))
+
     def test_yellow_mission_is_opened_only_when_an_owed_vehicle_is_free(self):
         from missionchief import mission_manager as mm
         m = self.make_mission("MASSENANFALL")

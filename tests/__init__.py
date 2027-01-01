@@ -2,6 +2,8 @@
 import pathlib
 import tempfile
 
-from missionchief import error_status
+from missionchief import activity, error_status
 
-error_status.SOLVED_FILE = pathlib.Path(tempfile.mkdtemp()) / "solved.json"
+_folder = pathlib.Path(tempfile.mkdtemp())
+error_status.SOLVED_FILE = _folder / "solved.json"
+activity.LOG_FILE, activity.BOT_LOG = str(_folder / "activity.jsonl"), _folder / "bot.log"

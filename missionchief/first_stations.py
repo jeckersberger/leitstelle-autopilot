@@ -12,6 +12,7 @@ from .error_status import step
 from .first_needs import FirstNeeds
 from .fleet import crew_needed, unserved_demand
 from .station_builder import KINDS, MAX_STATIONS_PER_DAY, StationBuilder, building_price
+from .staff import in_class
 from .station_upgrades import level_offer
 from .vehicle_buyer import VehicleBuyer, buy_link, free_personnel
 
@@ -57,7 +58,7 @@ class FirstStations:
                 self._saving(f"{vehicle['caption']} für {b['caption']}", vehicle["credits"])
                 continue
             link = buy_link(self.api.get_html(f"/buildings/{b['id']}/vehicles/new"), type_id)
-            if link:
+            if link and free[b["id"]] - in_class(self.api, b["id"]) >= vehicle["staff"]["max"]:
                 self.manager._act("purchase", f"{vehicle['caption']} gekauft für {b['caption']} (freier Stellplatz)", link,
                                   method="GET", cost=vehicle["credits"], building=b["id"], vehicle_type=type_id)
 

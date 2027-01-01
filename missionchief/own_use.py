@@ -8,6 +8,7 @@ import os
 import time
 from collections import Counter
 
+from . import problems
 from .paths import OWN_USE_FILE
 
 KEEP_HOURS = 72
@@ -50,7 +51,7 @@ class OwnUse:
                 json.dump(self.hours, file)
             os.replace(tmp, self.path)
         except OSError as e:  # the numbers in memory still count
-            print(f"Own vehicle use not saved: {e}")
+            problems.caught("Fahrzeugnutzung speichern", e, step=False)
 
     def peaks(self, now=None):
         """{vehicle type: most used at once}, None while not measured long enough."""

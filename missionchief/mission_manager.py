@@ -4,7 +4,7 @@ from collections import Counter
 
 from . import activity
 from .capacity import set_crew
-from . import mission_list, no_crew, planned, recall
+from . import mission_list, no_crew, planned, problems, recall
 from .alliance_missions import JOIN_WITH, Spare, can_finish, can_give, free_helicopters, nearly_done_first, share_places, spare_vehicles, wants_to_join
 from .fleet import free_by_type, free_count, load_certain_patients, load_expected_doctors, load_likely_patients, \
     load_medical_types, load_mission_credits
@@ -136,9 +136,11 @@ def select_due(missions, now, batch, free=None, credits=None, spare=None):
     Returns (due, skipped_hopeless).
     """
     ready = [m for m in missions if m.next_check <= now]
-    candidates = [m for m in ready if needs_attention(m)]
     due, skipped = [m for m in ready if can_complete(m, free)], []
-    for m in candidates:
+    completing = {m.id for m in due}  # each mission only once: two workers at the same one would disturb each other
+    for m in ready:
+        if m.id in completing or not needs_attention(m):
+            continue
         (skipped if is_hopeless(m, free, spare=spare) else due).append(m)
     credits = credits or {}
     due.sort(key=lambda m: (STATE_PRIORITY.get(m.list_state, 1),
@@ -166,6 +168,7 @@ class MissionManager:
         self.api = api  # GameApi; without it every due mission is opened (no pre-check)
         self.missions = {}  # mission id -> Mission
         self.page_loaded = 0.0
+        self.stuck = problems.Stuck()
         self.shortages = ShortageTracker()
         self.alliance_needs = AllianceNeeds()
         self.fleet = None  # vehicle type -> number owned, also those without a crew
@@ -185,10 +188,11 @@ class MissionManager:
         if self.api and time.time() - self.page_loaded < PAGE_MAX_AGE:
             try:
                 found = mission_list.load(self.api, self.help_alliance)
+                problems.worked("Einsatzliste lesen")
                 if found:  # none at all: the main page tells whether the bot is still logged in
                     return found
             except Exception as e:  # logged out, or the game has changed something
-                print(f"Mission data not readable, reading the main page: {e}")
+                problems.caught("Einsatzliste lesen", e)
         self.page_loaded = time.time()
         self.browser.get(BASE_URL)
         wait_for_page(self.browser)
@@ -243,6 +247,8 @@ class MissionManager:
 
         states = {}
         own = self.own_missions()
+        self.stuck.check([m for m in own if m.list_state == "red" and not m.unmet and not all_needs(m) and not planned.can_wait(m)
+                          and (not m.list_patients or "benötigen" in m.list_patients)])
         for m in own:
             state = "planned" if m.list_state == "red" and planned.can_wait(m) else m.list_state
             states[state] = states.get(state, 0) + 1
@@ -329,9 +335,10 @@ class MissionManager:
                              + recall.stuck_at_alliance(self.missions.values(), list_needs, vehicles))
             recall.call_back(self.api, recall.split_up(own, list_needs, vehicles, free),
                              "ein anderer Einsatz wird damit fertig, danach ist dieser dran")
+            problems.worked("Fahrzeugstatus auswerten")
             return free
         except Exception as e:  # never block dispatching because of the pre-check
-            print(f"Vehicle status not readable: {e}")
+            problems.caught("Fahrzeugstatus auswerten", e)
             return None
 
     def _mission_credits(self):
@@ -344,7 +351,7 @@ class MissionManager:
                 self.likely = load_likely_patients(self.api)
                 self.doctors = load_expected_doctors(self.api)
             except Exception as e:
-                print(f"Mission credits not readable: {e}")
+                problems.caught("Einsatzdaten laden", e, step=False)
                 self.credits = {}
         return self.credits
 

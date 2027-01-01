@@ -14,7 +14,7 @@ import time
 from selenium.common.exceptions import NoSuchElementException
 from selenium.webdriver.common.by import By
 
-from . import activity, prisoners, unknown
+from . import activity, prisoners, problems, unknown
 from .alerts import alerts
 from .alliance_missions import AT_SCENE, DRIVING, JOIN_WITH, Spare, give, limit_to_spare, types_on_page, wants_to_join, \
     without_coming
@@ -237,7 +237,7 @@ class Mission:
         except NeedsChrome:
             raise
         except Exception as e:
-            print(f"   could not read mission help: {e}")
+            problems.caught("Einsatzhilfe lesen", e, step=False, mission=self.id, title=self.title)
             requirements = {}
         finally:
             self._open()  # findInfo navigates away from the mission page
@@ -258,7 +258,7 @@ class Mission:
         except NeedsChrome:
             raise
         except Exception as e:
-            print(f"   error on mission {self.title or self.id}: {e}")
+            problems.caught("Einsatz bearbeiten", e, step=False, mission=self.id, title=self.title or self.list_name)
             status = "error"
         self.last_status = status
         self.checked_at = time.time()
@@ -284,7 +284,7 @@ class Mission:
                 self._open()  # the click may change the page
                 return True
             except Exception as e:
-                print(f"   could not collect event item: {e}")
+                problems.caught("Event-Objekt einsammeln", e, step=False, mission=self.id)
         return False
 
     def _transport_prisoners(self):
@@ -301,7 +301,7 @@ class Mission:
         try:
             self._transport_prisoners()
         except Exception as e:  # never block the normal mission handling
-            print(f"   prisoner transport failed: {e}")
+            problems.caught("Gefangenentransport", e, step=False, mission=self.id)
         self.title = self._read_title() or self.title
         if not self.title:
             print(f"   mission {self.id} not found (probably finished)")

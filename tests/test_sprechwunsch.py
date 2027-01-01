@@ -24,6 +24,19 @@ class Status5Test(unittest.TestCase):
         browser.get.assert_not_called()  # no page navigation
         self.assertEqual(log.call_count, 2)
 
+    def test_refused_transport_is_tried_again_soon(self):
+        bot = Sprechwunsch(mock.Mock(), mock.Mock())
+        bot.browser.execute_async_script.return_value = {"1": "error 422", "2": "patient"}
+        vehicles = [{"id": 1, "fms_real": 5}, {"id": 2, "fms_real": 5}]
+        with mock.patch.object(sprechwunsch, "activity"), mock.patch.object(sprechwunsch, "problems") as problems, \
+                mock.patch.object(sprechwunsch, "remember_transports"), \
+                mock.patch.object(sprechwunsch.time, "time", side_effect=[1000, 1010, 1025]):
+            self.assertEqual(bot.sprechwunsch(vehicles), {"error 422": 1, "patient": 1})
+            self.assertEqual(bot.sprechwunsch(vehicles), {})
+            bot.sprechwunsch(vehicles)
+        self.assertEqual(bot.browser.execute_async_script.call_args[0][1], [1])
+        self.assertIn("HTTP 422", problems.note.call_args[0][0])
+
     def test_limit_per_cycle(self):
         browser, api = mock.Mock(), mock.Mock()
         browser.execute_async_script.return_value = {}

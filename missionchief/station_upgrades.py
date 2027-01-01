@@ -14,6 +14,7 @@ from collections import Counter
 
 from . import placement, station_needs
 from .error_status import step
+from .staff import in_class
 from .station_builder import DAY, _DAYS_RE, _EXT_LINK_RE, _NAME_RE, _ROW_RE
 from .vehicle_buyer import buy_link, free_personnel
 
@@ -155,6 +156,8 @@ class StationUpgrades:
             if free[station["id"]] < (vehicle["staff"].get("max") or 0) or not self.manager._can_spend(vehicle["credits"]):
                 continue
             link = buy_link(self.api.get_html(f"/buildings/{station['id']}/vehicles/new"), type_id)
+            if link and free[station["id"]] - in_class(self.api, station["id"]) < (vehicle["staff"].get("max") or 0):
+                continue  # bought when they are back from their course
             if link and self.manager._act("purchase", f"{vehicle['caption']} gekauft für {station['caption']} ({entry['upgrade']})",
                                           link, method="GET", cost=vehicle["credits"], building=station["id"], vehicle_type=type_id):
                 self.builder._equipped(entry)
@@ -182,6 +185,8 @@ class StationUpgrades:
                 self.builder._equipped(entry)
                 continue
             free = free_personnel(buildings, everything, self.types)[station["id"]]
+            if free > 0:
+                free -= in_class(self.api, station["id"])
             page = self.api.get_html(f"/buildings/{station['id']}/vehicles/new")
             for type_id in self._kinds(station, vehicles):
                 vehicle, link = self.types[type_id], buy_link(page, type_id)

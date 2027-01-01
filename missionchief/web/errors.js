@@ -21,13 +21,15 @@
     return a;
   }
   function actions(copyLabel, item) {
-    const box = el("div", "acts"); box.append(copyButton(copyLabel, item.text), reportLink("Auf GitHub melden", item.text, item.url)); return box;
+    const box = el("div", "acts"); box.append(copyButton(copyLabel, item.text), reportLink("Auf GitHub melden", item.text, item.url));
+    if (item.known) { const a = el("a", "link", "Schon gemeldet?"); a.href = item.known; a.target = "_blank"; a.rel = "noopener"; box.append(a); }
+    return box;
   }
 
   window.errorList = () => report.errors;
   const STATUS = {open: () => "Offen", unsure: () => "Noch nicht sicher: seit dem Update nicht mehr aufgetreten", fixed: e => `Behoben, geprüft mit Version ${e.fixed_in}`};
   window.errorActions = e => {
-    const box = el("div"); box.append(el("div", "status " + e.status, STATUS[e.status](e)));
+    const box = el("div"); box.append(el("div", "status " + e.status, STATUS[e.status](e)), el("div", "status", `${e.code} · ${e.cause}`));
     if (e.status !== "fixed") box.append(actions("Kopieren", e));
     return box;
   };
@@ -38,7 +40,7 @@
   }
   window.errorHead = () => {
     const box = el("div", "errhead");
-    box.append(el("p", null, "Fehler der letzten 7 Tage. Der Bot prüft selbst, ob sie behoben sind. Beim Kopieren werden E-Mail-Adressen und dein Windows-Name entfernt. Auf GitHub ist die Meldung öffentlich, du schickst sie dort selbst ab."));
+    box.append(el("p", null, "Fehler der letzten 7 Tage. Der Bot prüft selbst, ob sie behoben sind. Jeder Bericht enthält die Fehlerstelle und die letzten Protokollzeilen. Zugangsdaten, E-Mail-Adressen und dein Windows-Name werden entfernt, Namen von Wachen und Einsätzen können vorkommen. Unter „Schon gemeldet?“ siehst du, ob jemand den gleichen Fehler schon gemeldet hat. Auf GitHub ist die Meldung öffentlich, du schickst sie dort selbst ab."));
     if (report.errors.filter(e => e.status !== "fixed").length > 1) box.append(actions("Alle offenen kopieren", report));
     return box;
   };

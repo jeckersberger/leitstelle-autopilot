@@ -9,7 +9,7 @@ import threading
 import time
 import traceback
 
-from .paths import ACTIVITY_LOG_FILE, STATE_FILE
+from .paths import ACTIVITY_LOG_FILE, RUNTIME_DIR, STATE_FILE
 from .version import VERSION
 
 LOG_FILE = str(ACTIVITY_LOG_FILE)
@@ -17,6 +17,8 @@ STATE_FILE = str(STATE_FILE)
 MAX_LINES_KEPT = 60000  # a busy day has 25000
 MAX_ERRORS_KEPT = 200   # they stay longer than the rest
 MAX_TRACE = 3000  # characters, the end says most
+BOT_LOG = RUNTIME_DIR / "bot.log"  # everything the bot prints, see launcher.py
+LINES_BEFORE = 12  # of it that are kept with an error
 
 _lock = threading.Lock()
 _state = {"started": time.time(), "status": "starting", "counters": {}}
@@ -26,14 +28,31 @@ def _ensure_dir():
     os.makedirs(os.path.dirname(LOG_FILE), exist_ok=True)
 
 
+def _last_lines():
+    """What the bot printed just now; nothing if it writes to a console."""
+    try:
+        if time.time() - BOT_LOG.stat().st_mtime > 300:
+            return []
+        with open(BOT_LOG, "rb") as file:
+            file.seek(max(0, file.seek(0, os.SEEK_END) - 4000))
+            lines = file.read().decode("utf-8", "replace").splitlines()[1:]
+    except OSError:
+        return []
+    return [line[:200] for line in lines if line.strip()][-LINES_BEFORE:]
+
+
 def log(kind, message, **data):
     """
     kind: short category, e.g. 'alarm', 'sprechwunsch', 'event_item', 'training',
           'classroom', 'school', 'hire', 'purchase', 'reward', 'error', 'info'
-    An error logged while an exception is handled also gets the place in the code, for the report (error_report.py).
+    An error also gets the last lines of the bot's output and, while an exception is handled, the place in the code:
+    for the report (error_report.py).
     """
     if kind == "error":
         data["version"] = VERSION
+        before = _last_lines()
+        if before:
+            data["log"] = before
         if sys.exc_info()[0]:
             data.setdefault("trace", traceback.format_exc()[-MAX_TRACE:])
     entry = {"ts": time.time(), "kind": kind, "msg": message}
